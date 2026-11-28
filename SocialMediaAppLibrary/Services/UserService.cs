@@ -163,6 +163,16 @@ namespace SocialMediaAppLibrary.Services
             return _userRepository.GetSummariesByIdsAsync(userIds, cancellationToken);
         }
 
+        /// <summary>
+        /// Søger efter aktive brugere (studerende og partnere) ud fra et søgeord og returnerer et pagineret resultat.
+        /// </summary>
+        /// <param name="options">Pagineringsindstillinger med ønsket sidenummer og sidestørrelse.</param>
+        /// <param name="searchword">Søgeordet der matches mod organisationsnavn, fornavn, efternavn eller fulde navn.</param>
+        /// <param name="cancellationToken">Token til annullering af den asynkrone operation.</param>
+        /// <returns>
+        /// Et <see cref="GenericPaginatedResult{T}"/> med matchende <see cref="UserSummary"/>-objekter for den aktuelle side samt samlet antal og pagineringsstatus.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Kastes hvis <paramref name="options"/> er <see langword="null"/>.</exception>
         public Task<GenericPaginatedResult<UserSummary>> SearchUsersAsync(PaginationOptions options, string searchWord, CancellationToken cancellationToken)
         {
             return _userRepository.SearchUsersAsync(options, searchWord ?? string.Empty, cancellationToken);

@@ -1,4 +1,5 @@
-﻿using MySql.Data.MySqlClient;
+﻿using Microsoft.Extensions.FileSystemGlobbing;
+using MySql.Data.MySqlClient;
 using SocialMediaAppLibrary.Database;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
@@ -471,6 +472,16 @@ namespace SocialMediaAppLibrary.Repositories
             return results;
         }
 
+        /// <summary>
+        /// Søger efter aktive brugere (studerende og partnere) ud fra et søgeord og returnerer et pagineret resultat.
+        /// </summary>
+        /// <param name="options">Pagineringsindstillinger med ønsket sidenummer og sidestørrelse.</param>
+        /// <param name="searchword">Søgeordet der matches mod organisationsnavn, fornavn, efternavn eller fulde navn.</param>
+        /// <param name="cancellationToken">Token til annullering af den asynkrone operation.</param>
+        /// <returns>
+        /// Et <see cref="GenericPaginatedResult{T}"/> med matchende <see cref="UserSummary"/>-objekter for den aktuelle side samt samlet antal og pagineringsstatus.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Kastes hvis <paramref name="options"/> er <see langword="null"/>.</exception>
         public async Task<GenericPaginatedResult<UserSummary>> SearchUsersAsync(PaginationOptions options, string searchword, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(options);
@@ -493,6 +504,8 @@ namespace SocialMediaAppLibrary.Repositories
             string pattern = $"%{escaped}%";
             int offset = (pageNumber - 1) * pageSize;
 
+            //LIKE @pattern, betyder: "Find rækker, hvor teksten indeholder escaped et eller andet sted (i starten, midten eller slutningen)".
+            //% (procent): Matcher 0, 1 eller mange vilkårlige tegn. Eksempel: 'Sof%' matcher "Sofie", "Sofus" og "Sof"
             const string baseJoinsAndFilter = """
             FROM users u
             LEFT JOIN partners p ON p.user_id = u.user_id
@@ -595,6 +608,12 @@ namespace SocialMediaAppLibrary.Repositories
                 pageSize: pageSize);
 
         }
+
+        // <summary>
+        /// Escaper specialtegn i et SQL <c>LIKE</c>-mønster (<c>\</c>, <c>%</c> og <c>_</c>), så brugerinput tolkes bogstaveligt.
+        /// </summary>
+        /// <param name="input">Den rå søgetekst der skal escapes.</param>
+        /// <returns>En streng hvor <c>\</c>, <c>%</c> og <c>_</c> er foranstillet med <c>\</c>.</returns>
         private static string EscapeLikePattern(string input) =>
         input
             .Replace("\\", "\\\\", StringComparison.Ordinal)
