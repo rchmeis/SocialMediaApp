@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SocialMediaApp.Security;
+using SocialMediaAppLibrary.Models;
+using SocialMediaAppLibrary.Services.Interfaces;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -14,10 +16,55 @@ namespace SocialMediaApp.Pages
         /// <summary>
         /// Handles HTTP GET requests for the search page.
         /// </summary>
-        private const int MaxRecentProfiles = 5;
+        private const int _maxRecentProfiles = 5;
+        private const int _pageSize = 20;
+        private readonly IUserService _userService;
 
-        public void OnGet()
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchModel"/> class.
+        /// </summary>
+        /// <param name="userService">The user service used to search user profiles.</param>
+        public SearchModel(IUserService userService)
         {
+            _userService = userService;
+        }
+
+        /// <summary>
+        /// Gets or sets the paginated search results containing matching <see cref="UserSummary"/> items.
+        /// </summary>
+        public GenericPaginatedResult<UserSummary> Results { get; set; }
+
+        /// <summary>
+        /// Gets or sets the current page number bound from the <c>page</c> query parameter.
+        /// </summary>
+        [BindProperty(SupportsGet = true)]
+        [FromQuery(Name = "page")]
+        public int PageNumber { get; set; } = 1;
+
+        /// <summary>
+        /// Gets or sets the search query bound from the <c>q</c> query parameter.
+        /// </summary>
+        [BindProperty(SupportsGet = true)]
+        [FromQuery(Name = "q")]
+        public string? Q { get; set; }
+
+        /// <summary>
+        /// Handles HTTP GET requests for the search page and executes a paginated user search.
+        /// </summary>
+        /// <param name="cancellationToken">A token to cancel the asynchronous search operation.</param>
+        /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        public async Task OnGetAsync(CancellationToken cancellationToken = default)
+        {            
+            PaginationOptions options = new PaginationOptions
+            {
+                PageNumber = PageNumber < 1 ? 1 : PageNumber,
+                PageSize = _pageSize
+            };
+
+            Results = await _userService.SearchUsersAsync(
+                options,
+                Q ?? string.Empty,
+                cancellationToken);
         }
 
         /// <summary>
@@ -36,7 +83,7 @@ namespace SocialMediaApp.Pages
                 List<int> recentIds = ReadRecentProfileIds(cookieName);
 
                 recentIds.RemoveAll(id => id == profileId);
-                recentIds = recentIds.Distinct().Take(MaxRecentProfiles).ToList();
+                recentIds = recentIds.Distinct().Take(_maxRecentProfiles).ToList();
 
                 if (recentIds.Count == 0)
                 {
@@ -52,8 +99,6 @@ namespace SocialMediaApp.Pages
             {
                 return RedirectToPage("/Account/SignIn");
             }
-
-            
         }
 
         /// <summary>
