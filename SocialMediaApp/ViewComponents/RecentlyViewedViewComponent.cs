@@ -96,5 +96,4 @@ namespace SocialMediaApp.ViewComponents
         ///Pages/Components/RecentlyViewed/Default.cshtml
         ///Pages/Shared/Components/RecentlyViewed/Default.cshtml
         ///Views/Shared/Components/RecentlyViewed/Default.cshtml
-    }
 }
