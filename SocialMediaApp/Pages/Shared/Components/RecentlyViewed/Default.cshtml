@@ -27,8 +27,8 @@
                            asp-route-id="@profile.Id">
                             <img class="recent-dropdown-avatar"
                                  src="@(profile.ProfileImage != null
-                                                                         ? $"/images/{profile.ProfileImage.Id}/{profile.ProfileImage.FileName}"
-                                                                         : Url.Content("~/images/default-avatar.jpg"))"
+                                            ? $"/images/{profile.ProfileImage.Id}/{profile.ProfileImage.FileName}"
+                                            : Url.Content("~/images/default-avatar.jpg"))"
                                  alt="@profile.DisplayName" />
                             <span class="recent-dropdown-name">@profile.DisplayName</span>
                         </a>
