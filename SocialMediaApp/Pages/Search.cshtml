@@ -1,5 +1,190 @@
 ﻿@page
 @model SocialMediaApp.Pages.SearchModel
 @{
- 
+    ViewData["Title"] = "Søg";
 }
+
+<section class="search-page">
+    @if (!string.IsNullOrWhiteSpace(Model.Q))
+    {
+        <p class="search-summary">
+            Viser <strong>@Model.Results.Items.Count</strong> af <strong>@Model.Results.TotalCount</strong> resultater for "<strong>@Model.Q</strong>"
+        </p>
+
+        @if (Model.Results.Items.Count > 0)
+        {
+            <ul class="search-results">
+                @foreach (var user in Model.Results.Items)
+                {
+                    <li class="search-result-card">
+                        <a class="search-result-link"
+                           asp-page="/Account/Profile/Index"
+                           asp-route-id="@user.Id">
+                            <img class="search-result-avatar"
+                                 src="@(user.ProfileImage != null
+                                                                      ? $"/images/{user.ProfileImage.Id}/{user.ProfileImage.FileName}"
+                                                                      : Url.Content("~/images/default-avatar.jpg"))"
+                                 alt="@(user.ProfileImage?.AltText ?? user.DisplayName)" />
+                            <span class="search-result-name">@user.DisplayName</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <nav class="search-pagination" aria-label="Sideinddeling">
+                @if (Model.Results.PageNumber > 1)
+                {
+                    <a class="pagination-btn"
+                       asp-page="/Search"
+                       asp-route-q="@Model.Q"
+                       asp-route-page="@(Model.Results.PageNumber - 1)">Forrige</a>
+                }
+                else
+                {
+                    <span class="pagination-btn is-disabled" aria-disabled="true">Forrige</span>
+                }
+
+                <span class="pagination-current">Side @Model.Results.PageNumber</span>
+
+                @if (Model.Results.HasMore)
+                {
+                    <a class="pagination-btn"
+                       asp-page="/Search"
+                       asp-route-q="@Model.Q"
+                       asp-route-page="@(Model.Results.PageNumber + 1)">Næste</a>
+                }
+                else
+                {
+                    <span class="pagination-btn is-disabled" aria-disabled="true">Næste</span>
+                }
+            </nav>
+        }
+        else
+        {
+            <p class="search-empty">Ingen profiler fundet.</p>
+        }
+    }
+    else
+    {
+        <p class="search-empty">Indtast et søgeord i søgefeltet foroven for at finde profiler.</p>
+    }
+</section>
+
+<style>
+    .search-page {
+        max-width: 780px;
+        margin: 2rem 0 3rem;
+        padding: 0 1.5rem;
+        font-family: inherit;
+        color: #1e293b;
+    }
+
+    .search-summary {
+        margin: 0 0 1.25rem;
+        font-size: 0.95rem;
+        color: #475569;
+    }
+
+    .search-empty {
+        margin: 1.5rem 0;
+        padding: 1.5rem;
+        text-align: left;
+        color: #64748b;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .search-results {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .search-result-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+        .search-result-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            transform: translateY(-1px);
+        }
+
+    .search-result-link {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.85rem 1rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .search-result-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid #e2e8f0;
+        background-color: #f1f5f9;
+    }
+
+    .search-result-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .search-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .pagination-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        color: #0f172a;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+        .pagination-btn:hover:not(.is-disabled) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .pagination-btn.is-disabled {
+            color: #94a3b8;
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+    .pagination-current {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #334155;
+        min-width: 72px;
+        text-align: center;
+    }
+</style>
