@@ -470,5 +470,136 @@ namespace SocialMediaAppLibrary.Repositories
 
             return results;
         }
+
+        public async Task<GenericPaginatedResult<UserSummary>> SearchUsersAsync(PaginationOptions options, string searchword, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+
+            int pageNumber = options.PageNumber < 1 ? 1 : options.PageNumber;
+            int pageSize = options.PageSize < 1 ? 20 : options.PageSize;
+
+            if (string.IsNullOrWhiteSpace(searchword))
+            {
+                return new GenericPaginatedResult<UserSummary>(
+                    items: new List<UserSummary>(),
+                    hasMore: false,
+                    totalCount: 0,
+                    pageNumber: pageNumber,
+                    pageSize: pageSize);
+            }
+
+            string trimmed = searchword.Trim();
+            string escaped = EscapeLikePattern(trimmed);
+            string pattern = $"%{escaped}%";
+            int offset = (pageNumber - 1) * pageSize;
+
+            const string baseJoinsAndFilter = """
+            FROM users u
+            LEFT JOIN partners p ON p.user_id = u.user_id
+            LEFT JOIN students s ON s.user_id = u.user_id
+            LEFT JOIN images i ON i.image_id = u.image_id
+            WHERE u.deleted_at IS NULL
+              AND (
+                  COALESCE(p.name_of_organization, CONCAT_WS(' ', s.first_name, s.last_name)) LIKE @pattern ESCAPE '\\'
+                  OR p.name_of_organization LIKE @pattern ESCAPE '\\'
+                  OR s.first_name LIKE @pattern ESCAPE '\\'
+                  OR s.last_name LIKE @pattern ESCAPE '\\'
+              )
+            """;
+
+            string countQuery = $"SELECT COUNT(*) {baseJoinsAndFilter};";
+
+            string dataQuery = $"""
+            SELECT
+                u.user_id AS id,
+                COALESCE(
+                    p.name_of_organization,
+                    CONCAT_WS(' ', s.first_name, s.last_name)
+                ) AS display_name,
+                i.image_id,
+                i.file_name,
+                i.alt_text,
+                i.created_at AS image_created_at
+            {baseJoinsAndFilter}
+            ORDER BY display_name ASC, u.user_id ASC
+            LIMIT @limit OFFSET @offset;
+            """;
+
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+
+            int totalCount;
+            await using (MySqlCommand countCmd = new MySqlCommand(countQuery, connection))
+            {
+                countCmd.Parameters.Add("@pattern", MySqlDbType.VarChar, 255).Value = pattern;
+                object? scalar = await countCmd.ExecuteScalarAsync(cancellationToken);
+                totalCount = scalar is null || scalar is DBNull ? 0 : Convert.ToInt32(scalar);
+            }
+
+            List<UserSummary> results = new List<UserSummary>();
+
+            if (totalCount > 0 && offset < totalCount)
+            {
+                await using MySqlCommand dataCmd = new MySqlCommand(dataQuery, connection);
+                dataCmd.Parameters.Add("@pattern", MySqlDbType.VarChar, 255).Value = pattern;
+                dataCmd.Parameters.Add("@limit", MySqlDbType.Int32).Value = pageSize;
+                dataCmd.Parameters.Add("@offset", MySqlDbType.Int32).Value = offset;
+
+                await using DbDataReader reader = await dataCmd.ExecuteReaderAsync(cancellationToken);
+
+                int idOrdinal = reader.GetOrdinal("id");
+                int displayNameOrdinal = reader.GetOrdinal("display_name");
+                int imageIdOrdinal = reader.GetOrdinal("image_id");
+                int fileNameOrdinal = reader.GetOrdinal("file_name");
+                int altTextOrdinal = reader.GetOrdinal("alt_text");
+                int imageCreatedAtOrdinal = reader.GetOrdinal("image_created_at");
+
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    Image? image = null;
+                    if (!await reader.IsDBNullAsync(imageIdOrdinal, cancellationToken))
+                    {
+                        image = new Image
+                        {
+                            Id = reader.GetInt32(imageIdOrdinal),
+                            FileName = await reader.IsDBNullAsync(fileNameOrdinal, cancellationToken)
+                                ? string.Empty
+                                : reader.GetString(fileNameOrdinal),
+                            AltText = await reader.IsDBNullAsync(altTextOrdinal, cancellationToken)
+                                ? null
+                                : reader.GetString(altTextOrdinal),
+                            ImageData = Array.Empty<byte>(),
+                            CreatedAt = await reader.IsDBNullAsync(imageCreatedAtOrdinal, cancellationToken)
+                                ? DateTime.MinValue
+                                : reader.GetDateTime(imageCreatedAtOrdinal)
+                        };
+                    }
+
+                    results.Add(new UserSummary
+                    {
+                        Id = reader.GetInt32(idOrdinal),
+                        DisplayName = await reader.IsDBNullAsync(displayNameOrdinal, cancellationToken)
+                            ? string.Empty
+                            : reader.GetString(displayNameOrdinal),
+                        ProfileImage = image
+                    });
+                }
+            }
+
+            bool hasMore = (offset + results.Count) < totalCount;
+
+            return new GenericPaginatedResult<UserSummary>(
+                items: results,
+                hasMore: hasMore,
+                totalCount: totalCount,
+                pageNumber: pageNumber,
+                pageSize: pageSize);
+
+        }
+        private static string EscapeLikePattern(string input) =>
+        input
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal);
     }
+    
 }

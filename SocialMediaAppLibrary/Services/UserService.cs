@@ -1,4 +1,5 @@
-﻿using SocialMediaAppLibrary.Models;
+﻿using Microsoft.Extensions.Options;
+using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
 using SocialMediaAppLibrary.Services.Interfaces;
 using System;
@@ -161,5 +162,11 @@ namespace SocialMediaAppLibrary.Services
         {
             return _userRepository.GetSummariesByIdsAsync(userIds, cancellationToken);
         }
+
+        public Task<GenericPaginatedResult<UserSummary>> SearchUsersAsync(PaginationOptions options, string searchWord, CancellationToken cancellationToken)
+        {
+            return _userRepository.SearchUsersAsync(options, searchWord ?? string.Empty, cancellationToken);
+        }
+
     }
 }
