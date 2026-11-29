@@ -64,7 +64,10 @@ namespace SocialMediaApp.Pages.Account.Inbox
             try
             {
                 int loggedInId = ClaimsPrincipalExtensions.GetUserId(User);
-                Results = await _messageService.GetListByIdAsync(loggedInId, TargetId, new PaginationOptions { PageNumber = PageNumber, PageSize = _pagesize }, cancellationToken);
+                Results = await _messageService.GetListByIdAsync(
+                    loggedInId, TargetId, 
+                    new PaginationOptions { PageNumber = PageNumber, PageSize = _pagesize }, 
+                    cancellationToken);
                 return Page();
             }
             catch (UnauthorizedAccessException ex)
@@ -105,6 +108,11 @@ namespace SocialMediaApp.Pages.Account.Inbox
             {
                 TempData["Error"] = "systemfejl - din profil mangler id. Kontakt systemadministrator";
                 return RedirectToPage("/Account/SignIn");
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "Der opstod en systemfejl ved afsendelse af besked. Prøv igen eller kontakt systemadministrator";
+                return RedirectToPage("/Account/Inbox/MessageThread", new { targetId = TargetId, pageNumber = PageNumber });
             }
         }
     }
