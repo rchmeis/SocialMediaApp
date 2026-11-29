@@ -73,17 +73,24 @@
 
                     @if (!Model.IsOwnProfile)
                     {
-                        <form method="post"
-                              asp-page-handler="ToggleFollow"
-                              asp-route-id="@Model.ProfileUserId"
-                              asp-route-pageNumber="@Model.CurrentPage"
-                              class="follow-action-form">
-                            @Html.AntiForgeryToken()
-                            <button type="submit"
-                                    class="follow-btn @(Model.IsFollowing ? "follow-btn--following" : "follow-btn--follow")">
-                                @(Model.IsFollowing ? "Følger" : "Følg")
-                            </button>
-                        </form>
+                        <div class="profile-actions">
+                            <form method="post"
+                                  asp-page-handler="ToggleFollow"
+                                  asp-route-id="@Model.ProfileUserId"
+                                  asp-route-pageNumber="@Model.CurrentPage"
+                                  class="follow-action-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="follow-btn @(Model.IsFollowing ? "follow-btn--following" : "follow-btn--follow")">
+                                    @(Model.IsFollowing ? "Følger" : "Følg")
+                                </button>
+                            </form>
+                            <a asp-page="/Account/Inbox/MessageThread"
+                               asp-route-targetId="@Model.ProfileUserId"
+                               class="message-btn">
+                               Send besked
+                           </a>
+                       </div>
                     }
                     else
                     {
@@ -291,10 +298,41 @@
             color: inherit;
         }
 
+        /* SEND MESSAGE BUTTON ______________________________*/
+    .profile-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .message-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        background-color: rgba(17, 17, 17, 0.22);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        box-sizing: border-box;
+    }
+
+        .message-btn:hover {
+            background-color: rgba(17, 17, 17, 0.36);
+            color: #ffffff;
+        }
     /* FOLLOW / FOLLOWING BUTTONS */
 
     .follow-action-form {
         margin: 0;
+        display: flex; /* nyt efter send besked */
+        align-items: center; /* nyt efter send besked */
         flex-shrink: 0;
     }
 
@@ -306,6 +344,7 @@
         cursor: pointer;
         border: 1px solid transparent;
         line-height: 1.2;
+        box-sizing: border-box; /* tilføjet efter send besked */
     }
 
     .follow-btn--follow {
@@ -553,6 +592,7 @@
         justify-content: space-between;
         gap: 14px;
         margin-top: 12px;
+        flex-wrap:wrap; /* ændret ved send besked */
     }
 
     .profile-relations {
