@@ -22,13 +22,24 @@
                                  alt="Standard profilbillede"
                                  class="profile-avatar-round" />
                         }
+
+                        @if (Model.IsOwnProfile)
+                        {
+                            <div class="profile-actions">
+                                <a asp-page="/Account/Profile/EditProfile"
+                                   asp-route-returnUrl="/Account/Profile/Index"
+                                   class="message-btn">
+                                    Rediger profil
+                                </a>
+                            </div>
+                        }
                     </div>
 
                     <div class="profile-details">
                         <h1 class="profile-fullname">
                             @Model.CurrentStudent.FirstName @Model.CurrentStudent.LastName
-                        </h1>
-
+                        </h1>                    
+                
                         <p class="profile-study">
                             @Model.CurrentStudent.Course?.Name
                             @if (Model.CurrentStudent.Course != null && Model.CurrentStudent.Institute != null)
@@ -69,7 +80,8 @@
                             @Model.Following Following
                         </a>
                     </div>
-
+                  
+                
 
                     @if (!Model.IsOwnProfile)
                     {
@@ -97,8 +109,8 @@
                         <div class="profile-member-since">
                             <small>Medlem siden @Model.CurrentStudent.CreatedAt.ToShortDateString()</small>
                         </div>
-                    }
-                     
+                    }                     
+                  
                 </div>
             </div>
         </div>
@@ -523,6 +535,7 @@
     }
 
     /* Fast 720px-bredde til studenteroplysninger */
+
     .profile-identity-card {
         width: 720px;
         max-width: 100%;
@@ -548,6 +561,7 @@
         object-fit: cover;
         display: block;
         background-color: #fafaf8;
+        margin-bottom:10px;
     }
 
     .profile-details {
