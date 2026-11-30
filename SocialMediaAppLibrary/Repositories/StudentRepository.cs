@@ -545,12 +545,5 @@ namespace SocialMediaAppLibrary.Repositories
                 await insertCmd.ExecuteNonQueryAsync(cancellationToken);
             }
         }
-
-        // BRUG IKKE SYNKRONE METODER - slettes fra ICRUD når alle repos har skiftet til task
-        public Student Delete(int id) => throw new NotImplementedException();
-        public List<Student> ReadAll() => throw new NotImplementedException();
-        public Student? ReadById(int id) => throw new NotImplementedException();
-        public Student Update(int id, Student entity) => throw new NotImplementedException();
-        public Student Write(Student entity) => throw new NotImplementedException();
     }
 }
