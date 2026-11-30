@@ -196,9 +196,18 @@ namespace SocialMediaAppLibrary.Services
             return await _authenticationRepository.CheckDuplicateAccountAsync(email, username, cancellationToken);
         }
 
-        public Task<UserAuthentication?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+        /// <summary>
+        /// Retrieves a <see cref="UserAuthentication"/> record by its unique identifier
+        /// using the authentication repository.
+        /// </summary>
+        /// <param name="id">The unique identifier of the user authentication record.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>
+        /// The matching <see cref="UserAuthentication"/> instance if found; otherwise, <see langword="null"/>.
+        /// </returns>
+        public async Task<UserAuthentication?> ReadByIdAsync(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await _authenticationRepository.ReadByIdAsync(id, cancellationToken);
         }
 
         public Task<List<UserAuthentication>> ReadAllAsync(CancellationToken cancellationToken)

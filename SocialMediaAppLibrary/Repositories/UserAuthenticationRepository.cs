@@ -7,6 +7,8 @@ using SocialMediaAppLibrary.Repositories.Interfaces;
 using MySql.Data.MySqlClient;
 using System.Threading;
 using System.Security.Cryptography;
+using System.Data.Common;
+using Microsoft.AspNetCore.Http;
 
 namespace SocialMediaAppLibrary.Repositories
 {
@@ -193,9 +195,56 @@ namespace SocialMediaAppLibrary.Repositories
         }
         
 
-        public Task<UserAuthentication?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+        /// <summary>
+        /// Retrieves a <see cref="UserAuthentication"/> record by its unique identifier.
+        /// The password hash is not included in the result.
+        /// </summary>
+        /// <param name="id">The unique identifier of the user authentication record (<c>user_authentication_id</c>).</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>
+        /// The matching <see cref="UserAuthentication"/> instance if found; otherwise, <see langword="null"/>.
+        /// </returns>
+        /// <exception cref="Exception">Thrown when an error occurs while reading from the database.</exception>
+        public async Task<UserAuthentication?> ReadByIdAsync(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            const string sql = """
+                               SELECT user_authentication_id, username, email, is_verified, role, created_at, deleted_at 
+                               FROM user_authentications
+                               WHERE user_authentication_id = @user_authentication_id
+                               """;
+
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+
+            try
+            {
+                await using MySqlCommand cmd = new MySqlCommand(sql, connection);
+                cmd.Parameters.AddWithValue("user_authentication_id", id);
+
+                await using DbDataReader reader = await cmd.ExecuteReaderAsync();
+
+
+                int deletedAtOrdinal = reader.GetOrdinal("deleted_at");
+
+                UserAuthentication userAuth = new UserAuthentication();
+                
+                while (reader.Read())
+                {
+                    userAuth.Id = reader.GetInt32(reader.GetOrdinal("user_authentication_id"));
+                    userAuth.Username = reader.GetString(reader.GetOrdinal("username"));
+                    userAuth.Email = reader.GetString(reader.GetOrdinal("email"));
+                    userAuth.IsVerified = reader.GetBoolean(reader.GetOrdinal("is_verified"));
+                    userAuth.Role = Enum.Parse<Role>(reader.GetString(reader.GetOrdinal("role")));
+                    userAuth.CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"));
+                    userAuth.DeletedAt =
+                        reader.IsDBNull(deletedAtOrdinal) ? null : reader.GetDateTime(deletedAtOrdinal);
+                }
+
+                return userAuth;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Couldn't read UserAuthentication by id");
+            }
         }
 
         public Task<List<UserAuthentication>> ReadAllAsync(CancellationToken cancellationToken)

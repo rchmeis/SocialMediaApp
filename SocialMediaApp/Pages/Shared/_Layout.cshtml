@@ -67,7 +67,7 @@
                                         <span class="profile-menu-name">@displayName</span>
                                         <a asp-page="/Account/Profile/Index">Se profil</a>
                                         <a asp-page="/Account/Inbox/Index">Indbakke</a>
-                                        <a asp-page="/Account/Profile/EditProfile">Rediger profil</a>
+                                        <a asp-page="/Account/Profile/EditProfile" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Rediger profil</a>
                                         <form method="post" asp-page="/Account/SignOut">
                                             <button type="submit">Log ud</button>
                                         </form>

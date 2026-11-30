@@ -1,4 +1,60 @@
 ﻿@page
 @model SocialMediaApp.Pages.Account.Profile.EditProfileModel
+@using SocialMediaAppLibrary.Models
+@using SocialMediaAppLibrary.Repositories
+@using System.Security.Claims
 @{
 }
+
+<div>
+    
+    <a href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Page("/Feed"))">Annuller</a>
+    
+    <form method="post">
+
+        <!-- This section can only be seen, not edited! -->
+        <div>
+            <p>Brugernavn:</p>
+            <p>@Model.UserName</p>
+        </div>
+
+        <div>
+            <p>E-Mail:</p>
+            <p>@Model.Email</p>
+        </div>
+
+        <div>
+            <p>Institut:</p>
+            <p>@Model.InstituteName</p>
+        </div>
+        <!-- -->
+
+        <div>
+            <label asp-for="@Model.Input.FirstName">Navn</label>
+            <input asp-for="@Model.Input.FirstName" type="text"/>
+        </div>
+
+        <div>
+            <label asp-for="@Model.Input.LastName">Efternavn</label>
+            <input asp-for="@Model.Input.LastName" type="text"/>
+        </div>
+
+        <div>
+            <label asp-for="@Model.Input.LastName">Bio</label>
+            <textarea asp-for="Input.Bio" rows="5"></textarea>
+        </div>
+
+        <div>
+            @foreach (Interest interest in Model.AllInterests)
+            {
+                <label>
+                    <input type="checkbox" name="SelectedInterestIds" value="@interest.Id" checked="@Model.SelectedInterestIds.Contains(interest.Id)"/>
+                    @interest.Name
+                </label>
+            }
+        </div>
+        
+        <button type="submit">Gem</button>
+
+    </form>
+</div>
