@@ -536,7 +536,7 @@ namespace SocialMediaAppLibrary.Repositories
                     {
                         int imageId = reader.GetInt32(imageIdOrd);
                         string fileName = reader.GetString(fileNameOrd);
-                        avatarUrl = $"/Images/Index?id={imageId}&filename={Uri.EscapeDataString(fileName)}";
+                        avatarUrl = $"/Images/{imageId}/{Uri.EscapeDataString(fileName)}";
                     }
 
                     items.Add(new ConversationViewModel
