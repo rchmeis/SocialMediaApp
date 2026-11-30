@@ -620,6 +620,16 @@ namespace SocialMediaAppLibrary.Repositories
             .Replace("%", "\\%", StringComparison.Ordinal)
             .Replace("_", "\\_", StringComparison.Ordinal);
 
+        /// <summary>
+        /// Retrieves a summary view of a single active user by their unique identifier,
+        /// including display name and profile image metadata.
+        /// </summary>
+        /// <param name="id">The unique identifier of the user to retrieve.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>
+        /// A <see cref="UserSummary"/> for the matching active user, or <see langword="null"/>
+        /// if no active user exists with the specified identifier.
+        /// </returns>
         public async Task<UserSummary?> GetSummaryByIdAsync(int id, CancellationToken cancellationToken = default)
         {
             if (id <= 0)
@@ -691,6 +701,8 @@ namespace SocialMediaAppLibrary.Repositories
                 ProfileImage = image
             };
         }
+
+      
     }
     
 }
