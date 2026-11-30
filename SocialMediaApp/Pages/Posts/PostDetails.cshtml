@@ -52,6 +52,12 @@
         color: hsl(0 0% 33%);
     }
 
+    .post-edited {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: hsl(0 0% 33%);
+    }
+
     .post-body {
         display: flex;
         flex-direction: column;
@@ -275,8 +281,8 @@
             </time>
             @if (Model.PostDetails.UpdatedAt.HasValue)
             {
-            <span title="@Model.PostDetails.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture)" class="post-edited">
-                (Redigeret)
+            <span title="Redigeret: @(Model.PostDetails.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="post-edited">
+                (redigeret)
             </span>
             }
         </div>
