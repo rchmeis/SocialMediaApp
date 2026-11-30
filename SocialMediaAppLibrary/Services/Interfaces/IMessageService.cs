@@ -8,8 +8,30 @@ namespace SocialMediaAppLibrary.Services.Interfaces
 {
     public interface IMessageService:ICrud<PrivateMessage, int>
     {
+        /// <summary>
+        /// Retrieves a paginated list of private messages exchanged between the logged-in user and a target user.
+        /// </summary>
+        /// <param name="loggedInId">The unique identifier of the currently logged-in user.</param>
+        /// <param name="targetId">The unique identifier of the conversation partner.</param>
+        /// <param name="options">Pagination options specifying the desired page number and page size.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation of the asynchronous operation.</param>
+        /// <returns>
+        /// A <see cref="GenericPaginatedResult{T}"/> containing <see cref="PrivateMessage"/> items for the requested page,
+        /// along with total message count and pagination status.
+        /// </returns>
         public Task<GenericPaginatedResult<PrivateMessage>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken);
-        public Task<bool> SendMessageAsync(int targetId, int loggedInId, string content, CancellationToken cancellation)
+
+        /// <summary>
+        /// Sends a new private message from the logged-in user to a target user.
+        /// </summary>
+        /// <param name="targetId">The unique identifier of the receiving user.</param>
+        /// <param name="loggedInId">The unique identifier of the sending user.</param>
+        /// <param name="content">The text content of the message to send.</param>
+        /// <param name="cancellation">A token to monitor for cancellation of the asynchronous operation.</param>
+        /// <returns>
+        /// <see langword="true"/> if the message was created and persisted successfully; otherwise, <see langword="false"/>.
+        /// </returns>
+        public Task<bool> SendMessageAsync(int targetId, int loggedInId, string content, CancellationToken cancellation);
 
         /// <summary>
         /// Retrieves a paginated list of active private message conversations for the specified user,
