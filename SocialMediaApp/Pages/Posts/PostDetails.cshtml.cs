@@ -11,6 +11,7 @@ namespace SocialMediaApp.Pages.Posts
     {
         private readonly IPostService _postService;
         private readonly ILikeService _likeService;
+        private readonly ICommentService _commentService;
 
         /// <summary>
         /// Gets or sets the post being displayed.
@@ -38,16 +39,23 @@ namespace SocialMediaApp.Pages.Posts
         /// </summary>
         public string SafeReturnUrl { get; set; } = "/Feed";
 
+        /// <summary>
+        /// Gets or sets the comment being created by the user.
+        /// </summary>
+        [BindProperty]
+        public Comment Comment { get; set; } = new Comment();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PostDetailsModel"/> class.
         /// </summary>
         /// <param name="postService">Service used to retrieve post details.</param>
         /// <param name="likeService">Service used to check and toggle post likes.</param>
-        public PostDetailsModel(IPostService postService, ILikeService likeService)
+        /// <param name="commentService">Service used to create and manage comments.</param>
+        public PostDetailsModel(IPostService postService, ILikeService likeService, ICommentService commentService)
         {
             _postService = postService;
             _likeService = likeService;
+            _commentService = commentService;
         }
 
         /// <summary>
@@ -132,6 +140,30 @@ namespace SocialMediaApp.Pages.Posts
             };
 
             await _likeService.UnlikeAsync(key, cancellationToken);
+
+            return RedirectToPage(new { postId, returnUrl = ReturnUrl });
+        }
+
+        public async Task<IActionResult> OnPostAddCommentAsync(int postId, CancellationToken cancellationToken)
+        {
+            Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+
+            if (post == null)
+            {
+                return NotFound();
+            }
+
+            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
+            // Create a new Comment object with the provided content and associate it with the current user and post
+            Comment = new Comment
+            {
+                Author = new UserSummary { Id = LoggedInUserId },
+                Post = new Post { Id = postId },
+                Content = Comment.Content
+            };
+
+            await _commentService.CreateAsync(Comment, cancellationToken);
 
             return RedirectToPage(new { postId, returnUrl = ReturnUrl });
         }
