@@ -8,72 +8,80 @@
                       Model.PreviewImage.FileSize > 0;
 }
 
-<h1>Vælg profilbillede</h1>
-<p>Vælg et billede, klik på <strong>Forhåndsvis</strong>, og vælg derefter <strong>Gem og næste</strong> — eller <strong>Spring over</strong>.</p>
+<div class="profile-onboarding-card">
+    <div class="profile-banner"></div>
 
-<hr />
-
-<div class="preview-section">
-    <h2>Forhåndsvisning</h2>
-
-    @if (hasPreview)
-    {
-        <picture>
-            <img class="avatar-round"
-                 src="data:image/webp;base64,@Convert.ToBase64String(Model.PreviewImage!.ImageData)"
-                 alt="@(string.IsNullOrWhiteSpace(Model.PreviewImage.AltText) ? "Profilbillede" : Model.PreviewImage.AltText)"
-                 width="@Model.PreviewImage.Width"
-                 height="@Model.PreviewImage.Height" />
-        </picture>    
-    }
-    else
-    {
-        <img class="avatar-round"
-             src="/images/default-avatar.jpg"
-             alt="Standard profilbillede" />
-    }
-</div>
-
-<form method="post" enctype="multipart/form-data" class="upload-form">
-    <div asp-validation-summary="All" class="validation-summary"></div>
-
-    <div class="upload-row">
-        <label for="uploadedImageInput" class="btn-upload">
-            @(hasPreview ? "Vælg et andet billede" : "Vælg billede")
-        </label>
-
-        <input id="uploadedImageInput"
-               asp-for="UploadedImage"
-               type="file"
-               accept=".jpg, .jpeg, .png, .webp, image/jpeg, image/png, image/webp"
-               class="hidden-file-input" />
-
-        <span id="selectedFileName" class="file-name">
-            @(hasPreview ? "Forhåndsvisning aktiv" : "Intet billede valgt")
-        </span>
-
-        <div>
-            <span asp-validation-for="UploadedImage" class="field-error"></span>
+    <div class="profile-content">
+        <div class="avatar-overlap-wrap">
+            @if (hasPreview)
+            {
+                <img class="avatar-round"
+                     src="data:image/webp;base64,@Convert.ToBase64String(Model.PreviewImage!.ImageData)"
+                     alt="@(string.IsNullOrWhiteSpace(Model.PreviewImage.AltText) ? "Profilbillede" : Model.PreviewImage.AltText)"
+                     width="@Model.PreviewImage.Width"
+                     height="@Model.PreviewImage.Height" />
+            }
+            else
+            {
+                <img class="avatar-round"
+                     src="/images/default-avatar.jpg"
+                     alt="Standard profilbillede" />
+            }
         </div>
+
+        <div class="profile-header-copy">
+            <h1>Vælg profilbillede</h1>
+            <p class="subtitle">
+                Vælg et billede, klik på <strong>Forhåndsvis</strong>, og vælg derefter <strong>Gem og næste</strong> — eller <strong>Spring over</strong>.
+            </p>
+        </div>
+
+        <hr class="section-divider" />
+
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="upload-row">
+                <label for="uploadedImageInput" class="btn-upload">
+                    @(hasPreview ? "Vælg et andet billede" : "Vælg billede")
+                </label>
+
+                <input id="uploadedImageInput"
+                       asp-for="UploadedImage"
+                       type="file"
+                       accept=".jpg, .jpeg, .png, .webp, image/jpeg, image/png, image/webp"
+                       class="hidden-file-input" />
+
+                <span id="selectedFileName" class="file-name">
+                    @(hasPreview ? "Forhåndsvisning aktiv" : "Intet billede valgt")
+                </span>
+            </div>
+
+            <div class="field-error-wrap">
+                <span asp-validation-for="UploadedImage" class="field-error"></span>
+            </div>
+
+            <div class="action-stack">
+                <div class="preview-row">
+                    <button asp-page-handler="Upload" type="submit" class="btn-secondary">
+                        Forhåndsvis
+                    </button>
+                    @if (hasPreview)
+                    {
+                        <button asp-page-handler="Save" type="submit" class="btn-save">
+                            Gem og næste
+                        </button>
+                    }
+
+                    <button asp-page-handler="Skip" type="submit" formnovalidate class="btn-skip">
+                        Spring over
+                    </button>
+                </div>
+
+            </div>
+        </form>
     </div>
-
-    <div class="action-row">
-        <button asp-page-handler="Upload" type="submit" class="btn-secondary">
-            Forhåndsvis
-        </button>
-
-        @if (hasPreview)
-        {
-            <button asp-page-handler="Save" type="submit" class="btn-save">
-                Gem og næste
-            </button>
-        }
-
-        <button asp-page-handler="Skip" type="submit" formnovalidate class="btn-skip">
-            Spring over
-        </button>
-    </div>
-</form>
+</div>
 
 <script>
     (function () {
@@ -93,8 +101,40 @@
 </script>
 
 <style>
-    .preview-section {
-        margin-bottom: 16px;
+    :root {
+        --profile-green: #15803d;
+        --profile-surface: #ffffff;
+        --profile-border: #e2e8f0;
+        --profile-text: #0f172a;
+        --profile-muted: #475569;
+    }
+
+    .profile-onboarding-card {
+        max-width: 720px;
+        margin: 24px auto;
+        background-color: var(--profile-surface);
+        border: 1px solid var(--profile-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Øvre grøn bjælke: halvdelen af billedets højde, så grøn og hvid mødes midt i cirklen */
+    .profile-banner {
+        height: 75px;
+        background-color: var(--profile-green);
+    }
+
+    .profile-content {
+        display: flow-root;
+        padding: 0 24px 24px;
+        background-color: var(--profile-surface);
+    }
+
+    .avatar-overlap-wrap {
+        margin-top: -75px;
+        display: flex;
+        justify-content: center;
     }
 
     .avatar-round {
@@ -103,12 +143,32 @@
         border-radius: 50%;
         object-fit: cover;
         display: block;
+        border: 4px solid var(--profile-surface);
+        background-color: var(--profile-surface);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     }
 
-    .status-text {
-        margin-top: 8px;
-        color: #334155;
-        font-size: 0.92rem;
+    .profile-header-copy {
+        text-align: center;
+        margin-top: 12px;
+    }
+
+        .profile-header-copy h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--profile-text);
+        }
+
+    .subtitle {
+        margin: 6px 0 0;
+        color: var(--profile-muted);
+        font-size: 0.95rem;
+    }
+
+    .section-divider {
+        border: 0;
+        border-top: 1px solid var(--profile-border);
+        margin: 20px 0;
     }
 
     .hidden-file-input {
@@ -123,17 +183,38 @@
         border: 0;
     }
 
-    .upload-row,
-    .action-row {
-        margin-top: 12px;
+    .upload-row {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 12px;
         flex-wrap: wrap;
     }
 
+    .action-stack {
+        margin-top: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .preview-row,
+    .next-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .field-error-wrap {
+        margin-top: 6px;
+        text-align: center;
+    }
+
     .file-name {
-        color: #475569;
+        color: var(--profile-muted);
         font-size: 0.95rem;
     }
 
@@ -149,42 +230,36 @@
     .btn-skip {
         display: inline-block;
         padding: 8px 16px;
-        border: none;
         border-radius: 6px;
         font-size: 1rem;
         font-weight: 500;
         cursor: pointer;
         text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-upload,
-    .btn-secondary {
+    .btn-secondary,
+    .btn-save {
         background-color: #e2e8f0;
-        color: #0f172a;
+        color: var(--profile-text);
+        border: 1px solid transparent;
     }
 
         .btn-upload:hover,
-        .btn-secondary:hover {
+        .btn-secondary:hover,
+        .btn-save:hover {
             background-color: #cbd5e1;
         }
 
-    .btn-save {
-        background-color: #2563eb;
-        color: #ffffff;
-    }
-
-        .btn-save:hover {
-            background-color: #1d4ed8;
-        }
-
     .btn-skip {
-        background-color: transparent;
-        color: #475569;
+        background-color: var(--profile-surface);
+        color: var(--profile-muted);
         border: 1px solid #cbd5e1;
     }
 
         .btn-skip:hover {
             background-color: #f8fafc;
-            color: #0f172a;
+            color: var(--profile-text);
         }
 </style>
