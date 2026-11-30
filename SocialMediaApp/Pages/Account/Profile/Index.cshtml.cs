@@ -115,6 +115,7 @@ public class IndexModel : PageModel
 
         try
         {
+            
             int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
             int targetUserId = id ?? loggedInUserId;
 
@@ -142,6 +143,7 @@ public class IndexModel : PageModel
             Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
 
             await LoadUserPostsAsync(CurrentStudent.Id, CurrentPage, cancellationToken);
+            //throw new InvalidOperationException("Fejl til testning");
             return Page();
         }
         catch (UnauthorizedAccessException ex)
@@ -165,10 +167,12 @@ public class IndexModel : PageModel
                 "An error occurred while loading the profile page for user {TargetUserId} and page {PageNumber}.",
                 ProfileUserId, CurrentPage);
 
+            //System.IO.File.AppendAllText(
+            //    @"C:\temp\app-log.txt",
+            //    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [ERROR] {ex}{Environment.NewLine}");
             PlaceholderText = GenerateRandomPlaceholder();
 
-            ModelState.AddModelError(string.Empty, "Der skete en fejl under hentning af siden. Kontakt systemadministrator, hvis problemet fortsætter.");
-
+            TempData["Error"]="Der skete en fejl under hentning af siden. Kontakt systemadministrator, hvis problemet fortsætter.";
             return Page();
         }
     }
