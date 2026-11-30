@@ -619,6 +619,78 @@ namespace SocialMediaAppLibrary.Repositories
             .Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("%", "\\%", StringComparison.Ordinal)
             .Replace("_", "\\_", StringComparison.Ordinal);
+
+        public async Task<UserSummary?> GetSummaryByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0)
+            {
+                return null;
+            }
+
+            const string query = """
+                    SELECT
+                        u.user_id AS id,
+                        COALESCE(
+                            p.name_of_organization,
+                            CONCAT_WS(' ', s.first_name, s.last_name)
+                        ) AS display_name,
+                        i.image_id,
+                        i.file_name,
+                        i.alt_text,
+                        i.created_at AS image_created_at
+                    FROM users u
+                    LEFT JOIN partners p ON p.user_id = u.user_id
+                    LEFT JOIN students s ON s.user_id = u.user_id
+                    LEFT JOIN images i ON i.image_id = u.image_id
+                    WHERE u.user_id = @id
+                      AND u.deleted_at IS NULL
+                    LIMIT 1;
+                    """;
+
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+            await using MySqlCommand cmd = new MySqlCommand(query, connection);
+            cmd.Parameters.Add("@id", MySqlDbType.Int32).Value = id;
+
+            await using DbDataReader reader = await cmd.ExecuteReaderAsync(cancellationToken);
+
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                return null;
+            }
+
+            int idOrdinal = reader.GetOrdinal("id");
+            int displayNameOrdinal = reader.GetOrdinal("display_name");
+            int imageIdOrdinal = reader.GetOrdinal("image_id");
+            int fileNameOrdinal = reader.GetOrdinal("file_name");
+            int altTextOrdinal = reader.GetOrdinal("alt_text");
+            int imageCreatedAtOrdinal = reader.GetOrdinal("image_created_at");
+
+            Image? image = null;
+            if (!await reader.IsDBNullAsync(imageIdOrdinal, cancellationToken))
+            {
+                image = new Image
+                {
+                    Id = reader.GetInt32(imageIdOrdinal),
+                    FileName = await reader.IsDBNullAsync(fileNameOrdinal, cancellationToken)
+                        ? string.Empty
+                        : reader.GetString(fileNameOrdinal),
+                    AltText = await reader.IsDBNullAsync(altTextOrdinal, cancellationToken)
+                        ? null
+                        : reader.GetString(altTextOrdinal),
+                    ImageData = Array.Empty<byte>(),
+                    CreatedAt = reader.GetDateTime(imageCreatedAtOrdinal)
+                };
+            }
+
+            return new UserSummary
+            {
+                Id = reader.GetInt32(idOrdinal),
+                DisplayName = await reader.IsDBNullAsync(displayNameOrdinal, cancellationToken)
+                    ? string.Empty
+                    : reader.GetString(displayNameOrdinal),
+                ProfileImage = image
+            };
+        }
     }
     
 }

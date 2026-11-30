@@ -66,5 +66,10 @@ namespace SocialMediaAppLibrary.Services
         {
             return _privateMessageRepository.SendMessageAsync(loggedInId, targetId, content, cancellationToken);
         }
+
+        public Task<GenericPaginatedResult<ConversationViewModel>> GetConversationsAsync(int loggedInUserId, PaginationOptions pagination, CancellationToken cancellationToken = default)
+        {
+            return _privateMessageRepository.GetConversationsAsync(loggedInUserId, pagination, cancellationToken);
+        }
     }
 }
