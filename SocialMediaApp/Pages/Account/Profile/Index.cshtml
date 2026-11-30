@@ -135,10 +135,10 @@
                 }
 
                 <section class="user-posts-section" aria-label="Mine opslag">
-                    @if (Model.PagedPosts != null && Model.PagedPosts.Any())
+                    @if (Model.Posts.Items != null && Model.Posts.Items.Any())
                     {
                         <div class="user-posts-list">
-                            @foreach (var post in Model.PagedPosts)
+                            @foreach (var post in Model.Posts.Items)
                             {
                                 <article class="post-card" id="post-@post.Id">
                                     <div class="post-card-header">
@@ -264,6 +264,7 @@
                             {
                                 <a class="pagination-link"
                                    asp-page="/Account/Profile/Index"
+                                   asp-route-id="@Model.ProfileUserId"
                                    asp-route-pageNumber="@(Model.CurrentPage - 1)">
                                     Forrige
                                 </a>
@@ -273,6 +274,7 @@
                             {
                                 <a class="pagination-link @(i == Model.CurrentPage ? "is-active" : "")"
                                    asp-page="/Account/Profile/Index"
+                                   asp-route-id="@Model.ProfileUserId"
                                    asp-route-pageNumber="@i">
                                     @i
                                 </a>
@@ -282,6 +284,7 @@
                             {
                                 <a class="pagination-link"
                                    asp-page="/Account/Profile/Index"
+                                   asp-route-id="@Model.ProfileUserId"
                                    asp-route-pageNumber="@(Model.CurrentPage + 1)">
                                     Næste
                                 </a>

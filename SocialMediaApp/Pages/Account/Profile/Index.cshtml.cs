@@ -1,12 +1,13 @@
-using System.Security.Claims;
-using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace SocialMediaApp.Pages.Account.Profile;
 
@@ -25,12 +26,12 @@ public class IndexModel : PageModel
     /// <summary>
     /// Number of posts displayed per page on the profile feed.
     /// </summary>
-    private const int PageSize = 10;
+    private const int _pageSize = 10;
 
     /// <summary>
     /// Maximum number of profiles stored in the users brower through cookies.
     /// </summary>
-    private const int MaxRecentProfiles = 5;
+    private const int _maxRecentProfiles = 5;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IndexModel"/> class.
@@ -68,7 +69,7 @@ public class IndexModel : PageModel
     public GenericPaginatedResult<Post> Posts { get; set; } = new GenericPaginatedResult<Post>();
 
     /// <summary>
-    /// Gets or sets the student profile associated with the currently signed-in user.
+    /// Gets or sets the student profile of the currently viewed user.
     /// </summary>
     public Student CurrentStudent { get; set; } = new Student();
 
@@ -76,12 +77,7 @@ public class IndexModel : PageModel
     /// Gets or sets the placeholder prompt displayed in the new-post input control.
     /// </summary>
     public string PlaceholderText { get; set; } = "Hvad har du på hjerte?";
-
-    /// <summary>
-    /// Gets or sets the posts belonging to the requested page.
-    /// </summary>
-    public List<Post> PagedPosts { get; set; } = new List<Post>();
-
+    
     /// <summary>
     /// Gets or sets the 1-based index of the currently active page (minimum value is 1).
     /// </summary>
@@ -121,11 +117,12 @@ public class IndexModel : PageModel
         {
             int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
             int targetUserId = id ?? loggedInUserId;
+
             IsOwnProfile = targetUserId == loggedInUserId;           
             ProfileUserId = targetUserId;
 
-            var student = await _studentService.ReadByIdAsync(targetUserId, cancellationToken);
-            if (student == null)
+            CurrentStudent = await _studentService.ReadByIdAsync(targetUserId, cancellationToken);
+            if (CurrentStudent == null)
             {
                 if (IsOwnProfile)
                 {
@@ -138,16 +135,11 @@ public class IndexModel : PageModel
             if (!IsOwnProfile)
             {
                 SaveRecentlyViewedProfile(loggedInUserId, targetUserId);
-            }
-
-            CurrentStudent = student;
-            Following = await _userService.GetFollowingCountAsync(targetUserId, cancellationToken);
-            Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
-
-            if (!IsOwnProfile)
-            {
                 IsFollowing = await _userService.IsFollowingAsync(loggedInUserId, targetUserId, cancellationToken);
             }
+           
+            Following = await _userService.GetFollowingCountAsync(targetUserId, cancellationToken);
+            Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
 
             await LoadUserPostsAsync(CurrentStudent.Id, CurrentPage, cancellationToken);
             return Page();
@@ -257,18 +249,24 @@ public class IndexModel : PageModel
             var options = new PaginationOptions
             {
                 PageNumber = safePageNumber,
-                PageSize = PageSize
+                PageSize = _pageSize
             };
 
-            GenericPaginatedResult<Post> feed = await _postService.GetFeedByIdAsync(student.Id, options, cancellationToken);
-            int totalPages = Math.Max(1, (int)Math.Ceiling((double)feed.TotalCount / PageSize));
+            Posts = await _postService.GetFeedByIdAsync(student.Id, options, cancellationToken);   
+            int totalPages = Math.Max(1, (int)Math.Ceiling((double)Posts.TotalCount / _pageSize));
             int targetPage = Math.Min(safePageNumber, totalPages);
 
             TempData["Success"] = "Opslaget er slettet";
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
-                return LocalRedirect(returnUrl);
+                string redirectUrl = QueryHelpers.AddQueryString(
+                        returnUrl,
+                        "page",
+                        targetPage.ToString());
+
+                return LocalRedirect(redirectUrl);
+                
             }
             return RedirectToPage(new { pageNumber = targetPage });
         }
@@ -312,16 +310,14 @@ public class IndexModel : PageModel
     /// <param name="cancellationToken">Token used to cancel asynchronous operations if the request aborts.</param>
     private async Task LoadUserPostsAsync(int studentId, int pageNumber, CancellationToken cancellationToken)
     {
-        var options = new PaginationOptions
+        PaginationOptions options = new PaginationOptions
         {
             PageNumber = pageNumber,
-            PageSize = PageSize
+            PageSize = _pageSize
         };
 
-        GenericPaginatedResult<Post> result = await _postService.GetFeedByIdAsync(studentId, options, cancellationToken);
-       
-        PagedPosts = result.Items;
-        TotalPages = Math.Max(1, (int)Math.Ceiling((double)result.TotalCount / PageSize));
+        Posts = await _postService.GetFeedByIdAsync(studentId, options, cancellationToken);  
+        TotalPages = Math.Max(1, (int)Math.Ceiling((double)Posts.TotalCount / _pageSize));
     }
 
     /// <summary>
@@ -351,9 +347,9 @@ public class IndexModel : PageModel
         recentIds.Remove(viewedProfileId);
         recentIds.Insert(0, viewedProfileId);
 
-        if (recentIds.Count > MaxRecentProfiles)
+        if (recentIds.Count > _maxRecentProfiles)
         {
-            recentIds.RemoveRange(MaxRecentProfiles, recentIds.Count - MaxRecentProfiles); //starts at given index, removes given amount after the comma
+            recentIds.RemoveRange(_maxRecentProfiles, recentIds.Count - _maxRecentProfiles); //starts at given index, removes given amount after the comma
         }
 
         Response.Cookies.Append(cookieName, JsonSerializer.Serialize(recentIds), new CookieOptions
