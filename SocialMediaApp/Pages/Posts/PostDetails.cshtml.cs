@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
@@ -19,6 +20,11 @@ namespace SocialMediaApp.Pages.Posts
         public Post PostDetails { get; set; } = new Post();
 
         /// <summary>
+        /// Gets or sets the paginated list of comments for the post.
+        /// </summary>
+        public GenericPaginatedResult<Comment> Comments { get; set; } = new GenericPaginatedResult<Comment>();
+
+        /// <summary>
         /// Gets or sets a value indicating whether the current user has liked the post.
         /// </summary>
         public bool IsLiked { get; set; } = false;
@@ -27,6 +33,13 @@ namespace SocialMediaApp.Pages.Posts
         /// Gets or sets the user ID of the currently signed-in user.
         /// </summary>
         public int LoggedInUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the current page number for comment pagination, bound from the query string.
+        /// </summary>
+        [BindProperty(SupportsGet = true)]
+        [FromQuery(Name = "page")]
+        public int PageNumber { get; set; } = 1;
 
         /// <summary>
         /// Gets or sets the raw return URL bound from the query string or form.
@@ -75,9 +88,18 @@ namespace SocialMediaApp.Pages.Posts
             }
 
             PostDetails = post;
+
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
             SafeReturnUrl = ResolveSafeReturnUrl(returnUrl);
 
+            PaginationOptions paginationOptions = new PaginationOptions
+            { 
+                PageNumber = PageNumber,
+                PageSize = 20
+            };
+
+            Comments = await _commentService.ReadPostCommentsAsync(postId, paginationOptions, cancellationToken);
 
             int userId = ClaimsPrincipalExtensions.GetUserId(User);
 
@@ -165,7 +187,17 @@ namespace SocialMediaApp.Pages.Posts
 
             await _commentService.CreateAsync(Comment, cancellationToken);
 
-            return RedirectToPage(new { postId, returnUrl = ReturnUrl });
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+        }
+
+        /// <summary>
+        /// Generates the URL for a specific page in the comments section, preserving the current tab.
+        /// </summary>
+        /// <param name="page">The page number to generate the URL for.</param>
+        /// <returns>The URL for the specified page.</returns>
+        public string GetPageUrl(int page)
+        {
+            return QueryHelpers.AddQueryString(Url.Page("/Posts/PostDetails")!, "page", page.ToString());
         }
 
         /// <summary>

@@ -70,5 +70,14 @@ namespace SocialMediaAppLibrary.Models
         {
             return $"Comment [Id={Id}, Author={Author}, Content={Content}, Post={Post}, CreatedAt={CreatedAt}, UpdatedAt={UpdatedAt}, DeletedAt={DeletedAt}]";
         }
+
+        /// <summary>
+        /// Return a human-readable string representing the relative time since the post was created.
+        /// </summary>
+        /// <returns>A string representing the relative time elapsed.</returns>
+        public string TimeAgo()
+        {
+            return TimeFormatter.FormatRelativeTime(CreatedAt);
+        }
     }
 }

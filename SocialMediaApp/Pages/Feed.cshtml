@@ -322,6 +322,11 @@
         --heart-icon: url("/images/solid-heart.svg");
     }
 
+    .post-comments {
+        text-decoration: none;
+        color: unset;
+    }
+
     .feed-pagination {
         display: flex;
         justify-content: center;
@@ -471,7 +476,7 @@
                         </form>
                         <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
                     </div>
-                    <p>@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</p>
+                    <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
                 </div>
             </article>
         </li>

@@ -18,4 +18,9 @@ public class CommentService : ICommentService
     {
         return _commentRepository.WriteAsync(entity, cancellationToken);
     }
+
+    public Task<GenericPaginatedResult<Comment>> ReadPostCommentsAsync(int postId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
+    {
+        return _commentRepository.ReadPostCommentsAsync(postId, paginationOptions, cancellationToken);
+    }
 }
