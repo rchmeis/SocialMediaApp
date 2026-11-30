@@ -16,12 +16,10 @@
 
     .post-header {
         display: grid;
-        grid-template-columns: 3rem 1fr;
+        grid-template-columns: 3rem 1fr auto;
         grid-template-rows: repeat(2, 1fr);
         gap: 0 0.5rem;
         padding: 1.5rem 1.5rem 0.75rem 1.5rem;
-        color: unset;
-        text-decoration: none;
     }
 
     .post-author-profile-picture {
@@ -37,7 +35,10 @@
         grid-column: 2 / 3;
         grid-row: 1 / 2;
         font-weight: 500;
+        width: fit-content;
         margin-bottom: 0;
+        color: unset;
+        text-decoration: none;
 
         &::before {
             content: "@@";
@@ -49,6 +50,12 @@
         grid-row: 2 / 3;
         font-size: 0.875rem;
         font-weight: 500;
+        color: hsl(0 0% 33%);
+    }
+
+    .post-edited {
+        font-size: 0.75rem;
+        font-weight: 400;
         color: hsl(0 0% 33%);
     }
 
@@ -133,12 +140,12 @@
         height: 100%;
         width: 100%;
         object-fit: cover;
-        transition: transform .35s ease, filter .35s ease;
+        transition: transform 0.35s ease, filter 0.35s ease;
     }
 
     .post-image-card:hover img {
-        transform: scale(1.06);
-        filter: brightness(.85);
+        transform: scale(1.0125);
+        filter: brightness(0.8);
     }
 
     .lightbox {
@@ -173,7 +180,7 @@
         max-width: 100%;
         max-height: 80vh;
         object-fit: contain;
-        border-radius: 10px;
+        border-radius: 0.75rem;
     }
 
     .modal-nav {
@@ -254,7 +261,7 @@
 
 
 <article class="post" id="post-@Model.PostDetails.Id">
-    <a class="post-header" asp-page="/Account/Profile/Index" asp-route-id="@Model.PostDetails.Author.Id">
+    <div class="post-header">
         <img
             class="post-author-profile-picture"
             src="@(Model.PostDetails.Author.ProfileImage != null
@@ -262,10 +269,7 @@
                 : Url.Content("~/images/default-avatar.jpg"))"
             alt="@Model.PostDetails.Author.DisplayName"
         />
-        <p class="post-author-name">@(Model.PostDetails.Author.DisplayName)</p>
-        </a>
-
-        <a class="post-link" asp-page="/Posts/PostDetails" asp-route-postId="@Model.PostDetails.Id" asp-route-returnUrl="@Url.Page("/Feed")">
+        <a class="post-author-name" asp-page="/Account/Profile/Index" asp-route-id="@Model.PostDetails.Author.Id">@(Model.PostDetails.Author.DisplayName)</a>
         <div class="post-time">
             <time
                 datetime="@Model.PostDetails.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
@@ -275,34 +279,33 @@
             </time>
             @if (Model.PostDetails.UpdatedAt.HasValue)
             {
-            <span title="@Model.PostDetails.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture)" class="post-edited">
-                (Redigeret)
+            <span title="Redigeret: @(Model.PostDetails.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="post-edited">
+                (redigeret)
             </span>
             }
         </div>
-    </a>
-    @* funcitonality for deleting/editing posts *@
+        @* funcitonality for deleting/editing posts *@
 
-    @if (Model.PostDetails.Author != null && Model.PostDetails.Author.Id == Model.LoggedInUserId)
-    {
+        @if (Model.PostDetails.Author != null && Model.PostDetails.Author.Id == Model.LoggedInUserId)
+        {
         <details class="post-menu">
             <summary class="post-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
             <div class="post-menu-dropdown">
                 <a class="post-menu-item"
-                   asp-page="/Posts/UpdatePost"
-                   asp-route-postId="@Model.PostDetails.Id"
-                   asp-route-returnUrl="@Model.SafeReturnUrl">
+                    asp-page="/Posts/UpdatePost"
+                    asp-route-postId="@Model.PostDetails.Id"
+                    asp-route-returnUrl="@Model.SafeReturnUrl">
                     Rediger
                 </a>
 
                 <div class="delete-confirm-wrapper">
                     <input type="checkbox"
-                           id="confirm-delete-@Model.PostDetails.Id"
-                           class="delete-confirm-toggle"
-                           aria-hidden="true" />
+                            id="confirm-delete-@Model.PostDetails.Id"
+                            class="delete-confirm-toggle"
+                            aria-hidden="true" />
 
                     <label for="confirm-delete-@Model.PostDetails.Id"
-                           class="post-menu-item post-menu-item--danger">
+                            class="post-menu-item post-menu-item--danger">
                         Slet
                     </label>
 
@@ -319,11 +322,11 @@
                                 </label>
 
                                 <form method="post"
-                                      asp-page="/Account/Profile/Index"
-                                      asp-page-handler="DeletePost"
-                                      asp-route-postId="@Model.PostDetails.Id"
-                                      asp-route-returnUrl="@Model.SafeReturnUrl"
-                                      class="delete-confirm-form">
+                                        asp-page="/Account/Profile/Index"
+                                        asp-page-handler="DeletePost"
+                                        asp-route-postId="@Model.PostDetails.Id"
+                                        asp-route-returnUrl="@Model.SafeReturnUrl"
+                                        class="delete-confirm-form">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="delete-btn delete-btn--confirm">
                                         Bekræft
@@ -335,7 +338,9 @@
                 </div>
             </div>
         </details>
-    }
+        }
+    </div>
+    @* <a class="post-link" asp-page="/Posts/PostDetails" asp-route-postId="@Model.PostDetails.Id" asp-route-returnUrl="@Url.Page("/Feed")"></a> *@
    
     <div class="post-body">
         @if (Model.PostDetails.Title != null)
@@ -372,17 +377,6 @@
         </div>
         }
     </div>
-
-        <dialog id="image-dialog" class="lightbox">
-            <div class="modal-content">
-                <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
-                <img class="modal-image" src="" alt="" />
-                <button type="button" class="modal-nav next modal-next">&#10095;</button>
-                <p class="image-caption"></p>
-            </div>
-        </dialog>
-    </div>
-    }
 
 
     @* TODO: Add functionality for liking and commenting on posts *@
