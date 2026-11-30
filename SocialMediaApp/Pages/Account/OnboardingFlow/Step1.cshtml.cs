@@ -76,7 +76,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             if (Student.IsOnboarded)
                 return base.RedirectToPage("/Feed");
 
-            await LoadInterests(cancellationToken);
+            LoadInterests(cancellationToken);
 
             // Pre-fill if the user comes back to this step
             InputBio = Student.Bio;
