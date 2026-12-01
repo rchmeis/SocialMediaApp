@@ -59,26 +59,8 @@ namespace SocialMediaAppLibrary.Repositories
             int rowsAffected = await cmd.ExecuteNonQueryAsync(cancellation);
             return rowsAffected > 0;
         }
-        public Task<PrivateMessage> WriteAsync(PrivateMessage entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
+
         public Task<PrivateMessage> DeleteAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<PrivateMessage>> ReadAllAsync(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-       
-        public Task<PrivateMessage?> ReadByIdAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }       
-
-        public Task<PrivateMessage> UpdateAsync(int id, PrivateMessage entity, CancellationToken cancellationToken)
         {
             throw new NotImplementedException();
         }
@@ -562,6 +544,40 @@ namespace SocialMediaAppLibrary.Repositories
                 pageNumber: pageNumber,
                 pageSize: pageSize
             );
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> MessagesReadAsync(List<int> privateMessageIds, CancellationToken cancellationToken)
+        {
+            if (privateMessageIds is null || privateMessageIds.Count == 0)
+            {
+                return true;
+            }
+
+            var distinctIds = privateMessageIds.Distinct().ToList();
+            var paramNames = new List<string>(distinctIds.Count);
+
+            for (int i = 0; i < distinctIds.Count; i++)
+            {
+                paramNames.Add($"@id{i}");
+            }
+
+            string query = $@"
+                UPDATE private_messages
+                SET read_at = COALESCE(read_at, UTC_TIMESTAMP(6))
+                WHERE message_id IN ({string.Join(", ", paramNames)})
+                  AND deleted_at IS NULL;";
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+            await using MySqlCommand command = new MySqlCommand(query, connection);
+
+            for (int i = 0; i < distinctIds.Count; i++)
+            {
+                command.Parameters.AddWithValue(paramNames[i], distinctIds[i]);
+            }
+
+            int affectedRows = await command.ExecuteNonQueryAsync(cancellationToken);
+            return affectedRows > 0;
         }
     }
     

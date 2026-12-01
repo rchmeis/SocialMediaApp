@@ -6,8 +6,14 @@ using System.Text;
 
 namespace SocialMediaAppLibrary.Services.Interfaces
 {
-    public interface IMessageService:ICrud<PrivateMessage, int>
+    /// <summary>
+    /// Defines business operations for retrieving conversations, sending private messages, and marking messages as read.
+    /// </summary>
+    public interface IMessageService
     {
+        public Task<PrivateMessage> DeleteAsync(int id, CancellationToken cancellationToken);
+      
+
         /// <summary>
         /// Retrieves a paginated list of private messages exchanged between the logged-in user and a target user.
         /// </summary>
@@ -48,5 +54,15 @@ namespace SocialMediaAppLibrary.Services.Interfaces
             int loggedInUserId,
             PaginationOptions pagination,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Marks the specified private messages as read by setting <c>read_at</c> and updating <c>updated_at</c>.
+        /// </summary>
+        /// <param name="privateMessageIds">The collection of private message identifiers to mark as read.</param>
+        /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+        /// <returns>
+        /// <see langword="true"/> if the operation succeeds or no message IDs need updating; otherwise, <see langword="false"/>.
+        /// </returns>
+        public Task<bool> MessagesReadAsync(List<int> privateMessageIds, CancellationToken cancellationToken);
     }
 }
