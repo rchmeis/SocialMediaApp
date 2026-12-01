@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Org.BouncyCastle.Tls.Crypto;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
+using System.Security.Claims;
 
 namespace SocialMediaApp.Pages.Account.Inbox
 {
@@ -13,14 +15,16 @@ namespace SocialMediaApp.Pages.Account.Inbox
     {
         private readonly IMessageService _messageService;
         private readonly int _pagesize = 10;
+        private readonly ILogger<PrivateMessage> _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MessageThreadModel"/> class.
         /// </summary>
         /// <param name="messageService">Service used to query and send private messages.</param>
-        public MessageThreadModel(IMessageService messageService, IUserService userService)
+        public MessageThreadModel(IMessageService messageService, ILogger<PrivateMessage> logger)
         {
             _messageService = messageService;
+            _logger = logger;
         }
 
         /// <summary>
@@ -68,14 +72,40 @@ namespace SocialMediaApp.Pages.Account.Inbox
                     loggedInId, TargetId, 
                     new PaginationOptions { PageNumber = PageNumber, PageSize = _pagesize }, 
                     cancellationToken);
+
+                List<int> privateMessageIds = Results?.Items?
+                    .Where(i => i.Receiver?.Id == loggedInId && i.ReadAt == null)
+                    .Select(i => i.Id)
+                    .Distinct()
+                    .ToList() ?? []; 
+
+                if(privateMessageIds.Count>0)
+                {
+                    await _messageService.MessagesReadAsync(privateMessageIds, cancellationToken);
+                }
                 return Page();
             }
             catch (UnauthorizedAccessException ex)
             {
+                var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to extract valid {ClaimType} from current user. Raw value: {ClaimValue}",
+                    ClaimTypes.NameIdentifier,
+                    nameIdentifierValue ?? "<null>");
                 TempData["Error"] = "systemfejl - din profil mangler id. Kontakt systemadministrator";
                 return RedirectToPage("/Account/SignIn");
             }
-
+            catch(Exception ex)
+            {
+                var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                _logger.LogError(
+                    ex,
+                    "An error occured while loading the private messages for user {loggedInId} and page {PageNumber}",
+                    nameIdentifierValue, PageNumber);
+                TempData["Error"] = "Der opstod en fejl under læsning af beskeder fra databasen. Prøv igen og kontakt systemadministrator, hvis problemer vedbliver.";
+                return RedirectToPage("/Account/Profile/Index");
+            }
         }
 
         /// <summary>
@@ -104,13 +134,24 @@ namespace SocialMediaApp.Pages.Account.Inbox
 
                 return RedirectToPage(new { targetId = TargetId, pageNumber = 1 });
             }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException ex)
             {
+                var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to extract valid {ClaimType} from current user. Raw value: {ClaimValue}",
+                    ClaimTypes.NameIdentifier,
+                    nameIdentifierValue ?? "<null>");
                 TempData["Error"] = "systemfejl - din profil mangler id. Kontakt systemadministrator";
                 return RedirectToPage("/Account/SignIn");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                _logger.LogError(
+                    ex,
+                    "An error occured while loading the private messages for user {loggedInId} and page {PageNumber}",
+                    nameIdentifierValue, PageNumber);
                 TempData["Error"] = "Der opstod en systemfejl ved afsendelse af besked. Prøv igen eller kontakt systemadministrator";
                 return RedirectToPage("/Account/Inbox/MessageThread", new { targetId = TargetId, pageNumber = PageNumber });
             }
