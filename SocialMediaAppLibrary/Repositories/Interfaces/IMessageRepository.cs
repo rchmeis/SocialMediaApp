@@ -63,5 +63,13 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
         /// <see langword="true"/> if the operation succeeds or no message IDs need updating; otherwise, <see langword="false"/>.
         /// </returns>
         public Task<bool> MessagesReadAsync(List<int> privateMessageIds, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Retrieves the total number of unread, non-deleted private messages for the specified recipient user.
+        /// </summary>
+        /// <param name="loggedInUserId">The identifier of the logged-in user receiving the messages.</param>
+        /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+        /// <returns>The total count of unread messages for the user.</returns>
+        public Task<int> GetUnreadCountAsync(int loggedInUserId, CancellationToken cancellationToken);
     }
 }

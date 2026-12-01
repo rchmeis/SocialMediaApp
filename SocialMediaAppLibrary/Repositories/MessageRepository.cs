@@ -579,6 +579,35 @@ namespace SocialMediaAppLibrary.Repositories
             int affectedRows = await command.ExecuteNonQueryAsync(cancellationToken);
             return affectedRows > 0;
         }
+
+        /// <inheritdoc/>
+        public async Task<int> GetUnreadCountAsync(int loggedInUserId, CancellationToken cancellationToken)
+        {
+            if (loggedInUserId <= 0)
+            {
+                return 0;
+            }
+
+            const string query = @"
+                SELECT COUNT(*)
+                FROM private_messages
+                WHERE to_user_id = @loggedInUserId
+                  AND read_at IS NULL
+                  AND deleted_at IS NULL;";
+
+            await using var connection = await _dbConnect.ConnectAsync(cancellationToken);
+            await using var command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@loggedInUserId", loggedInUserId);
+
+            object? scalarResult = await command.ExecuteScalarAsync(cancellationToken);
+
+            if (scalarResult is null || scalarResult == DBNull.Value)
+            {
+                return 0;
+            }
+
+            return Convert.ToInt32(scalarResult);
+        }
     }
     
 }

@@ -52,5 +52,11 @@ namespace SocialMediaAppLibrary.Services
         {
             return _privateMessageRepository.MessagesReadAsync(privateMessageIds, cancellationToken);
         }
+
+        /// <inheritdoc/>
+        public Task<int> GetUnreadCountAsync(int loggedInUserId, CancellationToken cancellationToken)
+        {
+            return _privateMessageRepository.GetUnreadCountAsync(loggedInUserId, cancellationToken);
+        }
     }
 }
