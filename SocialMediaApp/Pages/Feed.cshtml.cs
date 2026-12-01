@@ -23,6 +23,7 @@ namespace SocialMediaApp.Pages
         public Dictionary<FeedTab, string> FeedTabs { get; set; } = new Dictionary<FeedTab, string>
         {
             { FeedTab.Recommended, "For dig" },
+            { FeedTab.Following, "Følger" },
             { FeedTab.Newest, "Nyeste" }
         };
 
@@ -57,6 +58,9 @@ namespace SocialMediaApp.Pages
             {
                 case FeedTab.Recommended:
                     Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
+                    break;
+                case FeedTab.Following:
+                    Posts = await _postService.GetFollowingFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
                     break;
                 case FeedTab.Newest:
                     Posts = await _postService.GetNewestFeedAsync(paginationOptions, cancellationToken);
