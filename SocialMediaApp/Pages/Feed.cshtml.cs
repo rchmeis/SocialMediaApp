@@ -12,20 +12,62 @@ namespace SocialMediaApp.Pages
         private readonly IPostService _postService;
         private readonly ILikeService _likeService;
 
+        /// <summary>
+        /// Gets or sets the paginated result of posts to be displayed in the feed.
+        /// </summary>
         public GenericPaginatedResult<Post> Posts { get; set; } = new GenericPaginatedResult<Post>();
 
+        /// <summary>
+        /// Gets or sets a collection of post IDs that the current user has liked. This is used to determine which posts should be displayed as liked in the feed.
+        /// </summary>
         public HashSet<int> LikedPostIds { get; set; } = new HashSet<int>();
 
+        /// <summary>
+        /// Gets a message to be displayed when there are no posts available in the current feed tab. The message varies based on the selected tab.
+        /// </summary>
+        public string EmptyMessage
+        {
+            get
+            {
+                if (!Enum.TryParse(CurrentTab, true, out FeedTab tab))
+                {
+                    tab = default;
+                }
+
+                switch (tab)
+                {
+                    case FeedTab.Recommended:
+                        return "Der er ingen anbefalede opslag at vise.";
+                    case FeedTab.Following:
+                        return "Du følger ingen brugere, eller de har ikke lavet opslag endnu.";
+                    case FeedTab.Newest:
+                        return "Der er ingen nye opslag at vise.";
+                    default:
+                        return "Der er ingen opslag at vise.";
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the current page number for pagination. This property is bound to the query string parameter "page" and defaults to 1 if not specified.
+        /// </summary>
         [BindProperty(SupportsGet = true)]
         [FromQuery(Name = "page")]
         public int PageNumber { get; set; } = 1;
 
+        /// <summary>
+        /// Gets or sets a dictionary that maps each feed tab to its corresponding display name. This is used to render the tab navigation in the feed page.
+        /// </summary>
         public Dictionary<FeedTab, string> FeedTabs { get; set; } = new Dictionary<FeedTab, string>
         {
             { FeedTab.Recommended, "For dig" },
+            { FeedTab.Following, "Følger" },
             { FeedTab.Newest, "Nyeste" }
         };
 
+        /// <summary>
+        /// Gets or sets the current feed tab selected by the user. This property is bound to the query string parameter "tab" and defaults to an empty string if not specified.
+        /// </summary>
         [BindProperty(SupportsGet = true)]
         [FromQuery(Name = "tab")]
         public string CurrentTab { get; set; } = string.Empty;
@@ -57,6 +99,9 @@ namespace SocialMediaApp.Pages
             {
                 case FeedTab.Recommended:
                     Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
+                    break;
+                case FeedTab.Following:
+                    Posts = await _postService.GetFollowingFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
                     break;
                 case FeedTab.Newest:
                     Posts = await _postService.GetNewestFeedAsync(paginationOptions, cancellationToken);

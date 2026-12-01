@@ -14,6 +14,7 @@ namespace SocialMediaAppLibrary.Services.Interfaces
         public Task<Post> DeleteAsync(int id, CancellationToken cancellationToken);
         public Task<Post?> ReadByIdAsync(int id, CancellationToken cancellationToken);
         public Task<GenericPaginatedResult<Post>> GetNewestFeedAsync(PaginationOptions queryOptions, CancellationToken cancellationToken);
+        public Task<GenericPaginatedResult<Post>> GetFollowingFeedAsync(int currentUserId, PaginationOptions queryOptions, CancellationToken cancellationToken);
         public Task<GenericPaginatedResult<Post>> GetRecommendedFeedAsync(int currentUserId, PaginationOptions queryOptions, CancellationToken cancellationToken);
         public Task<GenericPaginatedResult<Post>> GetFeedByIdAsync(int id, PaginationOptions queryOptions, CancellationToken cancellationToken);
     }

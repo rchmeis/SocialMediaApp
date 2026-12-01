@@ -16,6 +16,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+        gap: 1rem;
         margin: 0 auto;
     }
 
@@ -58,6 +59,12 @@
         &:hover {
             background-color: #fef08a;
         }
+    }
+
+    .empty-posts-message {
+        text-align: center;
+        font-size: 1.25rem;
+        color: hsl(0 0% 33%);
     }
 
     .posts {
@@ -387,6 +394,11 @@
             Hvad har du på hjerte, @(User.FindFirst(ClaimTypes.Name).Value)?
         </a>
     </div>
+
+    @if (!Model.Posts.Items.Any())
+    {
+        <p class="empty-posts-message">@Model.EmptyMessage</p>
+    }
 
     <ul class="posts">
         @foreach (Post post in Model.Posts.Items)

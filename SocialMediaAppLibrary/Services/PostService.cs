@@ -75,6 +75,19 @@ namespace SocialMediaAppLibrary.Services
         }
 
         /// <summary>
+        /// Retrieves a list of posts from users that the specified user is following, paginated based on the provided query options.
+        /// The method fetches posts along with their associated author and images, ordered by creation date.
+        /// </summary>
+        /// <param name="currentUserId">The identifier of the current user.</param>
+        /// <param name="paginationOptions">The pagination parameters specifying page number and page size.</param>
+        /// <param name="cancellationToken">Token used to cancel the asynchronous operation if the request aborts.</param>
+        /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the posts for the requested page and pagination metadata.</returns>
+        public async Task<GenericPaginatedResult<Post>> GetFollowingFeedAsync(int currentUserId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
+        {
+            return await _postRepository.ReadFollowingFeedAsync(currentUserId, paginationOptions, cancellationToken);
+        }
+
+        /// <summary>
         /// Retrieves a list of recommended posts for the specified user, paginated based on the provided query options.
         /// The method fetches posts along with their associated author and images, ordered by relevance score.
         /// </summary>
