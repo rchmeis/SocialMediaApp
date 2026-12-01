@@ -49,6 +49,10 @@
                             var imageFileName = User.FindFirst("ImageFileName")?.Value;
 
                             // 2. WHEN USER IS LOGGED IN (Show image, name, and dropdown menu)
+                            <li class="nav-item me-2">
+                                @await Component.InvokeAsync("UnreadMessageCount", new { variant = "avatar" }) <!--Note: ASP.NET CORE searches for a class inheriting from ViewComponent named UnreadMessageCountViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="UnreadMessageCount)") The string is needed to render distinct html depending on where invoke is called. -->
+                            </li>
+
                             <li class="nav-item">
                                 <details class="profile-menu">
                                     <summary>
@@ -66,7 +70,10 @@
                                     <div class="profile-menu-list">
                                         <span class="profile-menu-name">@displayName</span>
                                         <a asp-page="/Account/Profile/Index">Se profil</a>
-                                        <a asp-page="/Account/Inbox/Index">Indbakke</a>
+                                        <a asp-page="/Account/Inbox/Index" class="profile-menu-inbox-link">
+                                            <span>Inbakke</span>
+                                            @await Component.InvokeAsync("UnreadMessageCount", new { variant = "inbox" })
+                                        </a>
                                         <a asp-page="/Account/Profile/EditProfile" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Rediger profil</a>
                                         <form method="post" asp-page="/Account/SignOut">
                                             <button type="submit">Log ud</button>

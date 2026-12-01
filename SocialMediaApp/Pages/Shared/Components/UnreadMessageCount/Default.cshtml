@@ -1,0 +1,25 @@
+﻿@model int
+
+@{
+    string variant = ViewData["Variant"] as string ?? "avatar";
+    string displayText = Model > 9 ? "9+" : Model.ToString();
+}
+
+@if (Model > 0)
+{
+    if (variant == "inbox")
+    {
+        <span class="unread-badge unread-badge--inbox" aria-label="@Model ulæste beskeder">
+            @displayText
+        </span>
+    }
+    else
+    {
+        <a asp-page="/Account/Inbox/Index"
+           class="unread-badge unread-badge--avatar"
+           title="@Model ulæste beskeder"
+           aria-label="@Model ulæste beskeder">
+            @displayText
+        </a>
+    }
+}
