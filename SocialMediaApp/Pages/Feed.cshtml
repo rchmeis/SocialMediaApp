@@ -1,5 +1,6 @@
 ﻿@page "/feed/{tab?}"
 @using SocialMediaAppLibrary.Models
+@using System.Security.Claims
 @model SocialMediaApp.Pages.FeedModel
 
 @{
@@ -41,6 +42,21 @@
         &.active {
             font-weight: 500;
             border-bottom: 2px solid hsl(0 0% 0%);
+        }
+    }
+
+    .create-post-link {
+        background-color: #fde047;
+        display: inline-block;
+        border: 1px solid #facc15;
+        padding: 0.75rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: 500;
+        color: #18181b;
+        text-decoration: none;
+
+        &:hover {
+            background-color: #fef08a;
         }
     }
 
@@ -367,10 +383,8 @@
 
     <!-- [ÆNDRING] MIDLERTIDIGT Link til oprettelse af opslag fra det generelle feed med returnUrl -->
     <div class="feed-create-post">
-        <a class="create-post-link"
-        asp-page="/Posts/CreatePost"
-        asp-route-returnUrl="@Url.Page("/Feed", new { tab = Model.CurrentTab })">
-            Opret opslag
+        <a class="create-post-link" asp-page="/Posts/CreatePost" asp-route-returnUrl="@Url.Page("/Feed", new { tab = Model.CurrentTab })">
+            Hvad har du på hjerte, @(User.FindFirst(ClaimTypes.Name).Value)?
         </a>
     </div>
 
