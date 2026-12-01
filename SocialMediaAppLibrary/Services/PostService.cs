@@ -64,14 +64,38 @@ namespace SocialMediaAppLibrary.Services
 
         /// <summary>
         /// Retrieves a list of posts for the news feed, paginated based on the provided query options.
-        /// The method fetches posts along with their associated author and images, ordered by creation date
+        /// The method fetches posts along with their associated author and images, ordered by creation date.
         /// </summary>
         /// <param name="paginationOptions">The pagination options</param>
         /// <param name="cancellationToken">The cancellation token</param>
-        /// <returns>A list of posts for the news feed</returns>
+        /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the posts for the requested page and pagination metadata.</returns>
         public async Task<GenericPaginatedResult<Post>> GetNewestFeedAsync(PaginationOptions paginationOptions, CancellationToken cancellationToken)
         {
             return await _postRepository.ReadNewestFeedAsync(paginationOptions, cancellationToken);
+        }
+
+        /// <summary>
+        /// Retrieves a list of recommended posts for the specified user, paginated based on the provided query options.
+        /// The method fetches posts along with their associated author and images, ordered by relevance score.
+        /// </summary>
+        /// <param name="currentUserId">The identifier of the current user.</param>
+        /// <param name="paginationOptions">The pagination parameters specifying page number and page size.</param>
+        /// <param name="cancellationToken">Token used to cancel the asynchronous operation if the request aborts.</param>
+        /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the recommended posts for the requested page and pagination metadata.</returns>
+        public async Task<GenericPaginatedResult<Post>> GetRecommendedFeedAsync(int currentUserId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
+        {
+            GenericPaginatedResult<Post> recommendedPosts = await _postRepository.ReadRecommendedFeedAsync(currentUserId, paginationOptions, cancellationToken);
+
+            // If there are less than 10 recommended posts and we are on the first page, fetch the newest posts to fill the feed
+            if (recommendedPosts.Items.Count < 10 && recommendedPosts.PageNumber == 1)
+            {
+                GenericPaginatedResult<Post> newestPosts = await _postRepository.ReadNewestFeedAsync(paginationOptions, cancellationToken);
+                
+                // Add the newest posts to the recommended posts, ensuring no duplicates
+                recommendedPosts.Items.AddRange(newestPosts.Items.Where(post => !recommendedPosts.Items.Any(p => p.Id == post.Id)));
+            }
+
+            return recommendedPosts;
         }
 
         public List<Post> ReadAll()
