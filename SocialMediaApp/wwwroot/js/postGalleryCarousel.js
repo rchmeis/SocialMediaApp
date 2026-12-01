@@ -1,7 +1,14 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll(".post-gallery-container").forEach((gallery) => {
+  const galleryContainerElements = document.querySelectorAll(".post-gallery-container");
+
+  // Skip if there are no gallery containers to prevent unnecessary processing on pages without galleries and to avoid errors in the console
+  if (galleryContainerElements.length === 0) {
+    return;
+  }
+
+  galleryContainerElements.forEach((gallery) => {
 
     const dialog = gallery.querySelector("dialog");
     const cards = [...gallery.querySelectorAll(".post-image-card")];

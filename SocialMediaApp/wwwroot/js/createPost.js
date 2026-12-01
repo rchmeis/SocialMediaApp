@@ -6,7 +6,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function handleCharacterCount() {
-  document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(input => {
+  const formElements = document.querySelectorAll("form input[maxlength], form textarea[maxlength]");
+
+  // Skip if there are no form elements with maxlength attributes to prevent unnecessary processing on pages without such inputs and to avoid errors in the console
+  if (formElements.length === 0) {
+    return;
+  }
+
+  formElements.forEach(input => {
     const maxLength = input.maxLength;
 
     // Find the associated counter
@@ -33,6 +40,11 @@ function handleImageUpload() {
   const fileInput = document.querySelector(".image-files");
   const previewList = document.querySelector(".image-preview-list");
   const template = document.querySelector("#image-preview-template");
+
+  // Skip if any of the required elements are missing to prevent unnecessary processing on pages without image upload functionality and to avoid errors in the console
+  if (!fileInput || !previewList || !template) {
+    return;
+  }
   
   let selectedFiles = [];
   let previewUrls = new Map();
