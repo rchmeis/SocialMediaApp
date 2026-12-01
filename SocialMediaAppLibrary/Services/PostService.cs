@@ -84,7 +84,18 @@ namespace SocialMediaAppLibrary.Services
         /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the recommended posts for the requested page and pagination metadata.</returns>
         public async Task<GenericPaginatedResult<Post>> GetRecommendedFeedAsync(int currentUserId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
         {
-            return await _postRepository.ReadRecommendedFeedAsync(currentUserId, paginationOptions, cancellationToken);
+            GenericPaginatedResult<Post> recommendedPosts = await _postRepository.ReadRecommendedFeedAsync(currentUserId, paginationOptions, cancellationToken);
+
+            // If there are less than 10 recommended posts and we are on the first page, fetch the newest posts to fill the feed
+            if (recommendedPosts.Items.Count < 10 && recommendedPosts.PageNumber == 1)
+            {
+                GenericPaginatedResult<Post> newestPosts = await _postRepository.ReadNewestFeedAsync(paginationOptions, cancellationToken);
+                
+                // Add the newest posts to the recommended posts, ensuring no duplicates
+                recommendedPosts.Items.AddRange(newestPosts.Items.Where(post => !recommendedPosts.Items.Any(p => p.Id == post.Id)));
+            }
+
+            return recommendedPosts;
         }
 
         public List<Post> ReadAll()
