@@ -56,8 +56,8 @@ namespace SocialMediaApp.Pages
             switch (currentTab)
             {
                 case FeedTab.Recommended:
-                    //TODO: Implement logic for fetching recommended posts
-                    // break;
+                    Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
+                    break;
                 case FeedTab.Newest:
                     Posts = await _postService.GetNewestFeedAsync(paginationOptions, cancellationToken);
                     break;

@@ -515,7 +515,7 @@ namespace SocialMediaAppLibrary.Repositories
         /// </summary>
         /// <param name="paginationOptions">The pagination options</param>
         /// <param name="cancellationToken">The cancellation token</param>
-        /// <returns>A list of posts for the news feed</returns>
+        /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the newest posts for the requested page and pagination metadata.</returns>
         public async Task<GenericPaginatedResult<Post>> ReadNewestFeedAsync(PaginationOptions paginationOptions, CancellationToken cancellationToken)
         {
             const string sql = """
@@ -574,6 +574,7 @@ namespace SocialMediaAppLibrary.Repositories
                     post_id,
                     COUNT(*) AS comments_count
                 FROM comments
+                WHERE deleted_at IS NULL
                 GROUP BY post_id
             ) comments ON p.post_id = comments.post_id                       -- Join the comments table to get the count of comments for each post with a subquery to avoid unnecessary row multiplication
 
@@ -723,9 +724,301 @@ namespace SocialMediaAppLibrary.Repositories
             };
         }
 
-        public Task<GenericPaginatedResult<Post>> ReadRecommendedFeedAsync(PaginationOptions paginationOptions, CancellationToken cancellationToken)
+        /// <summary>
+        /// Retrieves a list of recommended posts for the news feed based on the current user's profile and interactions, paginated based on the provided query options.
+        /// </summary>
+        /// <param name="currentUserId">The ID of the current user.</param>
+        /// <param name="paginationOptions">The pagination parameters specifying page number and page size.</param>
+        /// <param name="cancellationToken">Token used to cancel the asynchronous operation if the request aborts.</param>
+        /// <returns>A <see cref="GenericPaginatedResult{T}"/> of <see cref="Post"/> containing the recommended posts for the requested page and pagination metadata.</returns>
+        public async Task<GenericPaginatedResult<Post>> ReadRecommendedFeedAsync(int currentUserId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            const string sql = """
+            SELECT
+                p.post_id,
+                p.author_id,
+                p.title,
+                p.content,
+                p.created_at,
+                p.updated_at,
+                p.relevance_score,
+
+                COALESCE(likes.likes_count, 0) AS likes_count,
+                COALESCE(comments.comments_count, 0) AS comments_count,
+
+                u.user_id,
+                CONCAT_WS(' ', s.first_name, s.last_name) AS display_name,
+
+                user_image.image_id AS profile_image_id,
+                user_image.file_name AS profile_image_file_name,
+                user_image.alt_text AS profile_image_alt_text,
+                user_image.height AS profile_image_height,
+                user_image.width AS profile_image_width,
+
+                i.image_id AS post_image_id,
+                i.file_name AS post_image_file_name,
+                i.alt_text AS post_image_alt_text,
+                i.height AS post_image_height,
+                i.width AS post_image_width,
+                i.file_size AS post_image_file_size,
+                i.created_at AS post_image_created_at
+
+            FROM (
+                SELECT
+                    p.post_id,
+                    p.author_id,
+                    p.title,
+                    p.content,
+                    p.created_at,
+                    p.updated_at,
+
+                    (
+                        -- Same course: +3 relevance score
+                        CASE
+                            WHEN author_student.course_id = current_student.course_id
+                            AND current_student.course_id IS NOT NULL
+                            THEN 3
+                            ELSE 0
+                        END
+
+                        +
+
+                        -- Same institute: +2 relevance score
+                        CASE
+                            WHEN author_student.institute_id = current_student.institute_id
+                            AND current_student.institute_id IS NOT NULL
+                            THEN 2
+                            ELSE 0
+                        END
+
+                        +
+
+                        -- Shared interests: +1 per shared interest, up to a maximum of 3
+                        LEAST(
+                            3,
+                            (
+                                SELECT COUNT(*)
+                                FROM user_interests author_interest
+                                INNER JOIN user_interests current_interest
+                                    ON current_interest.interest_id = author_interest.interest_id
+                                WHERE author_interest.user_id = p.author_id
+                                AND current_interest.user_id = @current_user_id
+                            )
+                        )
+
+                        +
+
+                        -- Followed author: +3 relevance score if the user follows the author
+                        CASE
+                            WHEN EXISTS (
+                                SELECT 1
+                                FROM user_follows_user f
+                                WHERE f.from_user_id = @current_user_id
+                                AND f.to_user_id = p.author_id
+                            )
+                            THEN 3
+                            ELSE 0
+                        END
+
+                        -
+
+                        -- Age of the post: -1 relevance score for each day since the post was created
+                        TIMESTAMPDIFF(
+                            DAY,
+                            p.created_at,
+                            UTC_TIMESTAMP()
+                        )
+
+                    ) AS relevance_score
+
+                FROM posts p
+
+                LEFT JOIN students author_student
+                    ON p.author_id = author_student.user_id
+
+                LEFT JOIN students current_student
+                    ON current_student.user_id = @current_user_id
+
+                WHERE p.deleted_at IS NULL
+                    AND p.created_at >= @thirty_days_ago
+                    AND p.author_id <> @current_user_id
+
+                ORDER BY
+                    relevance_score DESC,
+                    p.created_at DESC,
+                    p.post_id DESC
+
+                LIMIT @page_size_plus_one OFFSET @offset
+            ) p                                                              -- Subquery to paginate the posts before joining with other 1:M tables, ensuring that the correct number of posts are fetched and the relevance score is calculated for each post
+
+            LEFT JOIN (
+                SELECT
+                    post_id,
+                    COUNT(*) AS likes_count
+                FROM user_likes_post
+                GROUP BY post_id
+            ) likes ON p.post_id = likes.post_id                             -- Join the user_likes_post junction table to get the count of likes for each post with a subquery to avoid unnecessary row multiplication
+
+            LEFT JOIN (
+                SELECT
+                    post_id,
+                    COUNT(*) AS comments_count
+                FROM comments
+                WHERE deleted_at IS NULL
+                GROUP BY post_id
+            ) comments ON p.post_id = comments.post_id                       -- Join the comments table to get the count of comments for each post with a subquery to avoid unnecessary row multiplication
+
+            LEFT JOIN post_images pi ON p.post_id = pi.post_id               -- Join the post_images junction table to get the associated images for the post
+
+            LEFT JOIN images i ON pi.image_id = i.image_id                   -- Join the images table to get the details of each image associated with the post
+
+            LEFT JOIN users u ON p.author_id = u.user_id                     -- Join the users table to get the author details for the post
+
+            LEFT JOIN students AS s ON u.user_id = s.user_id                 -- Join the students table to get the display name of the author
+
+            LEFT JOIN images user_image ON u.image_id = user_image.image_id  -- Join the images table to get the profile image of the author
+
+            ORDER BY p.created_at DESC, p.post_id DESC;
+            """;
+
+            const string countSql = """
+            SELECT COUNT(*)
+            FROM posts
+            WHERE deleted_at IS NULL
+                AND created_at >= @thirty_days_ago
+                AND author_id <> @current_user_id;
+            """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            // Get the total count of posts for pagination purposes
+            await using MySqlCommand countCommand = new MySqlCommand(countSql, connection);
+            countCommand.Parameters.AddWithValue("@thirty_days_ago", DateTime.UtcNow.AddMonths(-1));
+            countCommand.Parameters.AddWithValue("@current_user_id", currentUserId);
+            int totalCount = Convert.ToInt32(await countCommand.ExecuteScalarAsync(cancellationToken));
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+
+            command.Parameters.AddWithValue("@thirty_days_ago", DateTime.UtcNow.AddMonths(-1));
+            command.Parameters.AddWithValue("@current_user_id", currentUserId);
+
+            // One extra post is fetched to determine if there are more posts available for the next page
+            command.Parameters.AddWithValue("@page_size_plus_one", paginationOptions.PageSize + 1);
+            command.Parameters.AddWithValue("@offset", (paginationOptions.PageNumber - 1) * paginationOptions.PageSize);
+
+            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            // Cache column ordinals
+            int postIdOrdinal = reader.GetOrdinal("post_id");
+            int userIdOrdinal = reader.GetOrdinal("user_id");
+            int displayNameOrdinal = reader.GetOrdinal("display_name");
+            int titleOrdinal = reader.GetOrdinal("title");
+            int contentOrdinal = reader.GetOrdinal("content");
+            int likesCountOrdinal = reader.GetOrdinal("likes_count");
+            int commentsCountOrdinal = reader.GetOrdinal("comments_count");
+            int createdAtOrdinal = reader.GetOrdinal("created_at");
+            int updatedAtOrdinal = reader.GetOrdinal("updated_at");
+
+            int profileImageIdOrdinal = reader.GetOrdinal("profile_image_id");
+            int profileImageFileNameOrdinal = reader.GetOrdinal("profile_image_file_name");
+            int profileImageAltTextOrdinal = reader.GetOrdinal("profile_image_alt_text");
+            int profileImageHeightOrdinal = reader.GetOrdinal("profile_image_height");
+            int profileImageWidthOrdinal = reader.GetOrdinal("profile_image_width");
+
+            int postImageIdOrdinal = reader.GetOrdinal("post_image_id");
+            int postImageFileNameOrdinal = reader.GetOrdinal("post_image_file_name");
+            int postImageAltTextOrdinal = reader.GetOrdinal("post_image_alt_text");
+            int postImageHeightOrdinal = reader.GetOrdinal("post_image_height");
+            int postImageWidthOrdinal = reader.GetOrdinal("post_image_width");
+            int postImageFileSizeOrdinal = reader.GetOrdinal("post_image_file_size");
+            int postImageCreatedAtOrdinal = reader.GetOrdinal("post_image_created_at");
+
+            List<Post> posts = new List<Post>();
+
+            Post? currentPost = null;
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                int postId = reader.GetInt32(postIdOrdinal);
+
+                // Check whether we've reached a new post
+                if (currentPost == null || currentPost.Id != postId)
+                {
+                    // Populate the author's profile image if one exists
+                    Image? profileImage = null;
+
+                    if (!reader.IsDBNull(profileImageIdOrdinal))
+                    {
+                        profileImage = new Image
+                        {
+                            Id = reader.GetInt32(profileImageIdOrdinal),
+                            FileName = reader.GetString(profileImageFileNameOrdinal),
+                            AltText = reader.IsDBNull(profileImageAltTextOrdinal) ? string.Empty : reader.GetString(profileImageAltTextOrdinal),
+                            Height = reader.GetInt32(profileImageHeightOrdinal),
+                            Width = reader.GetInt32(profileImageWidthOrdinal)
+                        };
+                    }
+
+                    // Populate the author's details
+                    UserSummary author = new UserSummary
+                    {
+                        Id = reader.GetInt32(userIdOrdinal),
+                        DisplayName = reader.GetString(displayNameOrdinal),
+                        ProfileImage = profileImage
+                    };
+
+                    // Create the new post
+                    currentPost = new Post
+                    {
+                        Id = postId,
+                        Author = author,
+                        Title = reader.IsDBNull(titleOrdinal) ? null : reader.GetString(titleOrdinal),
+                        Content = reader.GetString(contentOrdinal),
+                        LikesCount = Convert.ToInt32(reader.GetValue(likesCountOrdinal)),
+                        CommentsCount = Convert.ToInt32(reader.GetValue(commentsCountOrdinal)),
+                        CreatedAt = reader.GetDateTime(createdAtOrdinal),
+                        UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
+                        Images = new List<Image>()
+                    };
+
+                    posts.Add(currentPost);
+                }
+
+                // Populate the current post's associated images
+                if (!reader.IsDBNull(postImageIdOrdinal))
+                {
+                    Image postImage = new Image
+                    {
+                        Id = reader.GetInt32(postImageIdOrdinal),
+                        FileName = reader.GetString(postImageFileNameOrdinal),
+                        AltText = reader.IsDBNull(profileImageAltTextOrdinal) ? string.Empty : reader.GetString(profileImageAltTextOrdinal),
+                        Height = reader.GetInt32(postImageHeightOrdinal),
+                        Width = reader.GetInt32(postImageWidthOrdinal),
+                        FileSize = reader.GetInt32(postImageFileSizeOrdinal),
+                        CreatedAt = reader.GetDateTime(postImageCreatedAtOrdinal)
+                    };
+
+                    currentPost.Images.Add(postImage);
+                }
+            }
+
+            // Determine whether another page exists
+            bool hasMore = posts.Count > paginationOptions.PageSize;
+
+            // Remove the extra post if one was fetched
+            if (hasMore)
+            {
+                posts.RemoveAt(posts.Count - 1);
+            }
+
+            return new GenericPaginatedResult<Post>
+            {
+                Items = posts,
+                HasMore = hasMore,
+                TotalCount = totalCount,
+                PageNumber = paginationOptions.PageNumber,
+                PageSize = paginationOptions.PageSize
+            };
         }
 
         /// <summary>
@@ -794,6 +1087,7 @@ namespace SocialMediaAppLibrary.Repositories
                     post_id,
                     COUNT(*) AS comments_count
                 FROM comments
+                WHERE deleted_at IS NULL
                 GROUP BY post_id
             ) comments ON p.post_id = comments.post_id                       -- Join the comments table to get the count of comments for each post with a subquery to avoid unnecessary row multiplication
 
