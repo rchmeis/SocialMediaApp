@@ -154,7 +154,17 @@ namespace SocialMediaAppLibrary.Repositories
                 p.created_at,
                 p.updated_at,
 
-                COALESCE(likes.likes_count, 0) AS likes_count,
+                (                                                            -- Get the count of likes for the post
+                    SELECT COUNT(*)
+                    FROM user_likes_post ulp
+                    WHERE ulp.post_id = p.post_id
+                ) AS likes_count,
+
+                (                                                            -- Get the count of comments for the post
+                    SELECT COUNT(*)
+                    FROM comments c
+                    WHERE c.post_id = p.post_id
+                ) AS comments_count,
 
                 u.user_id,
                 CONCAT_WS(' ', s.first_name, s.last_name) AS display_name,
@@ -174,14 +184,6 @@ namespace SocialMediaAppLibrary.Repositories
                 i.created_at AS post_image_created_at
 
             FROM posts p
-
-            LEFT JOIN (
-                SELECT
-                    post_id,
-                    COUNT(*) AS likes_count
-                FROM user_likes_post
-                GROUP BY post_id
-            ) likes ON p.post_id = likes.post_id                             -- Join the user_likes_post junction table to get the count of likes for each post with a subquery to avoid unnecessary row multiplication
 
             LEFT JOIN post_images pi ON p.post_id = pi.post_id               -- Join the post_images junction table to get the associated images for the post
 
@@ -215,6 +217,7 @@ namespace SocialMediaAppLibrary.Repositories
             int titleOrdinal = reader.GetOrdinal("title");
             int contentOrdinal = reader.GetOrdinal("content");
             int likesCountOrdinal = reader.GetOrdinal("likes_count");
+            int commentsCountOrdinal = reader.GetOrdinal("comments_count");
             int createdAtOrdinal = reader.GetOrdinal("created_at");
             int updatedAtOrdinal = reader.GetOrdinal("updated_at");
 
@@ -262,6 +265,7 @@ namespace SocialMediaAppLibrary.Repositories
                 Title = reader.IsDBNull(titleOrdinal) ? null : reader.GetString(titleOrdinal),
                 Content = reader.GetString(contentOrdinal),
                 LikesCount = Convert.ToInt32(reader.GetValue(likesCountOrdinal)),
+                CommentsCount = Convert.ToInt32(reader.GetValue(commentsCountOrdinal)),
                 CreatedAt = reader.GetDateTime(createdAtOrdinal),
                 UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
                 Images = new List<Image>()
@@ -524,6 +528,7 @@ namespace SocialMediaAppLibrary.Repositories
                 p.updated_at,
 
                 COALESCE(likes.likes_count, 0) AS likes_count,
+                COALESCE(comments.comments_count, 0) AS comments_count,
 
                 u.user_id,
                 CONCAT_WS(' ', s.first_name, s.last_name) AS display_name,
@@ -563,6 +568,14 @@ namespace SocialMediaAppLibrary.Repositories
                 FROM user_likes_post
                 GROUP BY post_id
             ) likes ON p.post_id = likes.post_id                             -- Join the user_likes_post junction table to get the count of likes for each post with a subquery to avoid unnecessary row multiplication
+
+            LEFT JOIN (
+                SELECT
+                    post_id,
+                    COUNT(*) AS comments_count
+                FROM comments
+                GROUP BY post_id
+            ) comments ON p.post_id = comments.post_id                       -- Join the comments table to get the count of comments for each post with a subquery to avoid unnecessary row multiplication
 
             LEFT JOIN post_images pi ON p.post_id = pi.post_id               -- Join the post_images junction table to get the associated images for the post
 
@@ -604,6 +617,7 @@ namespace SocialMediaAppLibrary.Repositories
             int titleOrdinal = reader.GetOrdinal("title");
             int contentOrdinal = reader.GetOrdinal("content");
             int likesCountOrdinal = reader.GetOrdinal("likes_count");
+            int commentsCountOrdinal = reader.GetOrdinal("comments_count");
             int createdAtOrdinal = reader.GetOrdinal("created_at");
             int updatedAtOrdinal = reader.GetOrdinal("updated_at");
 
@@ -663,6 +677,7 @@ namespace SocialMediaAppLibrary.Repositories
                         Title = reader.IsDBNull(titleOrdinal) ? null : reader.GetString(titleOrdinal),
                         Content = reader.GetString(contentOrdinal),
                         LikesCount = Convert.ToInt32(reader.GetValue(likesCountOrdinal)),
+                        CommentsCount = Convert.ToInt32(reader.GetValue(commentsCountOrdinal)),
                         CreatedAt = reader.GetDateTime(createdAtOrdinal),
                         UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
                         Images = new List<Image>()
@@ -732,6 +747,7 @@ namespace SocialMediaAppLibrary.Repositories
                 p.updated_at,
 
                 COALESCE(likes.likes_count, 0) AS likes_count,
+                COALESCE(comments.comments_count, 0) AS comments_count,
 
                 u.user_id,
                 CONCAT_WS(' ', s.first_name, s.last_name) AS display_name,
@@ -771,7 +787,15 @@ namespace SocialMediaAppLibrary.Repositories
                     COUNT(*) AS likes_count
                 FROM user_likes_post
                 GROUP BY post_id
-            ) likes ON p.post_id = likes.post_id
+            ) likes ON p.post_id = likes.post_id                             -- Join the user_likes_post junction table to get the count of likes for each post with a subquery to avoid unnecessary row multiplication
+
+            LEFT JOIN (
+                SELECT
+                    post_id,
+                    COUNT(*) AS comments_count
+                FROM comments
+                GROUP BY post_id
+            ) comments ON p.post_id = comments.post_id                       -- Join the comments table to get the count of comments for each post with a subquery to avoid unnecessary row multiplication
 
             LEFT JOIN post_images pi ON p.post_id = pi.post_id
 
@@ -815,6 +839,7 @@ namespace SocialMediaAppLibrary.Repositories
             int titleOrdinal = reader.GetOrdinal("title");
             int contentOrdinal = reader.GetOrdinal("content");
             int likesCountOrdinal = reader.GetOrdinal("likes_count");
+            int commentsCountOrdinal = reader.GetOrdinal("comments_count");
             int createdAtOrdinal = reader.GetOrdinal("created_at");
             int updatedAtOrdinal = reader.GetOrdinal("updated_at");
 
@@ -869,6 +894,7 @@ namespace SocialMediaAppLibrary.Repositories
                         Title = reader.IsDBNull(titleOrdinal) ? null : reader.GetString(titleOrdinal),
                         Content = reader.GetString(contentOrdinal),
                         LikesCount = Convert.ToInt32(reader.GetValue(likesCountOrdinal)),
+                        CommentsCount = Convert.ToInt32(reader.GetValue(commentsCountOrdinal)),
                         CreatedAt = reader.GetDateTime(createdAtOrdinal),
                         UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
                         Images = new List<Image>()

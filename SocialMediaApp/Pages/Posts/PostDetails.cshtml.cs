@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
@@ -11,11 +12,17 @@ namespace SocialMediaApp.Pages.Posts
     {
         private readonly IPostService _postService;
         private readonly ILikeService _likeService;
+        private readonly ICommentService _commentService;
 
         /// <summary>
         /// Gets or sets the post being displayed.
         /// </summary>
         public Post PostDetails { get; set; } = new Post();
+
+        /// <summary>
+        /// Gets or sets the paginated list of comments for the post.
+        /// </summary>
+        public GenericPaginatedResult<Comment> Comments { get; set; } = new GenericPaginatedResult<Comment>();
 
         /// <summary>
         /// Gets or sets a value indicating whether the current user has liked the post.
@@ -28,6 +35,13 @@ namespace SocialMediaApp.Pages.Posts
         public int LoggedInUserId { get; set; }
 
         /// <summary>
+        /// Gets or sets the current page number for comment pagination, bound from the query string.
+        /// </summary>
+        [BindProperty(SupportsGet = true)]
+        [FromQuery(Name = "page")]
+        public int PageNumber { get; set; } = 1;
+
+        /// <summary>
         /// Gets or sets the raw return URL bound from the query string or form.
         /// </summary>
         [BindProperty(SupportsGet = true)]
@@ -38,16 +52,23 @@ namespace SocialMediaApp.Pages.Posts
         /// </summary>
         public string SafeReturnUrl { get; set; } = "/Feed";
 
+        /// <summary>
+        /// Gets or sets the comment being created by the user.
+        /// </summary>
+        [BindProperty]
+        public Comment Comment { get; set; } = new Comment();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PostDetailsModel"/> class.
         /// </summary>
         /// <param name="postService">Service used to retrieve post details.</param>
         /// <param name="likeService">Service used to check and toggle post likes.</param>
-        public PostDetailsModel(IPostService postService, ILikeService likeService)
+        /// <param name="commentService">Service used to create and manage comments.</param>
+        public PostDetailsModel(IPostService postService, ILikeService likeService, ICommentService commentService)
         {
             _postService = postService;
             _likeService = likeService;
+            _commentService = commentService;
         }
 
         /// <summary>
@@ -67,9 +88,18 @@ namespace SocialMediaApp.Pages.Posts
             }
 
             PostDetails = post;
+
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
             SafeReturnUrl = ResolveSafeReturnUrl(returnUrl);
 
+            PaginationOptions paginationOptions = new PaginationOptions
+            { 
+                PageNumber = PageNumber,
+                PageSize = 20
+            };
+
+            Comments = await _commentService.ReadPostCommentsAsync(postId, paginationOptions, cancellationToken);
 
             int userId = ClaimsPrincipalExtensions.GetUserId(User);
 
@@ -134,6 +164,40 @@ namespace SocialMediaApp.Pages.Posts
             await _likeService.UnlikeAsync(key, cancellationToken);
 
             return RedirectToPage(new { postId, returnUrl = ReturnUrl });
+        }
+
+        public async Task<IActionResult> OnPostAddCommentAsync(int postId, CancellationToken cancellationToken)
+        {
+            Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+
+            if (post == null)
+            {
+                return NotFound();
+            }
+
+            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
+            // Create a new Comment object with the provided content and associate it with the current user and post
+            Comment = new Comment
+            {
+                Author = new UserSummary { Id = LoggedInUserId },
+                Post = new Post { Id = postId },
+                Content = Comment.Content
+            };
+
+            await _commentService.CreateAsync(Comment, cancellationToken);
+
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+        }
+
+        /// <summary>
+        /// Generates the URL for a specific page in the comments section, preserving the current tab.
+        /// </summary>
+        /// <param name="page">The page number to generate the URL for.</param>
+        /// <returns>The URL for the specified page.</returns>
+        public string GetPageUrl(int page)
+        {
+            return QueryHelpers.AddQueryString(Url.Page("/Posts/PostDetails")!, "page", page.ToString());
         }
 
         /// <summary>

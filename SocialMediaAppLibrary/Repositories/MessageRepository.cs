@@ -399,6 +399,170 @@ namespace SocialMediaAppLibrary.Repositories
                 CreatedAt = reader.GetDateTime(ordImgCreatedAt)
             };
         }
+
+        /// <summary>
+        /// Retrieves a paginated list of active private message conversations for the specified user,
+        /// ordered by the most recent message in each conversation.
+        /// </summary>
+        /// <param name="loggedInUserId">The unique identifier of the currently logged-in user.</param>
+        /// <param name="pagination">The pagination options specifying the page number and page size.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>
+        /// A <see cref="GenericPaginatedResult{T}"/> containing <see cref="ConversationViewModel"/> items
+        /// for the requested page, along with total conversation count and pagination metadata.
+        /// </returns>
+        public async Task<GenericPaginatedResult<ConversationViewModel>> GetConversationsAsync(
+            int loggedInUserId,
+            PaginationOptions pagination,
+            CancellationToken cancellationToken = default)
+        {
+            int pageNumber = pagination.PageNumber < 1 ? 1 : pagination.PageNumber;
+            int pageSize = pagination.PageSize < 1 ? 10 : pagination.PageSize;
+            int offset = (pageNumber - 1) * pageSize;
+
+            const string countQuery = """
+                SELECT COUNT(*)
+                FROM (
+                    SELECT DISTINCT
+                        CASE
+                            WHEN pm.from_user_id = @loggedInUserId THEN pm.to_user_id
+                            ELSE pm.from_user_id
+                        END AS target_user_id
+                    FROM private_messages pm
+                    INNER JOIN users u
+                        ON u.user_id = CASE
+                            WHEN pm.from_user_id = @loggedInUserId THEN pm.to_user_id
+                            ELSE pm.from_user_id
+                        END
+                        AND u.deleted_at IS NULL
+                    WHERE (pm.from_user_id = @loggedInUserId OR pm.to_user_id = @loggedInUserId)
+                        AND pm.deleted_at IS NULL
+                ) AS active_conversations;
+                """;
+
+            const string pageQuery = """
+                WITH RankedMessages AS (
+                    SELECT
+                        pm.message_id,
+                        pm.from_user_id,
+                        pm.to_user_id,
+                        CASE
+                            WHEN pm.from_user_id = @loggedInUserId THEN pm.to_user_id
+                            ELSE pm.from_user_id
+                        END AS target_user_id,
+                        pm.content,
+                        pm.created_at,
+                        pm.read_at,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY
+                                CASE
+                                    WHEN pm.from_user_id = @loggedInUserId THEN pm.to_user_id
+                                    ELSE pm.from_user_id
+                                END
+                            ORDER BY pm.created_at DESC, pm.message_id DESC
+                        ) AS rn
+                    FROM private_messages pm
+                    WHERE (pm.from_user_id = @loggedInUserId OR pm.to_user_id = @loggedInUserId)
+                        AND pm.deleted_at IS NULL
+                )
+                SELECT
+                    rm.target_user_id,
+                    COALESCE(
+                        p.name_of_organization,
+                        CONCAT_WS(' ', s.first_name, s.last_name)
+                    ) AS target_display_name,
+                    i.image_id,
+                    i.file_name,
+                    rm.content AS last_message_text,
+                    rm.created_at AS last_message_at,
+                    CASE
+                        WHEN rm.from_user_id = rm.target_user_id AND rm.read_at IS NULL THEN 1
+                        ELSE 0
+                    END AS is_unread
+                FROM RankedMessages rm
+                INNER JOIN users u
+                    ON u.user_id = rm.target_user_id
+                    AND u.deleted_at IS NULL
+                LEFT JOIN partners p
+                    ON p.user_id = u.user_id
+                LEFT JOIN students s
+                    ON s.user_id = u.user_id
+                LEFT JOIN images i
+                    ON i.image_id = u.image_id
+                WHERE rm.rn = 1
+                ORDER BY rm.created_at DESC, rm.message_id DESC
+                LIMIT @pageSize OFFSET @offset;
+                """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            int totalCount;
+            await using (MySqlCommand countCmd = new MySqlCommand(countQuery, connection))
+            {
+                countCmd.Parameters.Add("@loggedInUserId", MySqlDbType.Int32).Value = loggedInUserId;
+                object? scalar = await countCmd.ExecuteScalarAsync(cancellationToken);
+                totalCount = Convert.ToInt32(scalar ?? 0);
+            }
+
+            var items = new List<ConversationViewModel>();
+
+            await using (MySqlCommand pageCmd = new MySqlCommand(pageQuery, connection))
+            {
+                pageCmd.Parameters.Add("@loggedInUserId", MySqlDbType.Int32).Value = loggedInUserId;
+                pageCmd.Parameters.Add("@pageSize", MySqlDbType.Int32).Value = pageSize;
+                pageCmd.Parameters.Add("@offset", MySqlDbType.Int32).Value = offset;
+
+                await using DbDataReader reader = await pageCmd.ExecuteReaderAsync(cancellationToken);
+
+                int targetIdOrd = reader.GetOrdinal("target_user_id");
+                int displayNameOrd = reader.GetOrdinal("target_display_name");
+                int imageIdOrd = reader.GetOrdinal("image_id");
+                int fileNameOrd = reader.GetOrdinal("file_name");
+                int textOrd = reader.GetOrdinal("last_message_text");
+                int createdAtOrd = reader.GetOrdinal("last_message_at");
+                int isUnreadOrd = reader.GetOrdinal("is_unread");
+
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    int targetId = reader.GetInt32(targetIdOrd);
+
+                    string? displayName = await reader.IsDBNullAsync(displayNameOrd, cancellationToken)
+                        ? $"User #{targetId}"
+                        : reader.GetString(displayNameOrd);
+
+                    string? avatarUrl = null;
+                    if (!await reader.IsDBNullAsync(imageIdOrd, cancellationToken) &&
+                        !await reader.IsDBNullAsync(fileNameOrd, cancellationToken))
+                    {
+                        int imageId = reader.GetInt32(imageIdOrd);
+                        string fileName = reader.GetString(fileNameOrd);
+                        avatarUrl = $"/Images/{imageId}/{Uri.EscapeDataString(fileName)}";
+                    }
+
+                    items.Add(new ConversationViewModel
+                    {
+                        TargetId = targetId,
+                        TargetDisplayName = displayName,
+                        AvatarUrl = avatarUrl,
+                        LastMessageText = await reader.IsDBNullAsync(textOrd, cancellationToken)
+                            ? string.Empty
+                            : reader.GetString(textOrd),
+                        LastMessageAt = reader.GetDateTime(createdAtOrd),
+                        IsUnread = reader.GetInt32(isUnreadOrd) == 1
+                    });
+                }
+            }
+
+            bool hasMore = (pageNumber * pageSize) < totalCount;
+
+            return new GenericPaginatedResult<ConversationViewModel>(
+                items: items,
+                hasMore: hasMore,
+                totalCount: totalCount,
+                pageNumber: pageNumber,
+                pageSize: pageSize
+            );
+        }
     }
     
 }

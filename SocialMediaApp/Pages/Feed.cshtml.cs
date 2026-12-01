@@ -47,7 +47,7 @@ namespace SocialMediaApp.Pages
                 return RedirectToPage("/Feed", new { tab = FeedTab.Recommended.ToString().ToLower(), page = 1 });
             }
 
-            PaginationOptions queryOptions = new PaginationOptions
+            PaginationOptions paginationOptions = new PaginationOptions
             { 
                 PageNumber = PageNumber,
                 PageSize = 20
@@ -59,7 +59,7 @@ namespace SocialMediaApp.Pages
                     //TODO: Implement logic for fetching recommended posts
                     // break;
                 case FeedTab.Newest:
-                    Posts = await _postService.GetNewestFeedAsync(queryOptions, cancellationToken);
+                    Posts = await _postService.GetNewestFeedAsync(paginationOptions, cancellationToken);
                     break;
                 default:
                     return RedirectToPage("/Feed", new { tab = FeedTab.Recommended.ToString().ToLower(), page = 1 });

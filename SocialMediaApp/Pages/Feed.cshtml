@@ -103,6 +103,12 @@
         color: hsl(0 0% 33%);
     }
 
+    .post-edited {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: hsl(0 0% 33%);
+    }
+
     .post-body {
         position: relative;
         display: flex;
@@ -128,6 +134,11 @@
     .post-content {
         white-space: pre-wrap;
         margin-bottom: 0;
+
+        > span {
+            text-decoration: underline;
+            color: hsl(0 0% 33%);
+        }
     }
 
     .post-image-gallery {
@@ -183,12 +194,12 @@
         height: 100%;
         width: 100%;
         object-fit: cover;
-        transition: transform .35s ease, filter .35s ease;
+        transition: transform 0.35s ease, filter 0.35s ease;
     }
 
     .post-image-card:hover img {
-        transform: scale(1.06);
-        filter: brightness(.85);
+        transform: scale(1.0125);
+        filter: brightness(0.8);
     }
 
     .lightbox {
@@ -223,7 +234,7 @@
         max-width: 100%;
         max-height: 80vh;
         object-fit: contain;
-        border-radius: 10px;
+        border-radius: 0.75rem;
     }
 
     .modal-nav {
@@ -311,6 +322,11 @@
         --heart-icon: url("/images/solid-heart.svg");
     }
 
+    .post-comments {
+        text-decoration: none;
+        color: unset;
+    }
+
     .feed-pagination {
         display: flex;
         justify-content: center;
@@ -383,8 +399,8 @@
                         </time>
                         @if (post.UpdatedAt.HasValue)
                         {
-                        <span title="@post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture)" class="post-edited">
-                            (Redigeret)
+                        <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="post-edited">
+                            (redigeret)
                         </span>
                         }
                     </div>
@@ -398,7 +414,17 @@
                     <p class="post-title">@post.Title</p>
                     }
 
+                    @if (post.Content.Length > 300 * 1.1) // 10% tolerance for truncation to avoid truncating the content if it's just slightly over 300 characters
+                    {
+                    string shortenedText = post.Content.Substring(0, 300); // Shorten the text to 300 characters
+                    int lastSpace = shortenedText.LastIndexOf(" "); // Find the last space to avoid cutting off in the middle of a word
+
+                    <p class="post-content">@(shortenedText.Substring(0, lastSpace))... <span>Læs mere</span></p>
+                    }
+                    else
+                    {
                     <p class="post-content">@post.Content</p>
+                    }
                     @if (post.Images.Count > 0)
                     {
                     <div class="post-gallery-container">
@@ -450,7 +476,7 @@
                         </form>
                         <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
                     </div>
-                    <p>@post.Comments.Count kommentar@(post.Comments.Count != 1 ? "er" : "")</p>
+                    <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
                 </div>
             </article>
         </li>

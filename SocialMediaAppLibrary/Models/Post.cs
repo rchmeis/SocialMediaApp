@@ -27,15 +27,20 @@ namespace SocialMediaAppLibrary.Models
         /// </summary>
         public string Content { get; set; } = string.Empty; 
 
-        /// <summary>
-        /// Gets or sets the list of comments associated with the post.
-        /// </summary>      
-        public List<Comment> Comments { get; set; } = new List<Comment>();
+        // /// <summary>
+        // /// Gets or sets the list of comments associated with the post.
+        // /// </summary>      
+        // public List<Comment> Comments { get; set; } = new List<Comment>();
 
         /// <summary>
         /// Gets or sets the number of likes the post has received.
         /// </summary>
         public int LikesCount { get; set; } = 0;
+
+        /// <summary>
+        /// Gets or sets the number of comments the post has received.
+        /// </summary>
+        public int CommentsCount { get; set; } = 0;
 
         // public Dictionary<int, UserSummary> LikedBy { get; set; } = new Dictionary<int, UserSummary>();
 
