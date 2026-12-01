@@ -145,6 +145,7 @@
                                 <a asp-page="/Events/Index" class="sidebar-link active" aria-current="page">
                                     <span>Events / Offline Meets</span>
                                 </a>
+                                @await Component.InvokeAsync("EventFilters")
                             }
                             else
                             {

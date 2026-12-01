@@ -8,5 +8,6 @@ namespace SocialMediaAppLibrary.Services.Interfaces
 {
     public interface IEventService : ICrud<Event, int>
     {
+        public Task<GenericPaginatedResult<Event>> ReadAllUpcomingEventsAsync(PaginationOptions paginationOptions, bool? isSponsored, CancellationToken cancellationToken);
     }
 }

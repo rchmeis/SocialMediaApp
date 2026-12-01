@@ -1,0 +1,490 @@
+﻿using SocialMediaAppLibrary.Database;
+using SocialMediaAppLibrary.Models;
+using System;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.Runtime.InteropServices.JavaScript;
+using System.Text;
+using MySql.Data.MySqlClient;
+using Org.BouncyCastle.Bcpg;
+
+namespace SocialMediaAppLibrary.Repositories.Interfaces
+{
+    public class EventRepository: IEventRepository
+    {
+        private readonly IDbConnect _dbConnect;
+
+        public EventRepository(IDbConnect dbConnect)
+        {
+            _dbConnect = dbConnect;
+        }
+
+        public Task<Event> WriteAsync(Event entity, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Event?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<List<Event>> ReadAllAsync(CancellationToken cancellationtoken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        
+        /// <summary>
+        /// Retrieves one page of upcoming events, optionally filtered by whether they are sponsored.
+        /// An event counts as upcoming when it has not ended yet and is not deleted. Events are ordered by start time, soonest first.
+        /// </summary>
+        /// <remarks>
+        /// The method runs four queries on the same connection:
+        /// <list type="number">
+        /// <item><description>Counts all matching events, used for <see cref="GenericPaginatedResult{T}.TotalCount"/>.</description></item>
+        /// <item><description>Fetches one page of events with their creator, city, institute and field of study.
+        /// One extra event is fetched to determine whether a next page exists, and is removed before returning.</description></item>
+        /// <item><description>Fetches attendees and adds them to each event's <see cref="Event.Attendees"/>.</description></item>
+        /// <item><description>Fetches event images and adds them to each event's <see cref="Event.Images"/>.</description></item>
+        /// </list>
+        /// </remarks>
+        /// <param name="paginationOptions">The page number and page size to retrieve.</param>
+        /// <param name="isSponsored">
+        /// <c>true</c> for only sponsored events, <c>false</c> for only non-sponsored events,
+        /// or <c>null</c> for all events.
+        /// </param>
+        /// <param name="cancellationToken">Token used to cancel the database operations if the request is aborted.</param>
+        /// <returns>
+        /// A <see cref="GenericPaginatedResult{T}"/> containing the events on the requested page,
+        /// whether more pages exist, and the total number of matching events.
+        /// </returns>
+        /// <exception cref="Exception">Thrown when the events could not be loaded from the database.</exception>
+        public async Task<GenericPaginatedResult<Event>> ReadAllUpcomingEventsAsync(PaginationOptions paginationOptions, bool? isSponsored, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+                
+                // STEP 1: Count all matching events 
+                // COUNT(*) returns only the number of rows, but not the row values.
+                const string countSql = """
+                                        SELECT COUNT(*)
+                                        FROM events
+                                        WHERE end_time > @now
+                                          AND deleted_at IS NULL
+                                          AND (@is_sponsored IS NULL OR is_sponsored = @is_sponsored)
+                                        """;
+
+                await using MySqlCommand countCommand = new MySqlCommand(countSql, connection);
+                countCommand.Parameters.AddWithValue("@now", DateTime.Now);
+                
+                // null check on isSponsored
+                if (isSponsored == null)
+                {
+                    countCommand.Parameters.AddWithValue("@is_sponsored", DBNull.Value);
+                }
+                else
+                {
+                    countCommand.Parameters.AddWithValue("@is_sponsored", isSponsored);
+                }
+
+                int totalCount = Convert.ToInt32(await countCommand.ExecuteScalarAsync(cancellationToken));
+                
+                // STEP 2: Fetch one page of events (+1 extra to detect whether a next page exists)
+                // e = events, c = cities, i = institutes, f = fields_of_study,
+                // u = users, s = students, p = partners, img = the creator's profile image
+                const string sql = """
+                                   SELECT  
+                                   
+                                   -- Event
+                                   e.event_id,
+                                   e.title,
+                                   e.description,
+                                   e.start_time,
+                                   e.end_time,
+                                   e.is_sponsored,
+                                   e.created_at,
+                                   e.updated_at,
+                                   
+                                   -- UserSummary
+                                   u.user_id,
+                                   COALESCE(
+                                       p.name_of_organization,
+                                       CONCAT_WS(' ', s.first_name, s.last_name)
+                                   ) AS creator_display_name,
+                                   
+                                   -- UserSummeryProfileImage
+                                   img.image_id,
+                                   img.file_name,
+                                   img.alt_text,
+                                   img.height,
+                                   img.width,
+                                   
+                                   -- City
+                                   c.city_id,
+                                   c.name AS city_name,
+                                   c.postal_code,
+                                   
+                                   -- Institute
+                                   i.institute_id,
+                                   i.name AS institute_name,
+                                   i.domain_name,
+                                   
+                                   -- Field of study
+                                   f.field_of_study_id,
+                                   f.name AS field_of_study_name
+                                   
+                                   FROM events e
+                                   
+                                   LEFT JOIN cities c ON e.city_id = c.city_id
+                                   LEFT JOIN institutes i ON e.institute_id = i.institute_id
+                                   LEFT JOIN fields_of_study f ON e.field_of_study_id = f.field_of_study_id
+                                   LEFT JOIN users u ON e.creator_id = u.user_id
+                                   LEFT JOIN students s ON u.user_id = s.user_id
+                                   LEFT JOIN partners p ON u.user_id = p.user_id
+                                   LEFT JOIN images img ON u.image_id = img.image_id
+                                   
+                                   WHERE e.end_time > @DateTimeNow AND e.deleted_at IS NULL
+                                   AND (@is_sponsored IS NULL OR e.is_sponsored = @is_sponsored) 
+                                   
+                                   ORDER BY e.start_time ASC, e.event_id ASC
+                                   LIMIT @page_size_plus_one OFFSET @offset
+                                   """;
+
+                await using MySqlCommand command = new MySqlCommand(sql, connection);
+                command.Parameters.AddWithValue("DateTimeNow", DateTime.Now);
+                command.Parameters.AddWithValue("@page_size_plus_one", paginationOptions.PageSize + 1);
+                
+                // Page 1 skips 0 rows, page 2 skips value of Pagesize, page 3 skips value of PageSize * 2 etc...
+                command.Parameters.AddWithValue("@offset", (paginationOptions.PageNumber - 1) * paginationOptions.PageSize);
+                
+                if (isSponsored == null)
+                {
+                    command.Parameters.AddWithValue("@is_sponsored", DBNull.Value);
+                }
+                else
+                {
+                    command.Parameters.AddWithValue("@is_sponsored", isSponsored);
+                }
+                
+                await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+                // Building Object
+                List<Event> allUpcomingEvents = new List<Event>();
+                Dictionary<int, Event> eventsById = new Dictionary<int, Event>();
+                
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    Event upcomingEvent = new Event();
+                    
+                    // event table
+                    upcomingEvent.Id = reader.GetInt32(reader.GetOrdinal("event_id"));
+                    upcomingEvent.Title = reader.GetString(reader.GetOrdinal("title"));
+                    upcomingEvent.Description = reader.GetString(reader.GetOrdinal("description"));
+                    upcomingEvent.StartTime = reader.GetDateTime(reader.GetOrdinal("start_time"));
+                    upcomingEvent.EndTime = reader.GetDateTime(reader.GetOrdinal("end_time"));
+                    upcomingEvent.IsSponsored = reader.GetBoolean(reader.GetOrdinal("is_sponsored"));
+                    upcomingEvent.CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"));
+                    
+                    // checking if updated_at is null in DB
+                    if (reader.IsDBNull(reader.GetOrdinal("updated_at")))
+                    {
+                        upcomingEvent.UpdatedAt = null;
+                    }
+                    else
+                    {
+                        upcomingEvent.UpdatedAt = reader.GetDateTime(reader.GetOrdinal("updated_at"));
+                    }
+                    
+                    // Building city 
+                    City city = new City();
+                    city.Id = reader.GetInt32(reader.GetOrdinal("city_id"));
+                    city.Name = reader.GetString(reader.GetOrdinal("city_name"));
+                    city.PostalCode = reader.GetString(reader.GetOrdinal("postal_code"));
+
+                    upcomingEvent.City = city;
+
+                    // Building Institute (optional, can be NULL)
+                    if (reader.IsDBNull(reader.GetOrdinal("institute_id")))
+                    {
+                        upcomingEvent.Institute = null;
+                    }
+                    else
+                    {
+                        Institute institute = new Institute();
+                        institute.Id = reader.GetInt32(reader.GetOrdinal("institute_id"));
+                        institute.Name = reader.GetString(reader.GetOrdinal("institute_name"));
+                        institute.DomainName = reader.GetString(reader.GetOrdinal("domain_name"));
+
+                        upcomingEvent.Institute = institute;
+                    }
+                    
+                    // Building userSummery
+                    UserSummary userSummary = new UserSummary();
+                    userSummary.Id = reader.GetInt32(reader.GetOrdinal("user_id"));
+                    userSummary.DisplayName = reader.GetString(reader.GetOrdinal("creator_display_name"));
+
+                    if (reader.IsDBNull(reader.GetOrdinal("image_id")))
+                    {
+                        userSummary.ProfileImage = null;
+                    }
+                    else
+                    {
+                        Image profileImage = new Image();
+                        profileImage.Id = reader.GetInt32(reader.GetOrdinal("image_id"));
+                        
+                        profileImage.FileName = reader.GetString(reader.GetOrdinal("file_name"));
+
+                        if (reader.IsDBNull(reader.GetOrdinal("alt_text")))
+                        {
+                            profileImage.AltText = string.Empty;
+                        }
+                        else
+                        {
+                            profileImage.AltText = reader.GetString(reader.GetOrdinal("alt_text"));
+                        }
+
+                        profileImage.Height = reader.GetInt32(reader.GetOrdinal("height"));
+                        profileImage.Width = reader.GetInt32(reader.GetOrdinal("width"));
+
+                        userSummary.ProfileImage = profileImage;
+                        
+                    }
+                    
+                    
+                    upcomingEvent.Creator = userSummary;
+
+                    // Building Field of study - can be null!
+                    if (reader.IsDBNull(reader.GetOrdinal("field_of_study_name")))
+                    {
+                        upcomingEvent.FieldOfStudy = null;
+                    }
+                    else
+                    {
+                        upcomingEvent.FieldOfStudy = reader.GetString(reader.GetOrdinal("field_of_study_name"));
+                    }
+                    
+                    allUpcomingEvents.Add(upcomingEvent);
+                    
+                    // stores the event in the dictionary
+                    eventsById[upcomingEvent.Id] = upcomingEvent;
+                }
+                
+                await reader.CloseAsync();
+
+                // STEP 3: Remove the extra event and decide HasMore
+                // If we got PageSize + 1 events, a next page exists.
+                bool hasMore = false;
+
+                if (allUpcomingEvents.Count > paginationOptions.PageSize)
+                {
+                    hasMore = true;
+                }
+                
+                // if there's 11 events, throw the last event away, so we only send back 10
+                if (hasMore)
+                {
+                    Event extraEvent = allUpcomingEvents[allUpcomingEvents.Count - 1];
+
+                    allUpcomingEvents.RemoveAt(allUpcomingEvents.Count - 1);
+                    eventsById.Remove(extraEvent.Id);
+                }
+                
+                // STEP 4: Load attendees and attach them to their events
+                const string sqlAttendees = """
+                                            SELECT
+                                                user_attends_event.event_id,
+                                            
+                                                -- Attendee (UserSummary)
+                                                users.user_id,
+                                                COALESCE(
+                                                    partners.name_of_organization,
+                                                    CONCAT_WS(' ', students.first_name, students.last_name)
+                                                ) AS display_name,
+                                            
+                                                -- Attendee profile image
+                                                images.image_id,
+                                                images.file_name,
+                                                images.alt_text,
+                                                images.height,
+                                                images.width
+                                            
+                                            FROM user_attends_event
+                                            
+                                            JOIN events     ON user_attends_event.event_id = events.event_id
+                                            JOIN users      ON user_attends_event.user_id = users.user_id
+                                            LEFT JOIN partners ON users.user_id = partners.user_id
+                                            LEFT JOIN students ON users.user_id = students.user_id
+                                            LEFT JOIN images   ON users.image_id = images.image_id
+                                            
+                                            WHERE events.end_time > @DateTimeNow
+                                              AND events.deleted_at IS NULL
+                                              AND users.deleted_at IS NULL
+                                            """;
+
+                await using MySqlCommand commandAttendees = new MySqlCommand(sqlAttendees, connection);
+                commandAttendees.Parameters.AddWithValue("DateTimeNow", DateTime.Now);
+
+                await using DbDataReader readerAttendees = await commandAttendees.ExecuteReaderAsync(cancellationToken);
+
+                while (await readerAttendees.ReadAsync(cancellationToken))
+                {
+                    int eventId = readerAttendees.GetInt32(readerAttendees.GetOrdinal("event_id"));
+
+                    // 2. Build the attendee as a UserSummary
+                    UserSummary attendee = new UserSummary();
+                    attendee.Id = readerAttendees.GetInt32(readerAttendees.GetOrdinal("user_id"));
+                    attendee.DisplayName = readerAttendees.GetString(readerAttendees.GetOrdinal("display_name"));
+
+                    // 3. Attendee's profile picture (optional, can be NULL)
+                    if (readerAttendees.IsDBNull(readerAttendees.GetOrdinal("image_id")))
+                    {
+                        attendee.ProfileImage = null;
+                    }
+                    else
+                    {
+                        Image attendeeImage = new Image();
+                        attendeeImage.Id = readerAttendees.GetInt32(readerAttendees.GetOrdinal("image_id"));
+                        attendeeImage.FileName = readerAttendees.GetString(readerAttendees.GetOrdinal("file_name"));
+
+                        if (readerAttendees.IsDBNull(readerAttendees.GetOrdinal("alt_text")))
+                        {
+                            attendeeImage.AltText = string.Empty;
+                        }
+                        else
+                        {
+                            attendeeImage.AltText = readerAttendees.GetString(readerAttendees.GetOrdinal("alt_text"));
+                        }
+
+                        attendeeImage.Height = readerAttendees.GetInt32(readerAttendees.GetOrdinal("height"));
+                        attendeeImage.Width = readerAttendees.GetInt32(readerAttendees.GetOrdinal("width"));
+
+                        attendee.ProfileImage = attendeeImage;
+                    }
+
+                    // 4. Find the event and add the attendee to the dictionary
+                    if (eventsById.ContainsKey(eventId))
+                    {
+                        Event matchingEvent = eventsById[eventId];
+                        matchingEvent.Attendees.Add(attendee.Id, attendee);
+                    }
+                    else
+                    {
+                        // The event wasn't loaded in the first query, so skip this attendee
+                    }
+                }
+                
+                // The attendee reader must be closed before the next query runs
+                await readerAttendees.CloseAsync(); 
+                
+                // STEP 5: Load event images and attach them to their events
+                const string sqlImages = """
+                         SELECT
+                         event_images.event_id,
+                         images.image_id,
+                         images.file_name,
+                         images.alt_text,
+                         images.height,
+                         images.width
+
+                         FROM event_images
+
+                         JOIN events ON event_images.event_id = events.event_id
+                         JOIN images ON event_images.image_id = images.image_id
+
+                         WHERE events.end_time > @DateTimeNow AND events.deleted_at IS NULL
+
+                         ORDER BY images.image_id
+                         """;
+                
+                await using MySqlCommand commandImages = new MySqlCommand(sqlImages, connection); 
+                commandImages.Parameters.AddWithValue("@DateTimeNow", DateTime.Now);
+                
+                await using DbDataReader readerImages = await commandImages.ExecuteReaderAsync(cancellationToken);
+                
+                while (await readerImages.ReadAsync(cancellationToken)) 
+                { 
+                    // 1. Which event does this image belong to?
+                    int eventId = readerImages.GetInt32(readerImages.GetOrdinal("event_id"));
+
+                    // 2. Build the image
+                    Image eventImage = new Image(); 
+                    eventImage.Id = readerImages.GetInt32(readerImages.GetOrdinal("image_id")); 
+                    eventImage.FileName = readerImages.GetString(readerImages.GetOrdinal("file_name"));
+                    
+                    if (readerImages.IsDBNull(readerImages.GetOrdinal("alt_text"))) 
+                    { 
+                        eventImage.AltText = string.Empty; 
+                    }
+                    else 
+                    { 
+                        eventImage.AltText = readerImages.GetString(readerImages.GetOrdinal("alt_text")); 
+                    }
+                    
+                    eventImage.Height = readerImages.GetInt32(readerImages.GetOrdinal("height")); 
+                    eventImage.Width = readerImages.GetInt32(readerImages.GetOrdinal("width"));
+
+                    // 3. Find the event and add the image to it
+                    if (eventsById.ContainsKey(eventId)) 
+                    { 
+                        Event matchingEvent = eventsById[eventId]; 
+                        matchingEvent.Images.Add(eventImage); 
+                    } 
+                }
+                
+                return new GenericPaginatedResult<Event>
+                {
+                    Items = allUpcomingEvents,
+                    HasMore = hasMore,
+                    TotalCount = totalCount,                             
+                    PageNumber = paginationOptions.PageNumber,
+                    PageSize = paginationOptions.PageSize
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Couldn't load all upcomming events", ex);
+            }
+        }
+
+        //BRUG IKKE SYNKRONE METODER, slettes fra ICRUD når alle repos er skiftet til async
+        public Event Delete(int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public List<Event> ReadAll()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Event? ReadById(int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Event Update(int id, Event entity)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Event Write(Event entity)
+        {
+            throw new NotImplementedException();
+        }
+
+
+    }
+}

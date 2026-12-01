@@ -1,4 +1,69 @@
 ﻿@page
 @model SocialMediaApp.Pages.Events.IndexModel
+@using SocialMediaAppLibrary.Models
 @{
 }
+
+<div>
+    
+    @if (Model.UpcommingEvents.TotalCount == 0)
+    {
+        @if (Model.EventFilter == 1)
+        {
+            <p>Der er ingen kommende events lige nu. Opret det første!</p>
+            <a asp-page="/Events/CreateEvent">Opret event</a>
+        }
+        else
+        {
+            <p>Der er ingen events, der passer til dit filter.</p>
+        }
+    }
+    else
+    {
+        @foreach (Event upcommingEvent in @Model.UpcommingEvents.Items)
+        {
+            <div>
+            
+                <!-- Event Image(s) -->
+                <div>
+                    @foreach (Image? image in @upcommingEvent.Images)
+                    {
+                        <img src="/images/@image.Id/@image.FileName"/>
+                    }
+                </div>
+            
+                <div>
+                    <h3>@upcommingEvent.Title</h3>
+                    <p>Tid: @upcommingEvent.StartTime - @upcommingEvent.EndTime</p>
+                    <p>Lokation: @upcommingEvent.City.PostalCode: @upcommingEvent.City.Name</p>
+                    <p>Beskrivelse: @upcommingEvent.Description</p>
+                    <p>Antal tilmedlte: @upcommingEvent.Attendees.Count deltagere</p>
+                    <p>Oprettet af @upcommingEvent.Creator.DisplayName</p>
+                    
+                    @if (upcommingEvent.Attendees.ContainsKey(@Model.CurrentUserId))
+                    {
+                        <p>Du er tilmeldt!</p>
+                    }
+                    else
+                    {
+                        <p>Du er ikke tilmeldt!</p>
+                    }
+                
+                    <a asp-page="/Events/EventDetails" asp-route-id="@upcommingEvent.Id">Se Mere</a>
+                </div>
+            </div>
+        }
+    
+        @if (@Model.UpcommingEvents.PageNumber > 1)
+        {
+            <a asp-page="/Events/Index" asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber - 1)" asp-route-eventFilter="@Model.EventFilter">Gå tilbage</a>
+        }
+    
+        @if (@Model.UpcommingEvents.HasMore)
+        {
+            <a asp-page="/Events/Index" asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber + 1)" asp-route-eventFilter="@Model.EventFilter">Gå til næste side</a>
+        }
+    
+        <p> Page @Model.UpcommingEvents.PageNumber</p>   
+    }
+</div>

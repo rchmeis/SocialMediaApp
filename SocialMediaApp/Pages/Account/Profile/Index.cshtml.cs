@@ -335,6 +335,7 @@ public class IndexModel : PageModel
         string cookieName = $"recent_profiles_{loggedInUserId}";
         List<int> recentIds = new();
 
+        // Load recently viewed profiles cookie, put it into a list, if there's no cookie data, create a new empty list
         if (Request.Cookies.TryGetValue(cookieName, out string? existingJson) &&
             !string.IsNullOrWhiteSpace(existingJson))
         {

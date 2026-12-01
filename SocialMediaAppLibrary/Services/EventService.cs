@@ -14,6 +14,26 @@ namespace SocialMediaAppLibrary.Services
         {
             _eventRepository = eventRepository;
         }
+        
+        /// <summary>
+        /// Retrieves one page of upcoming events, optionally filtered by whether they are sponsored.
+        /// An event counts as upcoming when it has not ended yet and is not deleted.
+        /// Each event includes its creator, city, institute, field of study, attendees and images.
+        /// </summary>
+        /// <param name="paginationOptions">The page number and page size to retrieve.</param>
+        /// <param name="isSponsored">
+        /// <c>true</c> for only sponsored events, <c>false</c> for only non-sponsored events,
+        /// or <c>null</c> for all events.
+        /// </param>
+        /// <param name="cancellationToken">Token used to cancel the operation if the request is aborted.</param>
+        /// <returns>
+        /// A <see cref="GenericPaginatedResult{T}"/> containing the events on the requested page,
+        /// whether more pages exist, and the total number of matching events.
+        /// </returns>
+        public Task<GenericPaginatedResult<Event>> ReadAllUpcomingEventsAsync(PaginationOptions paginationOptions, bool? isSponsored, CancellationToken cancellationToken)
+        {
+            return _eventRepository.ReadAllUpcomingEventsAsync(paginationOptions, isSponsored, cancellationToken);
+        }
        
         public Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
         {
