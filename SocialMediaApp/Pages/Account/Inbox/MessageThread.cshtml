@@ -1,20 +1,8 @@
 ﻿@page 
 @model SocialMediaApp.Pages.Account.Inbox.MessageThreadModel
-@using System.Security.Claims
 @using SocialMediaAppLibrary.Models
 
-@{
-    int loggedInUserId = 0;
-    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out loggedInUserId);
-
-    var orderedMessages = Model.Results?.Items != null
-        ? Model.Results.Items.AsEnumerable().Reverse().ToList()
-        : new List<PrivateMessage>();
-
-    UserSummary? targetUser = Model.Results?.Items
-        .Select(m => m.Sender?.Id == Model.TargetId ? m.Sender : m.Receiver)
-        .FirstOrDefault(u => u != null && u.Id == Model.TargetId);
-
+@{    
     int currentPage = Model.PageNumber < 1 ? 1 : Model.PageNumber;
     bool hasPrevious = currentPage > 1;
     bool hasNext = Model.Results?.HasMore == true;
@@ -25,12 +13,12 @@
         <div class="thread-header-inner">
             <a asp-page="/Account/Inbox/Index" class="thread-back-link">Tilbage</a>
             <div class="thread-partner-info">
-                <img src="@(targetUser?.ProfileImage != null
-                                                  ? $"/images/{targetUser.ProfileImage.Id}/{targetUser.ProfileImage.FileName}"
+                <img src="@(!string.IsNullOrWhiteSpace(Model.PartnerAvatarUrl)
+                                                  ? Model.PartnerAvatarUrl
                                                   : Url.Content("~/images/default-avatar.jpg"))"
-                     alt="@(targetUser?.DisplayName ?? "Samtalepartner")"
+                     alt="@Model.PartnerName"
                      class="thread-header-avatar" />
-                <h1 class="thread-title">@(targetUser?.DisplayName ?? "Beskedtråd")</h1>
+                <h1 class="thread-title">@Model.PartnerName</h1>
             </div>
         </div>
     </section>
@@ -67,25 +55,22 @@
             }
 
             <div class="message-list" aria-label="Beskeder">
-                @if (orderedMessages.Count > 0)
+                @if (Model.OrderedMessages.Count > 0)
                 {
-                    @foreach (var message in orderedMessages)
+                    @foreach (var message in Model.OrderedMessages)
                     {
-                        bool isFromTarget = Model.TargetId > 0
-                            ? message.Sender?.Id == Model.TargetId
-                            : message.Sender?.Id != loggedInUserId;
+                        bool isFromTarget = message.SenderId == Model.TargetId;
 
                         if (isFromTarget)
                         {
-                            var senderImage = message.Sender?.ProfileImage ?? targetUser?.ProfileImage;
-                            var senderName = !string.IsNullOrWhiteSpace(message.Sender?.DisplayName)
-                                ? message.Sender!.DisplayName
-                                : (targetUser?.DisplayName ?? "Bruger");
+                            var senderName = !string.IsNullOrWhiteSpace(message.SenderDisplayName)
+                                ? message.SenderDisplayName
+                                : "slettet bruger";
 
                             <div class="message-row message-row--incoming">
-                                <img src="@(senderImage != null
-                                                                                  ? $"/images/{senderImage.Id}/{senderImage.FileName}"
-                                                                                  : Url.Content("~/images/default-avatar.jpg"))"
+                                <img src="@(!string.IsNullOrWhiteSpace(message.SenderAvatarUrl)
+                                                                        ? message.SenderAvatarUrl
+                                                                        : Url.Content("~/images/default-avatar.jpg"))"
                                      alt="@senderName"
                                      class="message-avatar" />
 

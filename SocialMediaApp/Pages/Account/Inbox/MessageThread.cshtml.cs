@@ -1,6 +1,6 @@
+using Google.Protobuf;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Org.BouncyCastle.Tls.Crypto;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
@@ -21,11 +21,32 @@ namespace SocialMediaApp.Pages.Account.Inbox
         /// Initializes a new instance of the <see cref="MessageThreadModel"/> class.
         /// </summary>
         /// <param name="messageService">Service used to query and send private messages.</param>
+        /// /// <param name="logger">Logger used to record warnings and errors.</param>
         public MessageThreadModel(IMessageService messageService, ILogger<PrivateMessage> logger)
         {
             _messageService = messageService;
             _logger = logger;
         }
+
+        /// <summary>
+        /// Gets or sets the ID of the authenticated user.
+        /// </summary>
+        public int LoggedInUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the conversation partner.
+        /// </summary>
+        public string PartnerName { get; set; } = "Beskedtråd";
+
+        /// <summary>
+        /// Gets or sets the avatar URL of the conversation partner, or <see langword="null"/> if unavailable.
+        /// </summary>
+        public string? PartnerAvatarUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the messages for the current page ordered chronologically from oldest to newest.
+        /// </summary>
+        public List<MessageThreadViewModel> OrderedMessages { get; set; } = new();
 
         /// <summary>
         /// Gets or sets the text content of the new message submitted via the thread form.
@@ -34,9 +55,9 @@ namespace SocialMediaApp.Pages.Account.Inbox
         public string NewMessageContent { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the paginated list of <see cref="PrivateMessage"/> items for the active conversation.
+        /// Gets or sets the paginated list of <see cref="MessageThreadViewModel"/> items for the active conversation.
         /// </summary>
-        public GenericPaginatedResult<PrivateMessage> Results { get; set; }
+        public GenericPaginatedResult<MessageThreadViewModel> Results { get; set; } = new();
 
         /// <summary>
         /// Gets or sets the current 1-based page number for loading message history.
@@ -64,24 +85,48 @@ namespace SocialMediaApp.Pages.Account.Inbox
                 TempData["Error"] = "Brugeren du forsøgte at sende en besked til, findes ikke";
                 return RedirectToPage("/Feed");
             }
-
+            int validPageNumber = PageNumber < 1 ? 1 : PageNumber;
             try
             {
-                int loggedInId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
                 Results = await _messageService.GetListByIdAsync(
-                    loggedInId, TargetId, 
-                    new PaginationOptions { PageNumber = PageNumber, PageSize = _pagesize }, 
+                    LoggedInUserId, TargetId, 
+                    new PaginationOptions { PageNumber = validPageNumber, PageSize = _pagesize }, 
                     cancellationToken);
 
-                List<int> privateMessageIds = Results?.Items?
-                    .Where(i => i.Receiver?.Id == loggedInId && i.ReadAt == null)
-                    .Select(i => i.Id)
-                    .Distinct()
-                    .ToList() ?? []; 
+                OrderedMessages = Results.Items != null
+                        ? Results.Items.AsEnumerable().Reverse().ToList()
+                        : new List<MessageThreadViewModel>();
 
-                if(privateMessageIds.Count>0)
+                var partnerMessage = OrderedMessages.FirstOrDefault(m =>
+                    m.SenderId == TargetId || m.ReceiverId == TargetId);
+
+                if (partnerMessage != null)
                 {
-                    await _messageService.MessagesReadAsync(privateMessageIds, cancellationToken);
+                    if (partnerMessage.SenderId == TargetId)
+                    {
+                        PartnerName = partnerMessage.SenderDisplayName;
+                        PartnerAvatarUrl = partnerMessage.SenderAvatarUrl;
+                    }
+                    else
+                    {
+                        PartnerName = partnerMessage.ReceiverDisplayName;
+                        PartnerAvatarUrl = partnerMessage.ReceiverAvatarUrl;
+                    }
+                }
+
+
+                //logic to mark messages "read". 
+                List<int> unreadMessageIds = Results.Items
+                    .Where(i => i.ReceiverId == LoggedInUserId && i.ReadAt == null)
+                    .Select(i => i.MessageId)
+                    .Distinct()
+                    .ToList(); 
+
+                if(unreadMessageIds.Count>0)
+                {
+                    await _messageService.MessagesReadAsync(unreadMessageIds, cancellationToken);
                 }
                 return Page();
             }
@@ -96,13 +141,15 @@ namespace SocialMediaApp.Pages.Account.Inbox
                 TempData["Error"] = "systemfejl - din profil mangler id. Kontakt systemadministrator";
                 return RedirectToPage("/Account/SignIn");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 _logger.LogError(
                     ex,
-                    "An error occured while loading the private messages for user {loggedInId} and page {PageNumber}",
-                    nameIdentifierValue, PageNumber);
+                    "An error occurred while loading private messages for user {UserClaim} with target {TargetId} on page {PageNumber}",
+                    nameIdentifierValue ?? "<null>",
+                    TargetId,
+                    validPageNumber);
                 TempData["Error"] = "Der opstod en fejl under læsning af beskeder fra databasen. Prøv igen og kontakt systemadministrator, hvis problemer vedbliver.";
                 return RedirectToPage("/Account/Profile/Index");
             }
@@ -117,9 +164,11 @@ namespace SocialMediaApp.Pages.Account.Inbox
         /// </returns>
         public async Task<IActionResult> OnPostSendMessageAsync(CancellationToken cancellationToken)
         {
+            int validPageNumber = PageNumber < 1 ? 1 : PageNumber;
+
             if (TargetId <= 0 || string.IsNullOrWhiteSpace(NewMessageContent))
             {
-                return RedirectToPage(new { targetId = TargetId, pageNumber = PageNumber });
+                return RedirectToPage(new { targetId = TargetId, pageNumber = validPageNumber });
             }
 
             try
@@ -150,10 +199,12 @@ namespace SocialMediaApp.Pages.Account.Inbox
                 var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 _logger.LogError(
                     ex,
-                    "An error occured while loading the private messages for user {loggedInId} and page {PageNumber}",
-                    nameIdentifierValue, PageNumber);
+                    "An error occurred while sending a private message from user {UserClaim} to target {TargetId} on page {PageNumber}",
+                    nameIdentifierValue ?? "<null>",
+                    TargetId,
+                    validPageNumber);
                 TempData["Error"] = "Der opstod en systemfejl ved afsendelse af besked. Prøv igen eller kontakt systemadministrator";
-                return RedirectToPage("/Account/Inbox/MessageThread", new { targetId = TargetId, pageNumber = PageNumber });
+                return RedirectToPage("/Account/Inbox/MessageThread", new { targetId = TargetId, pageNumber = validPageNumber });
             }
         }
     }

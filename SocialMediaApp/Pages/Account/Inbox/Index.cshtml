@@ -2,12 +2,8 @@
 @model SocialMediaApp.Pages.Account.Inbox.IndexModel
 @{
     ViewData["Title"] = "Indbakke";
-    int totalPages = Model.ConversationsPage.PageSize > 0
-        ? (int)Math.Ceiling((double)Model.ConversationsPage.TotalCount / Model.ConversationsPage.PageSize)
-        : 0;
+    
     int currentPage = Model.ConversationsPage.PageNumber < 1 ? 1 : Model.ConversationsPage.PageNumber;
-    bool hasPrevious = currentPage > 1;
-    bool hasNext = Model.ConversationsPage.HasMore;
 }
 
 <div class="inbox-page-shell">
@@ -59,24 +55,24 @@
                     }
                 </div>
 
-                @if (totalPages > 1)
+                @if (Model.TotalPages > 1)
                 {
                     <nav class="inbox-pagination" aria-label="Sideskift i indbakke">
                         <a asp-page="/Account/Inbox/Index"
                            asp-route-pageNumber="@(currentPage - 1)"
-                           class="inbox-page-btn @(hasPrevious ? "" : "inbox-page-btn--disabled")"
-                           aria-disabled="@(!hasPrevious)">
+                           class="inbox-page-btn @(currentPage > 1 ? "" : "inbox-page-btn--disabled")"
+                           aria-disabled="@(currentPage <= 1)">
                             Forrige
                         </a>
 
                         <span class="inbox-page-indicator" aria-current="page">
-                            Side @currentPage af @totalPages
+                            Side @currentPage af @Model.TotalPages
                         </span>
 
                         <a asp-page="/Account/Inbox/Index"
                            asp-route-pageNumber="@(currentPage + 1)"
-                           class="inbox-page-btn @(hasNext ? "" : "inbox-page-btn--disabled")"
-                           aria-disabled="@(!hasNext)">
+                           class="inbox-page-btn @(Model.ConversationsPage.HasMore ? "" : "inbox-page-btn--disabled")"
+                           aria-disabled="@(!Model.ConversationsPage.HasMore)">
                             Næste
                         </a>
                     </nav>

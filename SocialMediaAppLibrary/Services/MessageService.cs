@@ -30,7 +30,7 @@ namespace SocialMediaAppLibrary.Services
      
 
         /// <inheritdoc />
-        public Task<GenericPaginatedResult<PrivateMessage>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken)
+        public Task<GenericPaginatedResult<MessageThreadViewModel>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken)
         {
             return _privateMessageRepository.GetListByIdAsync(loggedInId, targetId, options, cancellationToken);
         }

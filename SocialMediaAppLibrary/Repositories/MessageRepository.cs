@@ -66,16 +66,19 @@ namespace SocialMediaAppLibrary.Repositories
         }
 
         /// <summary>
-        /// Retrieves a paginated list of non-deleted private messages exchanged between the logged-in user and the target user.
+        /// Retrieves a paginated list of messages between the logged-in user and a target user,
+        /// masking soft-deleted users with a fallback display name and a <see langword="null"/> avatar URL.
         /// </summary>
-        /// <param name="loggedInId">The ID of the currently authenticated user.</param>
-        /// <param name="targetId">The ID of the other user in the conversation.</param>
-        /// <param name="options">Pagination settings specifying the page number and page size.</param>
-        /// <param name="cancellationToken">Token used to cancel the asynchronous operation.</param>
-        /// <returns>
-        /// A <see cref="GenericPaginatedResult{T}"/> containing matching <see cref="PrivateMessage"/> items and pagination metadata.
-        /// </returns>
-        public async Task<GenericPaginatedResult<PrivateMessage>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken)
+        /// <param name="loggedInId">The identifier of the currently authenticated user.</param>
+        /// <param name="targetId">The identifier of the other participant in the conversation.</param>
+        /// <param name="options">Pagination settings specifying the requested page number and page size.</param>
+        /// <param name="cancellationToken">A token to cancel the asynchronous database operation.</param>
+        /// <returns>A paginated result containing <see cref="MessageThreadViewModel"/> items for the requested page.</returns>
+        public async Task<GenericPaginatedResult<MessageThreadViewModel>> GetListByIdAsync(
+            int loggedInId,
+            int targetId,
+            PaginationOptions options,
+            CancellationToken cancellationToken)
         {
             int pageNumber = options.PageNumber < 1 ? 1 : options.PageNumber;
             int pageSize = options.PageSize;
@@ -105,29 +108,21 @@ namespace SocialMediaAppLibrary.Repositories
                     pm.read_at,
                     pm.deleted_at,
 
-                    s.user_id             AS sender_user_id,
-                    ss.first_name         AS sender_first_name,
-                    ss.last_name          AS sender_last_name,
+                    s.user_id                AS sender_user_id,
+                    s.deleted_at             AS sender_deleted_at,
+                    ss.first_name            AS sender_first_name,
+                    ss.last_name             AS sender_last_name,
                     sp.name_of_organization  AS sender_org_name,
-                    si.image_id           AS sender_img_id,
-                    si.file_name          AS sender_img_file_name,
-                    si.alt_text           AS sender_img_alt_text,
-                    si.height             AS sender_img_height,
-                    si.width              AS sender_img_width,
-                    si.file_size          AS sender_img_file_size,
-                    si.created_at         AS sender_img_created_at,
+                    si.image_id              AS sender_img_id,
+                    si.file_name             AS sender_img_file_name,
 
-                    r.user_id             AS receiver_user_id,
-                    rs.first_name         AS receiver_first_name,
-                    rs.last_name          AS receiver_last_name,
+                    r.user_id                AS receiver_user_id,
+                    r.deleted_at             AS receiver_deleted_at,
+                    rs.first_name            AS receiver_first_name,
+                    rs.last_name             AS receiver_last_name,
                     rp.name_of_organization  AS receiver_org_name,
-                    ri.image_id           AS receiver_img_id,
-                    ri.file_name          AS receiver_img_file_name,
-                    ri.alt_text           AS receiver_img_alt_text,
-                    ri.height             AS receiver_img_height,
-                    ri.width              AS receiver_img_width,
-                    ri.file_size          AS receiver_img_file_size,
-                    ri.created_at         AS receiver_img_created_at
+                    ri.image_id              AS receiver_img_id,
+                    ri.file_name             AS receiver_img_file_name
                 FROM private_messages pm
                 LEFT JOIN users s
                     ON s.user_id = pm.from_user_id
@@ -150,7 +145,6 @@ namespace SocialMediaAppLibrary.Repositories
                 LIMIT @pageSize OFFSET @offset;
                 """;
 
-
             await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
 
             int totalCount;
@@ -165,7 +159,7 @@ namespace SocialMediaAppLibrary.Repositories
                     : 0;
             }
 
-            List<PrivateMessage> messages = new List<PrivateMessage>();
+            List<MessageThreadViewModel> items = new List<MessageThreadViewModel>();
 
             if (pageSize > 0 && totalCount > 0)
             {
@@ -183,112 +177,110 @@ namespace SocialMediaAppLibrary.Repositories
                 int ordContent = reader.GetOrdinal("content");
                 int ordCreatedAt = reader.GetOrdinal("created_at");
                 int ordReadAt = reader.GetOrdinal("read_at");
-                int ordDeletedAt = reader.GetOrdinal("deleted_at");
 
                 int ordSenderId = reader.GetOrdinal("sender_user_id");
+                int ordSenderDeletedAt = reader.GetOrdinal("sender_deleted_at");
                 int ordSenderFirst = reader.GetOrdinal("sender_first_name");
                 int ordSenderLast = reader.GetOrdinal("sender_last_name");
                 int ordSenderOrg = reader.GetOrdinal("sender_org_name");
                 int ordSenderImgId = reader.GetOrdinal("sender_img_id");
                 int ordSenderImgFileName = reader.GetOrdinal("sender_img_file_name");
-                int ordSenderImgAltText = reader.GetOrdinal("sender_img_alt_text");
-                int ordSenderImgHeight = reader.GetOrdinal("sender_img_height");
-                int ordSenderImgWidth = reader.GetOrdinal("sender_img_width");
-                int ordSenderImgFileSize = reader.GetOrdinal("sender_img_file_size");
-                int ordSenderImgCreatedAt = reader.GetOrdinal("sender_img_created_at");
 
                 int ordReceiverId = reader.GetOrdinal("receiver_user_id");
+                int ordReceiverDeletedAt = reader.GetOrdinal("receiver_deleted_at");
                 int ordReceiverFirst = reader.GetOrdinal("receiver_first_name");
                 int ordReceiverLast = reader.GetOrdinal("receiver_last_name");
                 int ordReceiverOrg = reader.GetOrdinal("receiver_org_name");
                 int ordReceiverImgId = reader.GetOrdinal("receiver_img_id");
                 int ordReceiverImgFileName = reader.GetOrdinal("receiver_img_file_name");
-                int ordReceiverImgAltText = reader.GetOrdinal("receiver_img_alt_text");
-                int ordReceiverImgHeight = reader.GetOrdinal("receiver_img_height");
-                int ordReceiverImgWidth = reader.GetOrdinal("receiver_img_width");
-                int ordReceiverImgFileSize = reader.GetOrdinal("receiver_img_file_size");
-                int ordReceiverImgCreatedAt = reader.GetOrdinal("receiver_img_created_at");
 
                 while (await reader.ReadAsync(cancellationToken))
                 {
-                    Image? senderImage = await ReadJoinedImageAsync(
-                        reader,
-                        ordSenderImgId,
-                        ordSenderImgFileName,
-                        ordSenderImgAltText,
-                        ordSenderImgHeight,
-                        ordSenderImgWidth,
-                        ordSenderImgFileSize,
-                        ordSenderImgCreatedAt,
-                        cancellationToken);
+                    bool isSenderDeleted = await reader.IsDBNullAsync(ordSenderId, cancellationToken)
+                        || !await reader.IsDBNullAsync(ordSenderDeletedAt, cancellationToken);
 
-                    Image? receiverImage = await ReadJoinedImageAsync(
-                        reader,
-                        ordReceiverImgId,
-                        ordReceiverImgFileName,
-                        ordReceiverImgAltText,
-                        ordReceiverImgHeight,
-                        ordReceiverImgWidth,
-                        ordReceiverImgFileSize,
-                        ordReceiverImgCreatedAt,
-                        cancellationToken);
+                    string senderDisplayName = isSenderDeleted
+                        ? "slettet bruger"
+                        : await BuildDisplayNameAsync(reader, ordSenderFirst, ordSenderLast, ordSenderOrg, cancellationToken);
 
-                    string senderDisplayName = await BuildDisplayNameAsync(
-                        reader, ordSenderFirst, ordSenderLast, ordSenderOrg, cancellationToken);
+                    string? senderAvatarUrl = isSenderDeleted
+                        ? null
+                        : await BuildAvatarUrlAsync(reader, ordSenderImgId, ordSenderImgFileName, cancellationToken);
 
-                    string receiverDisplayName = await BuildDisplayNameAsync(
-                        reader, ordReceiverFirst, ordReceiverLast, ordReceiverOrg, cancellationToken);
+                    bool isReceiverDeleted = await reader.IsDBNullAsync(ordReceiverId, cancellationToken)
+                        || !await reader.IsDBNullAsync(ordReceiverDeletedAt, cancellationToken);
 
-                    bool senderIsOnboarded = !string.IsNullOrWhiteSpace(senderDisplayName);
-                    bool receiverIsOnboarded = !string.IsNullOrWhiteSpace(receiverDisplayName);
+                    string receiverDisplayName = isReceiverDeleted
+                        ? "slettet bruger"
+                        : await BuildDisplayNameAsync(reader, ordReceiverFirst, ordReceiverLast, ordReceiverOrg, cancellationToken);
 
-                    UserSummary sender = new UserSummary
+                    string? receiverAvatarUrl = isReceiverDeleted
+                        ? null
+                        : await BuildAvatarUrlAsync(reader, ordReceiverImgId, ordReceiverImgFileName, cancellationToken);
+
+                    items.Add(new MessageThreadViewModel
                     {
-                        Id = await reader.IsDBNullAsync(ordSenderId, cancellationToken)
-                            ? reader.GetInt32(ordFromId)
-                            : reader.GetInt32(ordSenderId),
-                        DisplayName = senderDisplayName,
-                        ProfileImage = senderImage,
-                        isOnboarded = senderIsOnboarded
-                    };
-
-                    UserSummary receiver = new UserSummary
-                    {
-                        Id = await reader.IsDBNullAsync(ordReceiverId, cancellationToken)
-                            ? reader.GetInt32(ordToId)
-                            : reader.GetInt32(ordReceiverId),
-                        DisplayName = receiverDisplayName,
-                        ProfileImage = receiverImage,
-                        isOnboarded = receiverIsOnboarded
-                    };
-
-                    messages.Add(new PrivateMessage
-                    {
-                        Id = reader.GetInt32(ordId),
+                        MessageId = reader.GetInt32(ordId),
                         Content = await reader.IsDBNullAsync(ordContent, cancellationToken)
                             ? string.Empty
                             : reader.GetString(ordContent),
-                        Sender = sender,
-                        Receiver = receiver,
                         CreatedAt = reader.GetDateTime(ordCreatedAt),
                         ReadAt = await reader.IsDBNullAsync(ordReadAt, cancellationToken)
                             ? null
                             : reader.GetDateTime(ordReadAt),
-                        DeletedAt = await reader.IsDBNullAsync(ordDeletedAt, cancellationToken)
-                            ? null
-                            : reader.GetDateTime(ordDeletedAt)
+
+                        SenderId = await reader.IsDBNullAsync(ordSenderId, cancellationToken)
+                            ? reader.GetInt32(ordFromId)
+                            : reader.GetInt32(ordSenderId),
+                        SenderDisplayName = senderDisplayName,
+                        SenderAvatarUrl = senderAvatarUrl,
+                        IsSenderDeleted = isSenderDeleted,
+
+                        ReceiverId = await reader.IsDBNullAsync(ordReceiverId, cancellationToken)
+                            ? reader.GetInt32(ordToId)
+                            : reader.GetInt32(ordReceiverId),
+                        ReceiverDisplayName = receiverDisplayName,
+                        ReceiverAvatarUrl = receiverAvatarUrl,
+                        IsReceiverDeleted = isReceiverDeleted
                     });
                 }
             }
 
-            bool hasMore = pageSize > 0 && (offset + messages.Count) < totalCount;
+            bool hasMore = pageSize > 0 && (offset + items.Count) < totalCount;
 
-            return new GenericPaginatedResult<PrivateMessage>(
-                messages,
+            return new GenericPaginatedResult<MessageThreadViewModel>(
+                items,
                 hasMore,
                 totalCount,
                 pageNumber,
                 pageSize);
+        }
+
+        /// <summary>
+        /// Builds the relative image URL containing both the image ID and file name,
+        /// or returns <see langword="null"/> if either value is missing.
+        /// </summary>
+        private static async Task<string?> BuildAvatarUrlAsync(
+            DbDataReader reader,
+            int ordImgId,
+            int ordFileName,
+            CancellationToken cancellationToken)
+        {
+            if (await reader.IsDBNullAsync(ordImgId, cancellationToken) ||
+                await reader.IsDBNullAsync(ordFileName, cancellationToken))
+            {
+                return null;
+            }
+
+            int imageId = reader.GetInt32(ordImgId);
+            string fileName = reader.GetString(ordFileName).Trim();
+
+            if (imageId <= 0 || string.IsNullOrEmpty(fileName))
+            {
+                return null;
+            }
+
+            return $"/Images/{imageId}/{Uri.EscapeDataString(fileName)}";
         }
 
         /// <summary>
@@ -330,59 +322,6 @@ namespace SocialMediaAppLibrary.Repositories
         }
 
         /// <summary>
-        /// Hydrates an <see cref="Image"/> model from joined image columns on the current data reader row.
-        /// </summary>
-        /// <param name="reader">The active data reader positioned at the current row.</param>
-        /// <param name="ordImgId">Column ordinal for the image ID.</param>
-        /// <param name="ordFileName">Column ordinal for the image file name.</param>
-        /// <param name="ordAltText">Column ordinal for the image alternative text.</param>
-        /// <param name="ordHeight">Column ordinal for the image height in pixels.</param>
-        /// <param name="ordWidth">Column ordinal for the image width in pixels.</param>
-        /// <param name="ordFileSize">Column ordinal for the image file size.</param>
-        /// <param name="ordImgCreatedAt">Column ordinal for the image creation timestamp.</param>
-        /// <param name="cancellationToken">Token used to cancel asynchronous reader checks.</param>
-        /// <returns>
-        /// A populated <see cref="Image"/> instance, or <see langword="null"/> if the image ID column is <see cref="DBNull"/>.
-        /// </returns>
-        private static async Task<Image?> ReadJoinedImageAsync(
-            DbDataReader reader,
-            int ordImgId,
-            int ordFileName,
-            int ordAltText,
-            int ordHeight,
-            int ordWidth,
-            int ordFileSize,
-            int ordImgCreatedAt,
-            CancellationToken cancellationToken)
-        {
-            if (await reader.IsDBNullAsync(ordImgId, cancellationToken))
-            {
-                return null;
-            }
-
-            return new Image
-            {
-                Id = reader.GetInt32(ordImgId),
-                FileName = await reader.IsDBNullAsync(ordFileName, cancellationToken)
-                    ? string.Empty
-                    : reader.GetString(ordFileName),
-                AltText = await reader.IsDBNullAsync(ordAltText, cancellationToken)
-                    ? null
-                    : reader.GetString(ordAltText),
-                Height = await reader.IsDBNullAsync(ordHeight, cancellationToken)
-                    ? 0
-                    : reader.GetInt32(ordHeight),
-                Width = await reader.IsDBNullAsync(ordWidth, cancellationToken)
-                    ? 0
-                    : reader.GetInt32(ordWidth),
-                FileSize = await reader.IsDBNullAsync(ordFileSize, cancellationToken)
-                    ? 0
-                    : reader.GetInt32(ordFileSize),
-                CreatedAt = reader.GetDateTime(ordImgCreatedAt)
-            };
-        }
-
-        /// <summary>
         /// Retrieves a paginated list of active private message conversations for the specified user,
         /// ordered by the most recent message in each conversation.
         /// </summary>
@@ -411,12 +350,6 @@ namespace SocialMediaAppLibrary.Repositories
                             ELSE pm.from_user_id
                         END AS target_user_id
                     FROM private_messages pm
-                    INNER JOIN users u
-                        ON u.user_id = CASE
-                            WHEN pm.from_user_id = @loggedInUserId THEN pm.to_user_id
-                            ELSE pm.from_user_id
-                        END
-                        AND u.deleted_at IS NULL
                     WHERE (pm.from_user_id = @loggedInUserId OR pm.to_user_id = @loggedInUserId)
                         AND pm.deleted_at IS NULL
                 ) AS active_conversations;
@@ -449,6 +382,7 @@ namespace SocialMediaAppLibrary.Repositories
                 )
                 SELECT
                     rm.target_user_id,
+                    u.deleted_at AS target_deleted_at,
                     COALESCE(
                         p.name_of_organization,
                         CONCAT_WS(' ', s.first_name, s.last_name)
@@ -462,9 +396,8 @@ namespace SocialMediaAppLibrary.Repositories
                         ELSE 0
                     END AS is_unread
                 FROM RankedMessages rm
-                INNER JOIN users u
+                LEFT JOIN users u
                     ON u.user_id = rm.target_user_id
-                    AND u.deleted_at IS NULL
                 LEFT JOIN partners p
                     ON p.user_id = u.user_id
                 LEFT JOIN students s
@@ -497,6 +430,7 @@ namespace SocialMediaAppLibrary.Repositories
                 await using DbDataReader reader = await pageCmd.ExecuteReaderAsync(cancellationToken);
 
                 int targetIdOrd = reader.GetOrdinal("target_user_id");
+                int targetDeletedAtOrd = reader.GetOrdinal("target_deleted_at");
                 int displayNameOrd = reader.GetOrdinal("target_display_name");
                 int imageIdOrd = reader.GetOrdinal("image_id");
                 int fileNameOrd = reader.GetOrdinal("file_name");
@@ -507,18 +441,22 @@ namespace SocialMediaAppLibrary.Repositories
                 while (await reader.ReadAsync(cancellationToken))
                 {
                     int targetId = reader.GetInt32(targetIdOrd);
+                    bool isTargetDeleted = !await reader.IsDBNullAsync(targetDeletedAtOrd, cancellationToken);
 
-                    string? displayName = await reader.IsDBNullAsync(displayNameOrd, cancellationToken)
-                        ? $"User #{targetId}"
-                        : reader.GetString(displayNameOrd);
-
+                    string displayName;
                     string? avatarUrl = null;
-                    if (!await reader.IsDBNullAsync(imageIdOrd, cancellationToken) &&
-                        !await reader.IsDBNullAsync(fileNameOrd, cancellationToken))
+
+                    if (isTargetDeleted)
                     {
-                        int imageId = reader.GetInt32(imageIdOrd);
-                        string fileName = reader.GetString(fileNameOrd);
-                        avatarUrl = $"/Images/{imageId}/{Uri.EscapeDataString(fileName)}";
+                        displayName = "slettet bruger";
+                    }
+                    else
+                    {
+                        displayName = await reader.IsDBNullAsync(displayNameOrd, cancellationToken)
+                            ? $"User #{targetId}"
+                            : reader.GetString(displayNameOrd);
+
+                        avatarUrl = await BuildAvatarUrlAsync(reader, imageIdOrd, fileNameOrd, cancellationToken);
                     }
 
                     items.Add(new ConversationViewModel
