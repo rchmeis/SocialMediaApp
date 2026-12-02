@@ -22,10 +22,10 @@ namespace SocialMediaAppLibrary.Services.Interfaces
         /// <param name="options">Pagination options specifying the desired page number and page size.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation of the asynchronous operation.</param>
         /// <returns>
-        /// A <see cref="GenericPaginatedResult{T}"/> containing <see cref="PrivateMessage"/> items for the requested page,
+        /// A <see cref="GenericPaginatedResult{T}"/> containing <see cref="MessageThreadViewModel"/> items for the requested page,
         /// along with total message count and pagination status.
         /// </returns>
-        public Task<GenericPaginatedResult<PrivateMessage>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken);
+        public Task<GenericPaginatedResult<MessageThreadViewModel>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken);
 
         /// <summary>
         /// Sends a new private message from the logged-in user to a target user.
