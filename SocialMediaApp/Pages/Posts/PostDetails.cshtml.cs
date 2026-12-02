@@ -58,6 +58,8 @@ namespace SocialMediaApp.Pages.Posts
         [BindProperty]
         public Comment Comment { get; set; } = new Comment();
 
+        [BindProperty] public string UpdatedComment { get; set; } = "";
+
         /// <summary>
         /// Initializes a new instance of the <see cref="PostDetailsModel"/> class.
         /// </summary>
@@ -187,6 +189,89 @@ namespace SocialMediaApp.Pages.Posts
 
             await _commentService.CreateAsync(Comment, cancellationToken);
 
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+        }
+
+        /// <summary>
+        /// Handles POST requests to edit an existing comment and redirect back to the comments section.
+        /// Only the author of the comment is allowed to edit it.
+        /// </summary>
+        /// <param name="postId">The identifier of the post the comment belongs to.</param>
+        /// <param name="commentId">The identifier of the comment to edit.</param>
+        /// <param name="cancellationToken">Token used to cancel asynchronous operations.</param>
+        /// <returns>
+        /// A redirect to the post details page, <see cref="NotFoundResult"/> if the comment does not exist
+        /// or does not belong to the post, or a 403 Forbidden status if the user is not the comment's author.
+        /// </returns>
+        public async Task<IActionResult> OnPostEditCommentAsync(int postId, int commentId, CancellationToken cancellationToken)
+        {
+            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            
+            try
+            {
+                Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
+
+                if (comment == null || comment.Post.Id != postId)
+                {
+                    return NotFound();
+                }
+
+                if (comment.Author.Id != LoggedInUserId)
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+                
+                comment.Content = UpdatedComment;
+                await _commentService.UpdateAsync(comment, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Kunne ikke redigere besked, prøv igen senere";
+            }
+            
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+        }
+
+        
+        /// <summary>
+        /// Handles POST requests to soft-delete a comment and redirect back to the comments section.
+        /// The comment can be deleted by its author or by the owner of the post.
+        /// </summary>
+        /// <param name="postId">The identifier of the post the comment belongs to.</param>
+        /// <param name="commentId">The identifier of the comment to delete.</param>
+        /// <param name="cancellationToken">Token used to cancel asynchronous operations.</param>
+        /// <returns>
+        /// A redirect to the post details page, <see cref="NotFoundResult"/> if the comment or post does not exist
+        /// or the comment does not belong to the post, or a 403 Forbidden status if the user is neither
+        /// the comment's author nor the post's owner.
+        /// </returns>
+        public async Task<IActionResult> OnPostDeleteCommentAsync(int postId, int commentId, CancellationToken cancellationToken)
+        {
+            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            
+            Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
+            Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+
+            if (comment == null || post == null || comment.Post.Id != postId)
+            {
+                return NotFound();
+            }
+
+            if (comment.Author.Id != LoggedInUserId && post.Author.Id != LoggedInUserId)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            try
+            {
+                TempData["Success"] = "Kommentar er nu slettet";
+                await _commentService.DeleteAsync(commentId, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Kunne ikke slette besked, prøv igen senere";
+            }
+            
             return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
         }
 

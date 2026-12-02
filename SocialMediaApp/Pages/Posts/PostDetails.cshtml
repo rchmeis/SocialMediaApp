@@ -530,8 +530,8 @@
                         <img
                             class="comment-author-profile-picture"
                             src="@(comment.Author.ProfileImage != null
-                                ? $"/images/{comment.Author.ProfileImage.Id}/{comment.Author.ProfileImage.FileName}"
-                                : Url.Content("~/images/default-avatar.jpg"))"
+                                     ? $"/images/{comment.Author.ProfileImage.Id}/{comment.Author.ProfileImage.FileName}"
+                                     : Url.Content("~/images/default-avatar.jpg"))"
                             alt="@comment.Author.DisplayName"
                         />
                         <a class="comment-author-name" asp-page="/Account/Profile/Index" asp-route-id="@comment.Author.Id">@comment.Author.DisplayName</a>
@@ -544,12 +544,77 @@
                             </time>
                             @if (comment.UpdatedAt.HasValue)
                             {
-                            <span title="Redigeret: @(comment.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="comment-edited">
-                                (redigeret)
-                            </span>
+                                <span title="Redigeret: @(comment.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="comment-edited">
+                                    (redigeret)
+                                </span>
                             }
                         </div>
+                        
+                        @{
+                            bool isCommentAuthor = comment.Author.Id == Model.LoggedInUserId;
+                            bool isPostOwner = Model.PostDetails.Author.Id == Model.LoggedInUserId;
+                        }
+                        
+                        @if (isCommentAuthor || isPostOwner) 
+                        {
+                            <details class="post-menu">
+                                <summary class="post-menu-trigger">...</summary>
+
+                                <div class="post-menu-dropdown">
+
+                                    @if (isCommentAuthor)
+                                    {
+                                        <!-- Edit comment -->
+                                        <div class="delete-confirm-wrapper">
+                                            <input type="checkbox" id="edit-comment-@comment.Id" class="delete-confirm-toggle"/>
+
+                                            <label for="edit-comment-@comment.Id" class="post-menu-item">Rediger</label>
+
+                                            <div class="delete-modal-backdrop">
+                                                <div class="delete-modal-box">
+                                                    <h3 class="delete-modal-title">Rediger kommentar</h3>
+
+                                                    <form method="post" asp-page-handler="EditComment" asp-route-commentId="@comment.Id">
+                                                        <textarea class="comment-form-content" name="UpdatedComment" maxlength="1000" required>@comment.Content</textarea>
+
+                                                        <div class="delete-modal-actions">
+                                                            <label for="edit-comment-@comment.Id" class="delete-btn delete-btn--cancel">Annuller</label>
+                                                            <button type="submit" class="delete-btn delete-btn--confirm">Gem</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- Delete comment -->
+                                    <div class="delete-confirm-wrapper">
+                                        <input type="checkbox" id="delete-comment-@comment.Id" class="delete-confirm-toggle"/>
+
+                                        <label for="delete-comment-@comment.Id" class="post-menu-item post-menu-item--danger">Slet</label>
+
+                                        <div class="delete-modal-backdrop">
+                                            <div class="delete-modal-box">
+                                                <h3 class="delete-modal-title">Slet kommentar?</h3>
+                                                <p class="delete-modal-text">Er du sikker på, at du vil slette denne kommentar? Handlingen kan ikke fortrydes.</p>
+
+                                                <div class="delete-modal-actions">
+                                                    <label for="delete-comment-@comment.Id" class="delete-btn delete-btn--cancel">Annuller</label>
+
+                                                    <form method="post" asp-page-handler="DeleteComment" asp-route-commentId="@comment.Id" class="delete-confirm-form">
+                                                        <button type="submit" class="delete-btn delete-btn--confirm">Bekræft sletning</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </details> 
+                        }
                     </div>
+                    
+                    
                     <p class="comment-content">@comment.Content</p>
                 </div>
             </li>

@@ -7,6 +7,9 @@ using SocialMediaAppLibrary.Repositories.Interfaces;
 
 namespace SocialMediaAppLibrary.Repositories;
 
+/// <summary>
+/// Provides data access for comments using a MySQL database.
+/// </summary>
 public class CommentRepository : ICommentRepository
 {
     private readonly IDbConnect _dbConnect;
@@ -16,19 +19,149 @@ public class CommentRepository : ICommentRepository
         _dbConnect = dbConnect;
     }
 
-    public Task<Comment> DeleteAsync(int id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Soft-deletes a comment by setting its <c>deleted_at</c> timestamp to the current time.
+    /// The row remains in the database but is excluded from comment listings.
+    /// </summary>
+    /// <param name="id">The identifier of the comment to delete.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>null</c>; the deleted comment is not returned.</returns>
+    /// <exception cref="Exception">Thrown if the comment could not be deleted.</exception>
+    public async Task<Comment> DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        try
+        {
+            const string sql = """
+                               UPDATE comments
+                               SET deleted_at = @deleted_at
+                               WHERE comment_id = @comment_id
+                               """;
+            
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("deleted_at", DateTime.Now);
+            command.Parameters.AddWithValue("comment_id", id);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            throw new Exception("Couldn't delete comment", ex);
+        }
     }
 
+    
     public Task<List<Comment>> ReadAllAsync(CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Comment?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Reads a single comment by its identifier, including soft-deleted comments.
+    /// Only the IDs of the author and post are populated.
+    /// </summary>
+    /// <param name="id">The identifier of the comment to read.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The comment if found; otherwise <c>null</c>.</returns>
+    /// <exception cref="Exception">Thrown if the comment could not be read.</exception>
+    public async Task<Comment?> ReadByIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        try
+        {
+            const string sql = """
+                               SELECT 
+                               comment_id, author_id, post_id, content, created_at, updated_at, deleted_at
+                               FROM comments
+                               WHERE comment_id = @comment_id
+                               """;
+            
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("comment_id", id);
+
+            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                Comment comment = new Comment();
+                Post post = new Post();
+                post.Id = reader.GetInt32(reader.GetOrdinal("post_id"));
+
+                comment.Id = reader.GetInt32(reader.GetOrdinal("comment_id"));
+                comment.Author = new UserSummary();
+                comment.Author.Id = reader.GetInt32(reader.GetOrdinal("author_id"));
+                comment.Post = post;
+                comment.Content = reader.GetString(reader.GetOrdinal("content"));
+                comment.CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"));
+
+                if (reader.IsDBNull(reader.GetOrdinal("updated_at")))
+                {
+                    comment.UpdatedAt = null;
+                }
+                else
+                {
+                    comment.UpdatedAt = reader.GetDateTime(reader.GetOrdinal("updated_at"));
+                }
+
+                if (reader.IsDBNull(reader.GetOrdinal("deleted_at")))
+                {
+                    comment.DeletedAt = null;
+                }
+                else
+                {
+                    comment.DeletedAt = reader.GetDateTime(reader.GetOrdinal("deleted_at"));
+                }
+
+                return comment;
+            }
+            else
+            {
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Couldn't read comment by id", ex);
+        }
+    }
+
+    /// <summary>
+    /// Updates a comment's content and sets its <c>updated_at</c> timestamp to the current time.
+    /// </summary>
+    /// <param name="entity">The comment containing the ID to update and the new content.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The same comment that was passed in.</returns>
+    /// <exception cref="Exception">Thrown if the comment could not be updated.</exception>
+    public async Task<Comment> UpdateAsync(Comment entity, CancellationToken cancellationToken)
+    {
+        try
+        {
+            const string sql = """
+                               UPDATE comments
+                               SET content = @content, updated_at = @updated_at
+                               WHERE comment_id = @comment_id
+                               """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("content", entity.Content);
+            command.Parameters.AddWithValue("updated_at", DateTime.Now);
+            command.Parameters.AddWithValue("comment_id", entity.Id);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+            return entity;
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Couldn't update comment", ex);
+        }
     }
 
     public async Task<GenericPaginatedResult<Comment>> ReadPostCommentsAsync(int postId, PaginationOptions paginationOptions, CancellationToken cancellationToken)
@@ -60,7 +193,7 @@ public class CommentRepository : ICommentRepository
 
         LEFT JOIN images user_image ON u.image_id = user_image.image_id
 
-        WHERE c.post_id = @post_id
+        WHERE c.post_id = @post_id AND c.deleted_at IS NULL
 
         ORDER BY c.created_at ASC
 
@@ -71,7 +204,7 @@ public class CommentRepository : ICommentRepository
         """
         SELECT COUNT(*) AS total_count
         FROM comments c
-        WHERE c.post_id = @post_id;
+        WHERE c.post_id = @post_id AND c.deleted_at IS NULL
         """;
 
         await using MySqlConnection connection = await _dbConnect.ConnectAsync();
