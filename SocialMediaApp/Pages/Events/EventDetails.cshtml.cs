@@ -5,13 +5,21 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
+using System.Globalization;
 
 namespace SocialMediaApp.Pages.Events
 {
+    /// <summary>
+    /// PageModel for displaying event details, handling registration, and managing event deletion.
+    /// </summary>
     public class EventDetailsModel : PageModel
     {
+        private static readonly CultureInfo DanishCulture = new("da-DK");
         private readonly IEventRepository _eventRepository;
 
+        /// <summary>
+        /// Gets or sets the event identifier from the route or query string.
+        /// </summary>
         [BindProperty(SupportsGet = true)]
         public int EventId { get; set; }
 
@@ -23,23 +31,57 @@ namespace SocialMediaApp.Pages.Events
         /// <summary>
         /// Gets or sets the user ID of the currently signed-in user.
         /// </summary>
-        public int LoggedInUserId { get; set; }       
+        public int LoggedInUserId { get; set; }
 
+        /// <summary>
+        /// Gets a value indicating whether the event has already ended.
+        /// </summary>
         public bool IsEventEnded => EventDetails.EndTime <= DateTime.Now;
+
+        /// <summary>
+        /// Gets a value indicating whether the currently signed-in user is the event creator.
+        /// </summary>
         public bool IsCreator => EventDetails.Creator?.Id == LoggedInUserId;
+
+        /// <summary>
+        /// Gets a value indicating whether the currently signed-in user is registered as an attendee.
+        /// </summary>
         public bool IsAttending => EventDetails.Attendees.ContainsKey(LoggedInUserId);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EventDetailsModel"/> class.
+        /// </summary>
+        /// <param name="eventRepository">The repository used to read and manage events.</param>
         public EventDetailsModel(IEventRepository eventRepository)
         {
             _eventRepository = eventRepository;
         }
 
+        /// <summary>
+        /// Loads the requested event and current user information for display.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>The page result, or a redirect if the ID is invalid, not found, or an error occurs.</returns>
         public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
         {
+            if (EventId <= 0)
+            {
+                TempData["Error"] = "Ugyldigt event-ID";
+                return RedirectToPage("/Events/Index");
+            }
+
             try
             {
-                EventDetails = await _eventRepository.ReadByIdAsync(EventId, cancellationToken);
                 LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
+                Event? loadedEvent = await _eventRepository.ReadByIdAsync(EventId, cancellationToken);
+                if (loadedEvent == null)
+                {
+                    TempData["Error"] = "Eventet findes ikke eller er aflyst.";
+                    return RedirectToPage("/Events/Index");
+                }
+
+                EventDetails = loadedEvent;
                 return Page();
             }
             catch(UnauthorizedAccessException ex)
@@ -51,13 +93,18 @@ namespace SocialMediaApp.Pages.Events
             catch(Exception ex)
             {
                 TempData["Error"] = "Der opstod en fejl ved læsning af eventet - prøv igen og kontakt systemadministrator, hvis problemet fortsætter";
-                return RedirectToPage("/Events");
+                return RedirectToPage("/Events/Index");
             }
             
 
         }
 
-        // US-29: Tilmeld
+        /// <summary>
+        /// Registers the currently signed-in user for the specified event.
+        /// </summary>
+        /// <param name="eventId">The identifier of the event to register for.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>A redirect back to the event details page.</returns>
         public async Task<IActionResult> OnPostRegisterAsync(int eventId, CancellationToken cancellationToken)
         {
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
@@ -65,7 +112,12 @@ namespace SocialMediaApp.Pages.Events
             return RedirectToPage("/Events/EventDetails", new { eventId });
         }
 
-        // US-29: Afmeld
+        /// <summary>
+        /// Cancels the currently signed-in user's registration for the specified event.
+        /// </summary>
+        /// <param name="eventId">The identifier of the event to unregister from.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>A redirect back to the event details page.</returns>
         public async Task<IActionResult> OnPostUnregisterAsync(int eventId, CancellationToken cancellationToken)
         {
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
@@ -73,6 +125,12 @@ namespace SocialMediaApp.Pages.Events
             return RedirectToPage("/Events/EventDetails", new { eventId });
         }
 
+        /// <summary>
+        /// Cancels (soft-deletes) the specified event if the signed-in user is its creator.
+        /// </summary>
+        /// <param name="eventId">The identifier of the event to cancel.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>A redirect to the events overview on success, or NotFound/Forbid/redirect on failure.</returns>
         public async Task<IActionResult> OnPostDeleteEventAsync(int eventId, CancellationToken cancellationToken)
         {
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
@@ -103,22 +161,29 @@ namespace SocialMediaApp.Pages.Events
             }
         }
 
+        /// <summary>
+        /// Formats the event's start and end date/time in Danish.
+        /// </summary>
+        /// <returns>A formatted string representing the event schedule.</returns>
         public string GetFormattedDateRange()
         {
-            var dk = new System.Globalization.CultureInfo("da-DK");
-            string startDate = EventDetails.StartTime.ToString("dddd d. MMMM yyyy", dk);
-            string startTime = EventDetails.StartTime.ToString("HH:mm", dk);
-            string endTime = EventDetails.EndTime.ToString("HH:mm", dk);
+            string startDate = EventDetails.StartTime.ToString("dddd d. MMMM yyyy", DanishCulture);
+            string startTime = EventDetails.StartTime.ToString("HH:mm", DanishCulture);
+            string endTime = EventDetails.EndTime.ToString("HH:mm", DanishCulture);
 
             if (EventDetails.StartTime.Date != EventDetails.EndTime.Date)
             {
-                string endDate = EventDetails.EndTime.ToString("dddd d. MMMM yyyy", dk);
+                string endDate = EventDetails.EndTime.ToString("dddd d. MMMM yyyy", DanishCulture);
                 return $"{startDate}, kl. {startTime} – {endDate}, kl. {endTime}";
             }
 
             return $"{startDate}, kl. {startTime}–{endTime}";
         }
 
+        /// <summary>
+        /// Builds a human-readable target audience string from the event's institute and field of study.
+        /// </summary>
+        /// <returns>The formatted target audience description.</returns>
         public string GetTargetAudience()
         {
             bool hasInstitute = EventDetails.Institute != null;
@@ -134,6 +199,12 @@ namespace SocialMediaApp.Pages.Events
             return "Alle velkomne";
         }
 
+        /// <summary>
+        /// Builds the image URL for an <see cref="Image"/> entity or returns a fallback URL when unavailable.
+        /// </summary>
+        /// <param name="image">The image metadata object.</param>
+        /// <param name="fallbackUrl">The fallback URL used if the image or file name is missing.</param>
+        /// <returns>A valid image endpoint URL or the fallback URL.</returns>
         public static string GetImageUrl(Image? image, string fallbackUrl = "/images/default-avatar.jpg")
         {
             if (image == null || image.Id <= 0 || string.IsNullOrWhiteSpace(image.FileName))
