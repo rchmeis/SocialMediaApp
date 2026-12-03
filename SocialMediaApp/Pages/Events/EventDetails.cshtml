@@ -1,21 +1,29 @@
-﻿@page
+﻿@page "{eventId:int}"
 @model SocialMediaApp.Pages.Events.EventDetailsModel
 @{
+    ViewData["Title"] = Model.EventDetails.Title;
+    var attendeesList = Model.EventDetails.Attendees.Values.ToList();
+    var topTenAttendees = attendeesList.Take(10).ToList();
+    var hasImages = Model.EventDetails.Images != null && Model.EventDetails.Images.Count > 0;
 }
 
 <style>
-    .delete-confirm-wrapper {
+    .delete-confirm-wrapper,
+    .modal-toggle-wrapper {
         position: relative;
         margin: 0;
     }
 
-    .delete-confirm-toggle {
+    .delete-confirm-toggle,
+    .modal-checkbox-toggle,
+    .gallery-radio-input {
         position: absolute;
         opacity: 0;
         pointer-events: none;
     }
 
-    .delete-modal-backdrop {
+    .delete-modal-backdrop,
+    .attendees-modal-backdrop {
         display: none;
         position: fixed;
         inset: 0;
@@ -28,13 +36,18 @@
     }
 
     /* Vis advarselsboksen når checkboxen er markeret */
-    .delete-confirm-toggle:checked ~ .delete-modal-backdrop {
+    .delete-confirm-toggle:checked ~ .delete-modal-backdrop,
+    .modal-checkbox-toggle:checked ~ .attendees-modal-backdrop {
         display: flex;
     }
 
-    .delete-modal-box {
+    .delete-modal-box,
+    .attendees-modal-box {
         width: 100%;
-        max-width: 400px;
+        max-width: 440px;
+        max-height: 82vh;
+        display: flex;
+        flex-direction: column;
         background-color: #ffffff;
         border: 1px solid #deded9;
         border-radius: 10px;
@@ -99,44 +112,25 @@
     .delete-btn--confirm:hover {
         background-color: #911b12;
     }
-    /* CONFIRM MODAL CSS */
-
-    .profile-member-since {
-        color: #ffffff;
-        line-height: 1;
-        margin: 0;
-    }
-
-    .profile-member-since small {
-        display: inline-block;
-        margin: 0;
-        font-size: 0.85rem;
-    }
-
-    .profile-page-shell {
-        width: 100%;
-        min-height: 85vh;
-        background-color: #f6f6f4;
-        box-sizing: border-box;
-    }
 
     .event-menu {
         position: relative;
-        margin-left: auto;
+        /* REMOVED: margin-left: auto; which pushed .event-menu awkwardly inside .event-actions */
     }
 
     .event-menu-trigger {
         list-style: none;
         cursor: pointer;
-        padding: 4px 8px;
+        padding: 6px 10px;
         border-radius: 6px;
         font-size: 1.25rem;
         line-height: 1;
         color: #333333;
         user-select: none;
+        border: 1px solid #deded9;
+        background-color: #ffffff;
     }
 
-    /* Hide default disclosure marker in Chrome/Edge/Safari */
     .event-menu-trigger::-webkit-details-marker {
         display: none;
     }
@@ -148,9 +142,9 @@
     .event-menu-dropdown {
         position: absolute;
         right: 0;
-        /*top: calc(100% + 4px);*/
+        top: calc(100% + 4px);
         z-index: 20;
-        min-width: 140px;
+        min-width: 150px;
         background-color: #ffffff;
         border: 1px solid #deded9;
         border-radius: 8px;
@@ -188,66 +182,346 @@
     .event-menu-item--danger:hover {
         background-color: #fef3f2;
     }
+
+    /* CSS-only galleri (radio buttons + labels) */
+    .gallery-slide {
+        display: none;
+    }
+
+    @{
+        for (var i = 0; i < (Model.EventDetails.Images?.Count ?? 0); i++)
+        {
+            <text>
+            #gallery-img-@i:checked ~ .gallery-hero .gallery-slide-@i {
+                display: block;
+            }
+            #gallery-img-@i:checked ~ .gallery-thumbnails label[for="gallery-img-@i"] {
+                border-color: #2563eb;
+            }
+            </text>
+        }
+    }
+
+    .gallery-hero img {
+        width: 100%;
+        max-height: 440px;
+        object-fit: cover;
+        border-radius: 12px;
+        background-color: #f8fafc;
+    }
+
+    .gallery-thumbnails {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .thumb-label {
+        display: block;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        flex: 0 0 auto;
+        overflow: hidden;
+    }
+
+    .thumb-label:hover {
+        border-color: #2563eb;
+    }
+
+    .thumb-label img {
+        width: 84px;
+        height: 60px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .attendees-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .attendees-modal-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .attendees-modal-close {
+        cursor: pointer;
+        font-size: 1.5rem;
+        line-height: 1;
+        color: #64748b;
+        padding: 0 4px;
+        user-select: none;
+    }
+
+    .attendees-modal-body {
+        overflow-y: auto;
+    }
 </style>
 
-@* @if (Model.EventDetails.Creator != null && Model.EventDetails.Creator.Id == Model.LoggedInUserId) *@
-{
-<details class="event-menu">
-    <summary class="event-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
-    <div class="event-menu-dropdown">
-        <a
-            class="event-menu-item"
-            asp-page="/Events/UpdateEvent"
-            asp-route-eventId="@Model.EventDetails.Id"
-            @* asp-route-returnUrl="@Model.SafeReturnUrl" *@
-        >
-            Rediger
-        </a>
-
-        <div class="delete-confirm-wrapper">
-            <input
-                type="checkbox"
-                id="confirm-delete-@Model.EventDetails.Id"
-                class="delete-confirm-toggle"
-                aria-hidden="true"
-            />
-
-            <label
-                for="confirm-delete-@Model.EventDetails.Id"
-                class="event-menu-item event-menu-item--danger"
-            >
-                Aflys
-            </label>
-
-            <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@Model.EventDetails.Id">
-                <div class="delete-modal-box">
-                    <h3 id="delete-title-@Model.EventDetails.Id" class="delete-modal-title">Aflys event?</h3>
-                    <p class="delete-modal-text">
-                        Er du sikker på, at du vil aflyse dette event? Handlingen kan ikke fortrydes.
-                    </p>
-
-                    <div class="delete-modal-actions">
-                        <label for="confirm-delete-@Model.EventDetails.Id" class="delete-btn delete-btn--cancel">
-                            Annuller
-                        </label>
-
-                        <form
-                            method="post"
-                            @* asp-page="/Account/Profile/Index" *@
-                            asp-page-handler="DeleteEvent"
-                            asp-route-eventId="@Model.EventDetails.Id"
-                            @* asp-route-returnUrl="@Model.SafeReturnUrl" *@
-                            class="delete-confirm-form"
-                        >
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="delete-btn delete-btn--confirm">
-                                Bekræft
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+<div class="event-details-page">
+    @* AC: Banner hvis eventet er slut *@
+    @if (Model.IsEventEnded)
+    {
+        <div class="event-ended-banner" role="status">
+            Dette event er afsluttet
         </div>
+    }
+
+    <header class="event-header">
+        <div class="event-header-main">
+            @if (Model.EventDetails.IsSponsored)
+            {
+                <span class="badge badge-sponsored">Sponsoreret</span>
+            }
+            else
+            {
+                <span class="badge badge-user-created">Brugeroprettet</span>
+            }
+
+            <h1 class="event-title">@Model.EventDetails.Title</h1>
+        </div>
+
+        @* AC: Ingen tilmeld/afmeld/rediger/aflys-knapper når eventet er afsluttet *@
+        @if (!Model.IsEventEnded)
+        {
+            <div class="event-actions">
+                @if (Model.EventDetails.Creator != null && Model.EventDetails.Creator.Id == Model.LoggedInUserId)
+                {
+                    <details class="event-menu">
+                        <summary class="event-menu-trigger" aria-label="Flere valgmuligheder for event">&#8943;</summary>
+                        <div class="event-menu-dropdown">
+                            <a class="event-menu-item"
+                               asp-page="/Events/UpdateEvent"
+                               asp-route-eventId="@Model.EventDetails.Id">
+                                Rediger
+                            </a>
+
+                            <div class="delete-confirm-wrapper">
+                                <input type="checkbox"
+                                       id="confirm-delete-@Model.EventDetails.Id"
+                                       class="delete-confirm-toggle"
+                                       aria-hidden="true" />
+
+                                <label for="confirm-delete-@Model.EventDetails.Id"
+                                       class="event-menu-item event-menu-item--danger">
+                                    Aflys event
+                                </label>
+
+                                <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@Model.EventDetails.Id">
+                                    <div class="delete-modal-box">
+                                        <h3 id="delete-title-@Model.EventDetails.Id" class="delete-modal-title">Aflys event?</h3>
+                                        <p class="delete-modal-text">
+                                            Er du sikker på, at du vil aflyse dette event? Handlingen kan ikke fortrydes.
+                                        </p>
+
+                                        <div class="delete-modal-actions">
+                                            <label for="confirm-delete-@Model.EventDetails.Id" class="delete-btn delete-btn--cancel">
+                                                Annuller
+                                            </label>
+
+                                            <form method="post"
+                                                  asp-page-handler="DeleteEvent"
+                                                  asp-route-eventId="@Model.EventDetails.Id"
+                                                  class="delete-confirm-form">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="delete-btn delete-btn--confirm">
+                                                    Bekræft
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                }
+                else if (Model.IsAttending)
+                {
+                    <form method="post" asp-page-handler="Unregister" asp-route-eventId="@Model.EventDetails.Id" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger">Afmeld</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Register" asp-route-eventId="@Model.EventDetails.Id" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary">Tilmeld</button>
+                    </form>
+                }
+            </div>
+        }
+    </header>
+    @* FIXED: Added null check on Creator before accessing DisplayName when IsSponsored is true *@
+    @if (Model.EventDetails.IsSponsored && Model.EventDetails.Creator != null)
+    {
+        <section class="card">
+            <h2>Sponsor: @Model.EventDetails.Creator.DisplayName</h2>
+        </section>
+    }
+    <div class="event-layout">
+        <section class="event-main-column">
+            @* Galleri med alle billeder *@
+            @if (hasImages)
+            {
+                <div class="event-gallery">
+                    @for (var i = 0; i < Model.EventDetails.Images!.Count; i++)
+                    {
+                        <input type="radio"
+                               name="gallery-selection"
+                               id="gallery-img-@i"
+                               class="gallery-radio-input"
+                               checked="@(i == 0)" />
+                    }
+
+                    <div class="gallery-hero">
+                        @for (var i = 0; i < Model.EventDetails.Images!.Count; i++)
+                        {
+                            <img src="/images/@Model.EventDetails.Images[i].Id/@Model.EventDetails.Images[i].FileName"
+                                 alt="@Model.EventDetails.Title"
+                                 class="gallery-slide gallery-slide-@i" />
+                        }
+                    </div>
+
+                    @if (Model.EventDetails.Images!.Count > 1)
+                    {
+                        <div class="gallery-thumbnails">
+                            @for (var i = 0; i < Model.EventDetails.Images!.Count; i++)
+                            {
+                                <label for="gallery-img-@i" class="thumb-label">
+                                    <img src="/images/@Model.EventDetails.Images[i].Id/@Model.EventDetails.Images[i].FileName"
+                                         alt="Billede @(i + 1) til @Model.EventDetails.Title" />
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @* Beskrivelse med linjeskift *@
+            <article class="card event-description-card">
+                <h2>Om eventet</h2>
+                <div class="event-description">@Model.EventDetails.Description</div>
+            </article>
+        </section>
+
+        <aside class="event-sidebar">
+            @* Tidspunkt, by og målgruppe *@
+            <section class="card">
+                <h2>Detaljer</h2>
+                <dl class="meta-list">
+                    <div class="meta-item">
+                        <dt>Tidspunkt</dt>
+                        <dd>@Model.GetFormattedDateRange()</dd>
+                    </div>
+
+                    <div class="meta-item">
+                        <dt>By</dt>
+                        <dd>
+                            @if (Model.EventDetails.City != null)
+                            {
+                                @($"{Model.EventDetails.City.PostalCode} {Model.EventDetails.City.Name}")
+                            }
+                        </dd>
+                    </div>
+
+                    <div class="meta-item">
+                        <dt>Målgruppe</dt>
+                        <dd>@Model.GetTargetAudience()</dd>
+                    </div>
+                </dl>
+            </section>
+
+            @* Arrangør *@
+            @if (Model.EventDetails.Creator != null)
+            {
+                <section class="card">
+                    <h2>Arrangør</h2>
+                    <a asp-page="/Account/Profile/Index" asp-route-userId="@Model.EventDetails.Creator.Id" class="user-link">
+                        <img src="@EventDetailsModel.GetImageUrl(Model.EventDetails.Creator?.ProfileImage)"
+                             alt="@Model.EventDetails.Creator.DisplayName"
+                             class="avatar avatar-md" />
+                        <div class="user-link-info">
+                            <span class="user-name">@Model.EventDetails.Creator.DisplayName</span>
+                            <span class="user-subtext">Se profil</span>
+                        </div>
+                    </a>
+                </section>
+            }
+          
+
+            @* Tilmeldte (antal + de første 10 + Se alle) *@
+            <section class="card">
+                <div class="card-header-row">
+                    <h2>Tilmeldte (@attendeesList.Count)</h2>
+                    @if (attendeesList.Count > 10)
+                    {
+                        <div class="modal-toggle-wrapper">
+                            <input type="checkbox"
+                                   id="show-all-attendees-toggle"
+                                   class="modal-checkbox-toggle"
+                                   aria-hidden="true" />
+
+                            <label for="show-all-attendees-toggle" class="link-btn">
+                                Se alle
+                            </label>
+
+                            <div class="attendees-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="allAttendeesTitle">
+                                <div class="attendees-modal-box">
+                                    <div class="attendees-modal-header">
+                                        <h3 id="allAttendeesTitle">Alle tilmeldte (@attendeesList.Count)</h3>
+                                        <label for="show-all-attendees-toggle" class="attendees-modal-close" aria-label="Luk">&times;</label>
+                                    </div>
+                                    <div class="attendees-modal-body">
+                                        <ul class="attendees-list">
+                                            @foreach (var attendee in attendeesList)
+                                            {
+                                                <li>
+                                                    <a asp-page="/Profile/Index" asp-route-userId="@attendee.Id" class="user-link">
+                                                        <img src="@EventDetailsModel.GetImageUrl(attendee.ProfileImage)"
+                                                             alt="@attendee.DisplayName"
+                                                             class="avatar avatar-sm" />
+                                                        <span class="user-name">@attendee.DisplayName</span>
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (attendeesList.Count == 0)
+                {
+                    <p class="empty-text">Ingen tilmeldte endnu.</p>
+                }
+                else
+                {
+                    <ul class="attendees-list">
+                        @foreach (var attendee in topTenAttendees)
+                        {
+                            <li>
+                                <a asp-page="/Profile/Index" asp-route-userId="@attendee.Id" class="user-link">
+                                    <img src="@EventDetailsModel.GetImageUrl(attendee.ProfileImage)"
+                                         alt="@attendee.DisplayName"
+                                         class="avatar avatar-sm" />
+                                    <span class="user-name">@attendee.DisplayName</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </aside>
     </div>
-</details>
-}
+</div>

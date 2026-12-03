@@ -53,7 +53,7 @@ namespace SocialMediaAppLibrary.Services
 
         public Task<Event?> ReadByIdAsync(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return _eventRepository.ReadByIdAsync(id,  cancellationToken);
         }
 
         public Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)

@@ -24,9 +24,274 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             throw new NotImplementedException();
         }
 
-        public Task<Event?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+        /// <summary>
+        /// Retrieves an event by its unique identifier, including its location, target audience details,
+        /// creator information, registered attendees, and gallery images.
+        /// </summary>
+        /// <param name="eventId">The unique identifier of the event to retrieve.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+        /// <returns>
+        /// The matching <see cref="Event"/> if found and not deleted; otherwise, <see langword="null"/>.
+        /// </returns>
+        /// <exception cref="Exception">
+        /// Thrown when an error occurs while querying or building the event from the database.
+        /// </exception>
+        public async Task<Event?> ReadByIdAsync(int eventId, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            try
+            {
+                await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+                // STEP 1: Fetch the event with City, Institute, Field of study, Creator and Creator's profile image
+                const string sql = """
+                           SELECT
+                               -- Event
+                               e.event_id,
+                               e.title,
+                               e.description,
+                               e.start_time,
+                               e.end_time,
+                               e.is_sponsored,
+                               e.created_at,
+                               e.updated_at,
+                               e.deleted_at,
+
+                               -- UserSummary (Creator)
+                               u.user_id,
+                               COALESCE(
+                                   p.name_of_organization,
+                                   CONCAT_WS(' ', s.first_name, s.last_name)
+                               ) AS creator_display_name,
+
+                               -- Creator ProfileImage
+                               img.image_id,
+                               img.file_name,
+                               img.alt_text,
+                               img.height,
+                               img.width,
+
+                               -- City
+                               c.city_id,
+                               c.name AS city_name,
+                               c.postal_code,
+
+                               -- Institute
+                               i.institute_id,
+                               i.name AS institute_name,
+                               i.domain_name,
+
+                               -- Field of study
+                               f.field_of_study_id,
+                               f.name AS field_of_study_name
+
+                           FROM events e
+
+                           LEFT JOIN cities c          ON e.city_id = c.city_id
+                           LEFT JOIN institutes i      ON e.institute_id = i.institute_id
+                           LEFT JOIN fields_of_study f ON e.field_of_study_id = f.field_of_study_id
+                           LEFT JOIN users u           ON e.creator_id = u.user_id
+                           LEFT JOIN students s        ON u.user_id = s.user_id
+                           LEFT JOIN partners p        ON u.user_id = p.user_id
+                           LEFT JOIN images img        ON u.image_id = img.image_id
+
+                           WHERE e.event_id = @event_id
+                             AND e.deleted_at IS NULL
+                           """;
+
+                await using MySqlCommand command = new MySqlCommand(sql, connection);
+                command.Parameters.AddWithValue("@event_id", eventId);
+
+                Event? eventItem = null;
+
+                await using (DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken))
+                {
+                    if (await reader.ReadAsync(cancellationToken))
+                    {
+                        eventItem = new Event();
+
+                        eventItem.Id = reader.GetInt32(reader.GetOrdinal("event_id"));
+                        eventItem.Title = reader.GetString(reader.GetOrdinal("title"));
+                        eventItem.Description = reader.GetString(reader.GetOrdinal("description"));
+                        eventItem.StartTime = reader.GetDateTime(reader.GetOrdinal("start_time"));
+                        eventItem.EndTime = reader.GetDateTime(reader.GetOrdinal("end_time"));
+                        eventItem.IsSponsored = reader.GetBoolean(reader.GetOrdinal("is_sponsored"));
+                        eventItem.CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"));
+
+                        eventItem.UpdatedAt = reader.IsDBNull(reader.GetOrdinal("updated_at"))
+                            ? null
+                            : reader.GetDateTime(reader.GetOrdinal("updated_at"));
+
+                        eventItem.DeletedAt = reader.IsDBNull(reader.GetOrdinal("deleted_at"))
+                            ? null
+                            : reader.GetDateTime(reader.GetOrdinal("deleted_at"));
+
+                        // City
+                        if (!reader.IsDBNull(reader.GetOrdinal("city_id")))
+                        {
+                            City city = new City
+                            {
+                                Id = reader.GetInt32(reader.GetOrdinal("city_id")),
+                                Name = reader.GetString(reader.GetOrdinal("city_name")),
+                                PostalCode = reader.GetString(reader.GetOrdinal("postal_code"))
+                            };
+                            eventItem.City = city;
+                        }
+
+                        // Institute (optional)
+                        if (!reader.IsDBNull(reader.GetOrdinal("institute_id")))
+                        {
+                            Institute institute = new Institute
+                            {
+                                Id = reader.GetInt32(reader.GetOrdinal("institute_id")),
+                                Name = reader.GetString(reader.GetOrdinal("institute_name")),
+                                DomainName = reader.GetString(reader.GetOrdinal("domain_name"))
+                            };
+                            eventItem.Institute = institute;
+                        }
+
+                        // Creator (UserSummary)
+                        if (!reader.IsDBNull(reader.GetOrdinal("user_id")))
+                        {
+                            UserSummary creator = new UserSummary
+                            {
+                                Id = reader.GetInt32(reader.GetOrdinal("user_id")),
+                                DisplayName = reader.GetString(reader.GetOrdinal("creator_display_name"))
+                            };
+
+                            if (!reader.IsDBNull(reader.GetOrdinal("image_id")))
+                            {
+                                Image profileImage = new Image
+                                {
+                                    Id = reader.GetInt32(reader.GetOrdinal("image_id")),
+                                    FileName = reader.GetString(reader.GetOrdinal("file_name")),
+                                    AltText = reader.IsDBNull(reader.GetOrdinal("alt_text"))
+                                        ? string.Empty
+                                        : reader.GetString(reader.GetOrdinal("alt_text")),
+                                    Height = reader.GetInt32(reader.GetOrdinal("height")),
+                                    Width = reader.GetInt32(reader.GetOrdinal("width"))
+                                };
+                                creator.ProfileImage = profileImage;
+                            }
+
+                            eventItem.Creator = creator;
+                        }
+
+                        // Field of study (optional)
+                        eventItem.FieldOfStudy = reader.IsDBNull(reader.GetOrdinal("field_of_study_name"))
+                            ? null
+                            : reader.GetString(reader.GetOrdinal("field_of_study_name"));
+                    }
+                }
+
+                if (eventItem == null)
+                {
+                    return null;
+                }
+
+                // STEP 2: Load attendees for this event
+                const string sqlAttendees = """
+                                    SELECT
+                                        users.user_id,
+                                        COALESCE(
+                                            partners.name_of_organization,
+                                            CONCAT_WS(' ', students.first_name, students.last_name)
+                                        ) AS display_name,
+
+                                        images.image_id,
+                                        images.file_name,
+                                        images.alt_text,
+                                        images.height,
+                                        images.width
+
+                                    FROM user_attends_event
+
+                                    JOIN users        ON user_attends_event.user_id = users.user_id
+                                    LEFT JOIN partners ON users.user_id = partners.user_id
+                                    LEFT JOIN students ON users.user_id = students.user_id
+                                    LEFT JOIN images   ON users.image_id = images.image_id
+
+                                    WHERE user_attends_event.event_id = @event_id
+                                      AND users.deleted_at IS NULL
+                                    """;
+
+                await using MySqlCommand commandAttendees = new MySqlCommand(sqlAttendees, connection);
+                commandAttendees.Parameters.AddWithValue("@event_id", eventId);
+
+                await using (DbDataReader readerAttendees = await commandAttendees.ExecuteReaderAsync(cancellationToken))
+                {
+                    while (await readerAttendees.ReadAsync(cancellationToken))
+                    {
+                        UserSummary attendee = new UserSummary
+                        {
+                            Id = readerAttendees.GetInt32(readerAttendees.GetOrdinal("user_id")),
+                            DisplayName = readerAttendees.GetString(readerAttendees.GetOrdinal("display_name"))
+                        };
+
+                        if (!readerAttendees.IsDBNull(readerAttendees.GetOrdinal("image_id")))
+                        {
+                            Image attendeeImage = new Image
+                            {
+                                Id = readerAttendees.GetInt32(readerAttendees.GetOrdinal("image_id")),
+                                FileName = readerAttendees.GetString(readerAttendees.GetOrdinal("file_name")),
+                                AltText = readerAttendees.IsDBNull(readerAttendees.GetOrdinal("alt_text"))
+                                    ? string.Empty
+                                    : readerAttendees.GetString(readerAttendees.GetOrdinal("alt_text")),
+                                Height = readerAttendees.GetInt32(readerAttendees.GetOrdinal("height")),
+                                Width = readerAttendees.GetInt32(readerAttendees.GetOrdinal("width"))
+                            };
+                            attendee.ProfileImage = attendeeImage;
+                        }
+
+                        eventItem.Attendees.TryAdd(attendee.Id, attendee);
+                    }
+                }
+
+                // STEP 3: Load event gallery images for this event
+                const string sqlImages = """
+                                 SELECT
+                                     images.image_id,
+                                     images.file_name,
+                                     images.alt_text,
+                                     images.height,
+                                     images.width
+
+                                 FROM event_images
+
+                                 JOIN images ON event_images.image_id = images.image_id
+
+                                 WHERE event_images.event_id = @event_id
+
+                                 ORDER BY images.image_id
+                                 """;
+
+                await using MySqlCommand commandImages = new MySqlCommand(sqlImages, connection);
+                commandImages.Parameters.AddWithValue("@event_id", eventId);
+
+                await using (DbDataReader readerImages = await commandImages.ExecuteReaderAsync(cancellationToken))
+                {
+                    while (await readerImages.ReadAsync(cancellationToken))
+                    {
+                        Image eventImage = new Image
+                        {
+                            Id = readerImages.GetInt32(readerImages.GetOrdinal("image_id")),
+                            FileName = readerImages.GetString(readerImages.GetOrdinal("file_name")),
+                            AltText = readerImages.IsDBNull(readerImages.GetOrdinal("alt_text"))
+                                ? string.Empty
+                                : readerImages.GetString(readerImages.GetOrdinal("alt_text")),
+                            Height = readerImages.GetInt32(readerImages.GetOrdinal("height")),
+                            Width = readerImages.GetInt32(readerImages.GetOrdinal("width"))
+                        };
+
+                        eventItem.Images.Add(eventImage);
+                    }
+                }
+
+                return eventItem;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Couldn't load event with ID {eventId}", ex);
+            }
         }
 
         public Task<List<Event>> ReadAllAsync(CancellationToken cancellationtoken)
@@ -691,33 +956,5 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
                 throw new Exception("Couldn't load all upcomming events", ex);
             }
         }
-
-        //BRUG IKKE SYNKRONE METODER, slettes fra ICRUD når alle repos er skiftet til async
-        public Event Delete(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public List<Event> ReadAll()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Event? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Event Update(int id, Event entity)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Event Write(Event entity)
-        {
-            throw new NotImplementedException();
-        }
-
-
     }
 }
