@@ -12,6 +12,8 @@ namespace SocialMediaApp.Pages
         private readonly IPostService _postService;
         private readonly ILikeService _likeService;
 
+        [BindProperty]
+        public string ReturnUrl { get; set; }
         /// <summary>
         /// Gets or sets the paginated result of posts to be displayed in the feed.
         /// </summary>
@@ -139,8 +141,19 @@ namespace SocialMediaApp.Pages
 
             PostLike key = new PostLike(userId, postId);
 
-            await _likeService.LikeAsync(key, cancellationToken);
+            try
+            {
+                await _likeService.LikeAsync(key, cancellationToken);
+            }
+            catch(InvalidOperationException ex)
+            {
+                TempData["Error"] = "Hov - du har allerede liket dette opslag. Prøv at opfriske siden";
+            }
 
+            if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+            {
+                return LocalRedirect(ReturnUrl);
+            }
             return Redirect($"{Url.Page("/Feed", new { tab, page = pageNumber })}#post-{postId}");
         }
 
@@ -158,6 +171,11 @@ namespace SocialMediaApp.Pages
             PostLike key = new PostLike(userId, postId);
 
             await _likeService.UnlikeAsync(key, cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+            {
+                return LocalRedirect(ReturnUrl);
+            }
 
             return Redirect($"{Url.Page("/Feed", new { tab, page = pageNumber })}#post-{postId}");
         }

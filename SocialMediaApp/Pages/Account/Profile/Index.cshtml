@@ -1,7 +1,10 @@
 ﻿@page
 @model SocialMediaApp.Pages.Account.Profile.IndexModel
-@* Ren CSS uden Bootstrap; alle data hentes fra Model.CurrentStudent og Model.PagedPosts *@
 @using SocialMediaAppLibrary.Models
+@{
+    var returnUrl = Url.Page("/Account/Profile/Index", new { pageNumber = Model.CurrentPage }) ?? "/Account/Profile/Index";
+}
+
 
 <div class="profile-page-shell">
     <!-- Grøn sektion i fuld skærmbredde med centreret indhold -->
@@ -248,6 +251,32 @@
                                         </dialog>
                                     }
                                     </a>
+
+                                    @* TODO: Add functionality for liking and commenting on posts *@
+                                    <div class="post-footer">
+                                        <div class="post-likes">
+                                            <form method="post" class="post-likes-actions">
+                                                <input type="hidden" name="postId" value="@post.Id" />
+                                                <input type="hidden" name="pageNumber" value="@Model.CurrentPage" />
+                                                @if (Model.LikedPostIds.Contains(post.Id))
+                                                {
+                                                    <button class="solid-heart" type="submit" 
+                                                    asp-page="/Feed"
+                                                            asp-route-returnUrl=@returnUrl
+                                                    asp-page-handler="Unlike"></button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="outline-heart" type="submit" 
+                                                    asp-page="/Feed" 
+                                                    asp-route-returnUrl=@returnUrl
+                                                    asp-page-handler="Like"></button>
+                                                }
+                                            </form>
+                                            <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
+                                        </div>
+                                        <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-returnUrl=@returnUrl asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
+                                    </div>
                                 </article>
                             }
                         </div>
@@ -1026,4 +1055,61 @@
             color: #ffffff;
             font-weight: 700;
         }
+
+
+        
+    .post-footer {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: hsl(0 0% 33%);
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .post-likes {
+        display: flex;
+        flex-direction: row;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .post-likes-actions > button {
+        border: none;
+        padding: 0.75rem;
+        cursor: pointer;
+        background-color: var(--heart-color);
+        mask: var(--heart-icon) no-repeat center / contain;
+    }
+
+        .post-likes-actions > button.solid-heart {
+            --heart-color: hsl(0 95% 55%);
+            --heart-icon: url("/images/solid-heart.svg");
+        }
+
+        .post-likes-actions > button.outline-heart {
+            --heart-color: hsl(0 0% 0%);
+            --heart-icon: url("/images/outline-heart.svg");
+        }
+
+        .post-likes-actions > button.solid-heart:hover {
+            --heart-color: hsl(0 0% 0%);
+            --heart-icon: url("/images/outline-heart.svg");
+        }
+
+        .post-likes-actions > button.outline-heart:hover {
+            --heart-color: hsl(0 95% 55%);
+            --heart-icon: url("/images/solid-heart.svg");
+        }
+
+    .post-comments {
+        text-decoration: none;
+        color: unset;
+    }
 </style>

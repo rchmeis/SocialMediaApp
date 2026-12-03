@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
+using SocialMediaAppLibrary.Services;
 using SocialMediaAppLibrary.Services.Interfaces;
 using System.Security.Claims;
 using System.Text.Json;
@@ -23,6 +24,7 @@ public class IndexModel : PageModel
     private readonly IPostService _postService;
     private readonly ILogger<IndexModel> _logger;
     private readonly IUserService _userService;
+    private readonly ILikeService _likeService;
 
     /// <summary>
     /// Number of posts displayed per page on the profile feed.
@@ -41,12 +43,13 @@ public class IndexModel : PageModel
     /// <param name="postService">Service used to retrieve paginated posts for the user.</param>
     /// <param name="logger">Logger used to record warnings and errors during page execution.</param>
     /// <param name="userservice">Service used to retrieve follow counts and manage follow relationships.</param>
-    public IndexModel(IStudentService studentService, IPostService postService, ILogger<IndexModel> logger, IUserService userservice)
+    public IndexModel(IStudentService studentService, IPostService postService, ILogger<IndexModel> logger, IUserService userservice, ILikeService likeService)
     {
         _studentService = studentService;
         _postService = postService;
         _logger = logger;
         _userService = userservice;
+        _likeService = likeService;
     }
 
     /// <summary>
@@ -99,6 +102,11 @@ public class IndexModel : PageModel
     public int Following { get; set; } = 0;
 
     /// <summary>
+    /// Gets or sets a collection of post IDs that the current user has liked. This is used to determine which posts should be displayed as liked in the feed.
+    /// </summary>
+    public HashSet<int> LikedPostIds { get; set; } = new HashSet<int>();
+
+    /// <summary>
     /// Handles HTTP GET requests for the profile page, loads the target user's profile and follow state,
     /// and retrieves the requested page of posts.
     /// </summary>
@@ -145,6 +153,17 @@ public class IndexModel : PageModel
 
             await LoadUserPostsAsync(CurrentStudent.Id, CurrentPage, cancellationToken);
             //throw new InvalidOperationException("Fejl til testning");
+
+            // To determine which posts are liked by the user, we need to check each post in the current page and assign the liked post IDs to the LikedPostIds HashSet
+            foreach (Post post in Posts.Items)
+            {
+                bool isLiked = await _likeService.IsLikedAsync(new PostLike(loggedInUserId, post.Id), cancellationToken);
+
+                if (isLiked)
+                {
+                    LikedPostIds.Add(post.Id);
+                }
+            }
             return Page();
         }
         catch (UnauthorizedAccessException ex)
