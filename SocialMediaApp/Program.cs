@@ -113,6 +113,8 @@ namespace SocialMediaApp
             builder.Services.AddScoped<ILikeRepository, LikeRepository>();
             builder.Services.AddScoped<ICommentService, CommentService>();
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+            builder.Services.AddScoped<ICityService, CityService>();
+            builder.Services.AddScoped<ICityRepository, CityRepository>();
             
             var app = builder.Build();
 

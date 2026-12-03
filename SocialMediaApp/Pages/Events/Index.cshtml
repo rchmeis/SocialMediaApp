@@ -20,6 +20,9 @@
     }
     else
     {
+        
+        <a class="dropdown-item" asp-page="/Events/CreateEvent">Opret event</a>
+        
         @foreach (Event upcommingEvent in @Model.UpcommingEvents.Items)
         {
             <div>
@@ -39,6 +42,12 @@
                     <p>Beskrivelse: @upcommingEvent.Description</p>
                     <p>Antal tilmedlte: @upcommingEvent.Attendees.Count deltagere</p>
                     <p>Oprettet af @upcommingEvent.Creator.DisplayName</p>
+                    
+                    @if (!upcommingEvent.IsSponsored)
+                    {
+                        <p>Brugeroprettet event</p> 
+                    }
+                    
                     
                     @if (upcommingEvent.Attendees.ContainsKey(@Model.CurrentUserId))
                     {

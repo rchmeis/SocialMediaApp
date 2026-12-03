@@ -54,9 +54,17 @@ namespace SocialMediaAppLibrary.Services
         {
             throw new NotImplementedException();
         }
+        
+        /// <summary>
+        /// Creates a new event, including its images and the creator as the first attendee.
+        /// </summary>
+        /// <param name="entity">The event to create. Must have a creator, title, description, start and end time, and a city with a postal code.</param>
+        /// <param name="cancellationToken">Token used to cancel the database operation if the request is aborted.</param>
+        /// <returns>The created <see cref="Event"/> with its new <see cref="Event.Id"/> set.</returns>
+        /// <exception cref="Exception">Thrown when the event could not be saved to the database.</exception>
         public Task<Event> WriteAsync(Event entity, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return _eventRepository.WriteAsync(entity, cancellationToken);
         }
 
 
