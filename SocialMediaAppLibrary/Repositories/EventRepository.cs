@@ -39,9 +39,242 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             throw new NotImplementedException();
         }
 
-        public Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
+        /// <summary>
+        /// Soft-deletes a post by setting its <c>deleted_at</c> timestamp and returns the updated event.
+        /// </summary>
+        /// <param name="id">The ID of the event to delete.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The deleted event.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown when the event with the specified ID is not found.</exception>
+        public async Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            const string sqlSelect = """
+            SELECT
+                e.event_id,
+                e.title,
+                e.description,
+                e.start_time,
+                e.end_time,
+                e.is_sponsored,
+                e.created_at,
+                e.updated_at,
+                
+                u.user_id,
+                COALESCE(
+                    p.name_of_organization,
+                    CONCAT_WS(' ', s.first_name, s.last_name)
+                ) AS creator_display_name,
+
+                user_image.image_id AS profile_image_id,
+                user_image.file_name AS profile_image_file_name,
+                user_image.alt_text AS profile_image_alt_text,
+                user_image.height AS profile_image_height,
+                user_image.width AS profile_image_width,
+
+                ei.image_id   AS event_image_id,
+                ei.file_name  AS event_image_file_name,
+                ei.alt_text   AS event_image_alt_text,
+                ei.height     AS event_image_height,
+                ei.width      AS event_image_width,
+                ei.file_size  AS event_image_file_size,
+                ei.created_at AS event_image_created_at,
+
+                c.city_id,
+                c.name AS city_name,
+                c.postal_code,
+
+                i.institute_id,
+                i.name AS institute_name,
+                
+                f.field_of_study_id,
+                f.name AS field_of_study_name
+
+            FROM events e
+
+            LEFT JOIN users u 
+                ON e.creator_id = u.user_id
+
+            LEFT JOIN students s
+                ON u.user_id = s.user_id
+
+            LEFT JOIN partners p
+                ON u.user_id = p.user_id
+
+            LEFT JOIN images user_image
+                ON u.image_id = user_image.image_id
+
+            LEFT JOIN event_images ei
+                ON e.event_id = ei.event_id
+
+            LEFT JOIN cities c
+                ON e.city_id = c.city_id
+                
+            LEFT JOIN institutes i
+                ON e.institute_id = i.institute_id
+
+            LEFT JOIN fields_of_study f
+                ON e.field_of_study_id = f.field_of_study_id
+
+            WHERE e.event_id = @event_id AND e.deleted_at IS NULL;
+            """;
+
+            const string sqlDelete = """
+            UPDATE events
+            SET deleted_at = @deleted_at
+            WHERE event_id = @event_id AND deleted_at IS NULL;
+            """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync();
+            await using MySqlCommand selectCommand = new MySqlCommand(sqlSelect, connection);
+
+            selectCommand.Parameters.AddWithValue("@event_id", id);
+
+            await using DbDataReader reader = await selectCommand.ExecuteReaderAsync(cancellationToken);
+
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                throw new KeyNotFoundException($"Event with ID {id} not found.");
+            }
+
+            // Cache column ordinals
+            int eventIdOrdinal = reader.GetOrdinal("event_id");
+            int userIdOrdinal = reader.GetOrdinal("user_id");
+            int displayNameOrdinal = reader.GetOrdinal("creator_display_name");
+            int titleOrdinal = reader.GetOrdinal("title");
+            int descriptionOrdinal = reader.GetOrdinal("description");
+            int startTimeOrdinal = reader.GetOrdinal("start_time");
+            int endTimeOrdinal = reader.GetOrdinal("end_time");
+            int isSponsoredOrdinal = reader.GetOrdinal("is_sponsored");
+            int createdAtOrdinal = reader.GetOrdinal("created_at");
+            int updatedAtOrdinal = reader.GetOrdinal("updated_at");
+
+            int profileImageIdOrdinal = reader.GetOrdinal("profile_image_id");
+            int profileImageFileNameOrdinal = reader.GetOrdinal("profile_image_file_name");
+            int profileImageAltTextOrdinal = reader.GetOrdinal("profile_image_alt_text");
+            int profileImageHeightOrdinal = reader.GetOrdinal("profile_image_height");
+            int profileImageWidthOrdinal = reader.GetOrdinal("profile_image_width");
+
+            int eventImageIdOrdinal = reader.GetOrdinal("event_image_id");
+            int eventImageFileNameOrdinal = reader.GetOrdinal("event_image_file_name");
+            int eventImageAltTextOrdinal = reader.GetOrdinal("event_image_alt_text");
+            int eventImageHeightOrdinal = reader.GetOrdinal("event_image_height");
+            int eventImageWidthOrdinal = reader.GetOrdinal("event_image_width");
+            int eventImageFileSizeOrdinal = reader.GetOrdinal("event_image_file_size");
+            int eventImageCreatedAtOrdinal = reader.GetOrdinal("event_image_created_at");
+
+            int cityIdOrdinal = reader.GetOrdinal("city_id");
+            int cityNameOrdinal = reader.GetOrdinal("city_name");
+            int postalCodeOrdinal = reader.GetOrdinal("postal_code");
+
+            int instituteIdOrdinal = reader.GetOrdinal("institute_id");
+            int instituteNameOrdinal = reader.GetOrdinal("institute_name");
+
+            int fieldOfStudyIdOrdinal = reader.GetOrdinal("field_of_study_id");
+            int fieldOfStudyNameOrdinal = reader.GetOrdinal("field_of_study_name");
+
+            // Populate the creator's profile image if one exists
+            Image? profileImage = null;
+            if (!reader.IsDBNull(profileImageIdOrdinal))
+            {
+                profileImage = new Image
+                {
+                    Id = reader.GetInt32(profileImageIdOrdinal),
+                    FileName = reader.GetString(profileImageFileNameOrdinal),
+                    AltText = reader.GetString(profileImageAltTextOrdinal),
+                    Height = reader.GetInt32(profileImageHeightOrdinal),
+                    Width = reader.GetInt32(profileImageWidthOrdinal)
+                };
+            }
+
+            // Populate the creator's details
+            UserSummary creator = new UserSummary
+            {
+                Id = reader.GetInt32(userIdOrdinal),
+                DisplayName = reader.GetString(displayNameOrdinal),
+                ProfileImage = profileImage
+            };
+
+            // Populate the city details
+            City city = new City
+            {
+                Id = reader.GetInt32(cityIdOrdinal),
+                Name = reader.GetString(cityNameOrdinal),
+                PostalCode = reader.GetString(postalCodeOrdinal)
+            };
+
+            // Populate the institute details if one exists
+            Institute? institute = null;
+            if (!reader.IsDBNull(instituteIdOrdinal))
+            {
+                institute = new Institute
+                {
+                    Id = reader.GetInt32(instituteIdOrdinal),
+                    Name = reader.GetString(instituteNameOrdinal)
+                };
+            }
+
+            // Populate the field of study if one exists
+            string? fieldOfStudy = null;
+            if (!reader.IsDBNull(fieldOfStudyIdOrdinal))
+            {
+                fieldOfStudy = reader.GetString(fieldOfStudyNameOrdinal);
+            }
+
+            // Populate the event details
+            Event eventToDelete = new Event
+            {
+                Id = reader.GetInt32(eventIdOrdinal),
+                Title = reader.GetString(titleOrdinal),
+                Description = reader.GetString(descriptionOrdinal),
+                StartTime = reader.GetDateTime(startTimeOrdinal),
+                EndTime = reader.GetDateTime(endTimeOrdinal),
+                IsSponsored = reader.GetBoolean(isSponsoredOrdinal),
+                CreatedAt = reader.GetDateTime(createdAtOrdinal),
+                UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
+                Creator = creator,
+                City = city,
+                Institute = institute,
+                FieldOfStudy = fieldOfStudy,
+                Images = new List<Image>()
+            };
+
+            // Populate the event's associated images
+            do
+            {
+                if (!reader.IsDBNull(eventImageIdOrdinal))
+                {
+                    Image postImage = new Image
+                    {
+                        Id = reader.GetInt32(eventImageIdOrdinal),
+                        FileName = reader.GetString(eventImageFileNameOrdinal),
+                        AltText = reader.GetString(eventImageAltTextOrdinal),
+                        Height = reader.GetInt32(eventImageHeightOrdinal),
+                        Width = reader.GetInt32(eventImageWidthOrdinal),
+                        FileSize = reader.GetInt32(eventImageFileSizeOrdinal),
+                        CreatedAt = reader.GetDateTime(eventImageCreatedAtOrdinal)
+                    };
+
+                    eventToDelete.Images.Add(postImage);
+                }
+
+            } while (await reader.ReadAsync(cancellationToken));
+
+            await reader.CloseAsync();
+
+            // Now delete the event
+            await using MySqlCommand deleteCommand = new MySqlCommand(sqlDelete, connection);
+
+            deleteCommand.Parameters.AddWithValue("@deleted_at", DateTime.Now);
+            deleteCommand.Parameters.AddWithValue("@event_id", id);
+
+            int rowsAffected = await deleteCommand.ExecuteNonQueryAsync(cancellationToken);
+
+            if (rowsAffected == 0)
+            {
+                throw new KeyNotFoundException($"Failed to delete event with ID {id}.");
+            }
+
+            return eventToDelete;
         }
 
         

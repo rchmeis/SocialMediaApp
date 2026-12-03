@@ -35,9 +35,15 @@ namespace SocialMediaAppLibrary.Services
             return _eventRepository.ReadAllUpcomingEventsAsync(paginationOptions, isSponsored, cancellationToken);
         }
        
-        public Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
+        /// <summary>
+        /// Soft-deletes an event by setting its <c>deleted_at</c> timestamp and returns the updated event.
+        /// </summary>
+        /// <param name="id">The ID of the event to delete.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The deleted event.</returns>
+        public async Task<Event> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await _eventRepository.DeleteAsync(id, cancellationToken);
         }
 
         public Task<List<Event>> ReadAllAsync(CancellationToken cancellationToken)
