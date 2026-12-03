@@ -2,3 +2,252 @@
 @model SocialMediaApp.Pages.Events.EventDetailsModel
 @{
 }
+
+<style>
+    .delete-confirm-wrapper {
+        position: relative;
+        margin: 0;
+    }
+
+    .delete-confirm-toggle {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .delete-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background-color: rgba(17, 17, 17, 0.55);
+        padding: 20px;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Vis advarselsboksen når checkboxen er markeret */
+    .delete-confirm-toggle:checked ~ .delete-modal-backdrop {
+        display: flex;
+    }
+
+    .delete-modal-box {
+        width: 100%;
+        max-width: 400px;
+        background-color: #ffffff;
+        border: 1px solid #deded9;
+        border-radius: 10px;
+        padding: 20px 22px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        box-sizing: border-box;
+    }
+
+    .delete-modal-title {
+        margin: 0 0 8px 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111111;
+    }
+
+    .delete-modal-text {
+        margin: 0 0 18px 0;
+        font-size: 0.94rem;
+        line-height: 1.45;
+        color: #333333;
+    }
+
+    .delete-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .delete-confirm-form {
+        margin: 0;
+    }
+
+    .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        box-sizing: border-box;
+    }
+
+    .delete-btn--cancel {
+        background-color: #f6f6f4;
+        color: #111111;
+        border: 1px solid #deded9;
+    }
+
+    .delete-btn--cancel:hover {
+        background-color: #ecece8;
+    }
+
+    .delete-btn--confirm {
+        background-color: #b42318;
+        color: #ffffff;
+        border: 1px solid #b42318;
+    }
+
+    .delete-btn--confirm:hover {
+        background-color: #911b12;
+    }
+    /* CONFIRM MODAL CSS */
+
+    .profile-member-since {
+        color: #ffffff;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .profile-member-since small {
+        display: inline-block;
+        margin: 0;
+        font-size: 0.85rem;
+    }
+
+    .profile-page-shell {
+        width: 100%;
+        min-height: 85vh;
+        background-color: #f6f6f4;
+        box-sizing: border-box;
+    }
+
+    .event-menu {
+        position: relative;
+        margin-left: auto;
+    }
+
+    .event-menu-trigger {
+        list-style: none;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 1.25rem;
+        line-height: 1;
+        color: #333333;
+        user-select: none;
+    }
+
+    /* Hide default disclosure marker in Chrome/Edge/Safari */
+    .event-menu-trigger::-webkit-details-marker {
+        display: none;
+    }
+
+    .event-menu-trigger:hover {
+        background-color: #ecece8;
+    }
+
+    .event-menu-dropdown {
+        position: absolute;
+        right: 0;
+        /*top: calc(100% + 4px);*/
+        z-index: 20;
+        min-width: 140px;
+        background-color: #ffffff;
+        border: 1px solid #deded9;
+        border-radius: 8px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .event-menu-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: #111111;
+        text-decoration: none;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .event-menu-item:hover {
+        background-color: #f6f6f4;
+    }
+
+    .event-menu-item--danger {
+        color: #b42318;
+        font-weight: 600;
+    }
+
+    .event-menu-item--danger:hover {
+        background-color: #fef3f2;
+    }
+</style>
+
+@* @if (Model.EventDetails.Creator != null && Model.EventDetails.Creator.Id == Model.LoggedInUserId) *@
+{
+<details class="event-menu">
+    <summary class="event-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
+    <div class="event-menu-dropdown">
+        <a
+            class="event-menu-item"
+            asp-page="/Events/UpdateEvent"
+            asp-route-eventId="@Model.EventDetails.Id"
+            @* asp-route-returnUrl="@Model.SafeReturnUrl" *@
+        >
+            Rediger
+        </a>
+
+        <div class="delete-confirm-wrapper">
+            <input
+                type="checkbox"
+                id="confirm-delete-@Model.EventDetails.Id"
+                class="delete-confirm-toggle"
+                aria-hidden="true"
+            />
+
+            <label
+                for="confirm-delete-@Model.EventDetails.Id"
+                class="event-menu-item event-menu-item--danger"
+            >
+                Aflys
+            </label>
+
+            <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@Model.EventDetails.Id">
+                <div class="delete-modal-box">
+                    <h3 id="delete-title-@Model.EventDetails.Id" class="delete-modal-title">Aflys event?</h3>
+                    <p class="delete-modal-text">
+                        Er du sikker på, at du vil aflyse dette event? Handlingen kan ikke fortrydes.
+                    </p>
+
+                    <div class="delete-modal-actions">
+                        <label for="confirm-delete-@Model.EventDetails.Id" class="delete-btn delete-btn--cancel">
+                            Annuller
+                        </label>
+
+                        <form
+                            method="post"
+                            @* asp-page="/Account/Profile/Index" *@
+                            asp-page-handler="DeleteEvent"
+                            asp-route-eventId="@Model.EventDetails.Id"
+                            @* asp-route-returnUrl="@Model.SafeReturnUrl" *@
+                            class="delete-confirm-form"
+                        >
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="delete-btn delete-btn--confirm">
+                                Bekræft
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</details>
+}
