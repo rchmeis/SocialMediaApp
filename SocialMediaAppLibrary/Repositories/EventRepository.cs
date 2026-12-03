@@ -442,13 +442,13 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
                 user_image.height AS profile_image_height,
                 user_image.width AS profile_image_width,
 
-                ei.image_id   AS event_image_id,
-                ei.file_name  AS event_image_file_name,
-                ei.alt_text   AS event_image_alt_text,
-                ei.height     AS event_image_height,
-                ei.width      AS event_image_width,
-                ei.file_size  AS event_image_file_size,
-                ei.created_at AS event_image_created_at,
+                event_img.image_id   AS event_image_id,
+                event_img.file_name  AS event_image_file_name,
+                event_img.alt_text   AS event_image_alt_text,
+                event_img.height     AS event_image_height,
+                event_img.width      AS event_image_width,
+                event_img.file_size  AS event_image_file_size,
+                event_img.created_at AS event_image_created_at,
 
                 c.city_id,
                 c.name AS city_name,
@@ -476,6 +476,9 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
 
             LEFT JOIN event_images ei
                 ON e.event_id = ei.event_id
+
+            LEFT JOIN images event_img
+                ON ei.image_id = event_img.image_id
 
             LEFT JOIN cities c
                 ON e.city_id = c.city_id

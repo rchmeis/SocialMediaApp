@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
+using SocialMediaAppLibrary.Services.Interfaces;
 using System.Globalization;
 
 namespace SocialMediaApp.Pages.Events
@@ -15,7 +16,7 @@ namespace SocialMediaApp.Pages.Events
     public class EventDetailsModel : PageModel
     {
         private static readonly CultureInfo DanishCulture = new("da-DK");
-        private readonly IEventRepository _eventRepository;
+        private readonly IEventService _eventService;
 
         /// <summary>
         /// Gets or sets the event identifier from the route or query string.
@@ -51,10 +52,10 @@ namespace SocialMediaApp.Pages.Events
         /// <summary>
         /// Initializes a new instance of the <see cref="EventDetailsModel"/> class.
         /// </summary>
-        /// <param name="eventRepository">The repository used to read and manage events.</param>
-        public EventDetailsModel(IEventRepository eventRepository)
+        /// <param name="eventService">The service used to read and manage events.</param>
+        public EventDetailsModel(IEventService eventService)
         {
-            _eventRepository = eventRepository;
+            _eventService = eventService;
         }
 
         /// <summary>
@@ -74,7 +75,7 @@ namespace SocialMediaApp.Pages.Events
             {
                 LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
 
-                Event? loadedEvent = await _eventRepository.ReadByIdAsync(EventId, cancellationToken);
+                Event? loadedEvent = await _eventService.ReadByIdAsync(EventId, cancellationToken);
                 if (loadedEvent == null)
                 {
                     TempData["Error"] = "Eventet findes ikke eller er aflyst.";
@@ -135,7 +136,7 @@ namespace SocialMediaApp.Pages.Events
         {
             LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
 
-            Event? eventToDelete = await _eventRepository.ReadByIdAsync(eventId, cancellationToken);
+            Event? eventToDelete = await _eventService.ReadByIdAsync(eventId, cancellationToken);
 
             if (eventToDelete == null)
             {
@@ -149,8 +150,7 @@ namespace SocialMediaApp.Pages.Events
 
             try
             {
-                Console.WriteLine($"Event with ID {eventId} has been deleted by user with ID {LoggedInUserId}.");
-                // await _eventRepository.DeleteAsync(eventId, cancellationToken);
+                await _eventService.DeleteAsync(eventId, cancellationToken);
                 TempData["SuccessMessage"] = "Eventet er nu blevet aflyst";
                 return RedirectToPage("/Events/Index");
             }
