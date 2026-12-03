@@ -3,10 +3,54 @@
 @using SocialMediaApp.Security;
 @model SocialMediaApp.Pages.Posts.PostDetailsModel
 @{
+    var safeBackUrl = (!string.IsNullOrWhiteSpace(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl))
+        ? Model.ReturnUrl
+        : "/Feed";
     IFormatProvider danishCulture = new System.Globalization.CultureInfo("da-DK");
 }
 
 <style>
+
+    /* TILAGE TIL OVERSIGT styling for at få de to knapper til at sidde pænt */
+    .comment-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .comment-form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .back-link {
+        color: var(--color-text-muted, #555555);
+        font-size: 0.92rem;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.4rem 0.25rem;
+    }
+
+        .back-link:hover {
+            color: var(--color-text, #111111);
+            text-decoration: underline;
+        }
+
+    .comment-form button[type="submit"] {
+        padding: 0.5rem 1.5rem;
+        border-radius: 0.5rem;
+        border: none;
+        background-color: var(--color-accent);
+        color: var(--color-primary);
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    /* slut alignment af tilbage til oversigten og send */
+
+
     .post {
         display: flex;
         flex-direction: column;
@@ -288,6 +332,8 @@
         cursor: pointer;
     }
 
+
+
     .comments-section {
         padding: 1.5rem;
         border-top: 1px solid hsl(0 0% 85%);
@@ -517,8 +563,12 @@
 
     <form class="comment-form" method="post" asp-page-handler="AddComment">
         <textarea class="comment-form-content" asp-for="Comment.Content" placeholder="Skriv en kommentar..." maxlength="1000" required></textarea>
-        <button type="submit">Send</button>
+        <div class="comment-form-actions">
+            <a class="back-link" href="@safeBackUrl">Tilbage til oversigten</a>
+            <button type="submit">Send</button>
+        </div>
     </form>
+ 
 
     <div id="comments" class="comments-section">
         <ul class="comments-list">
