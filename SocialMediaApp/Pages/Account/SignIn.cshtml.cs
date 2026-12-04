@@ -121,13 +121,14 @@ namespace SocialMediaApp.Pages.Account
                 return RedirectToPage("/Account/SignupFlow/Step3");  //if the user verified their account but did not complete registration
             }
 
-            
+
             List<Claim> claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier,userSummary.Id.ToString()),  //note that we are using the user ID as nameIdentifier here, because this user has completed registration. 
                 new Claim(ClaimTypes.Role, result.UserAuthentication.Role.ToString()),
                 new Claim(ClaimTypes.Name, userSummary.DisplayName),
-                new Claim("IsOnboarded", userSummary.isOnboarded ? "true" : "false"),   
+                new Claim(ClaimTypes.Email, result.UserAuthentication.Email),
+                new Claim("IsOnboarded", userSummary.isOnboarded ? "true" : "false"),
                 new Claim("ImageId", userSummary.ProfileImage?.Id.ToString()??string.Empty),
                 new Claim("ImageFileName", userSummary.ProfileImage?.FileName ?? string.Empty)
             };

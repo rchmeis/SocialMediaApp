@@ -292,6 +292,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 sessionStudent.Course = null;
                 HttpContext.Session.SetStudent(sessionStudent);
             }
+            ModelState.Clear(); //
 
             await TryLoadInstitutesByDomainAsync(domainName, cancellationToken);
             return Page();
@@ -358,14 +359,17 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
 
             string fullName = $"{student.FirstName.Trim()} {student.LastName.Trim()}".Trim();
             string role = User.FindFirstValue(ClaimTypes.Role) ?? Role.Student.ToString();
+            string? email = User.FindFirstValue(ClaimTypes.Email);
 
             var updatedClaims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, student.Id.ToString()), // now Domain user ID instead UserAuth ID
                 new Claim(ClaimTypes.Name, fullName),
                 new Claim(ClaimTypes.Role, role),    
+                new Claim(ClaimTypes.Email, email),
                 new Claim("IsOnboarded", student.IsOnboarded ? "true" : "false")
             };
+            
 
             var updatedIdentity = new ClaimsIdentity(
                 updatedClaims,
