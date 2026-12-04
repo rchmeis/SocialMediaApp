@@ -428,7 +428,9 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
                 city_id = (SELECT city_id FROM cities WHERE postal_code = @postal_code LIMIT 1),
                 institute_id = @institute_id,
                 updated_at = NOW()
-            WHERE event_id = @event_id;
+            WHERE event_id = @event_id
+                AND deleted_at IS NULL
+                AND start_time < end_time;
 
             SELECT updated_at FROM events WHERE event_id = @event_id;
             """;
@@ -444,7 +446,7 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             INSERT INTO images (file_name, alt_text, image_data, height, width, file_size)
             VALUES (@file_name, @alt_text, @image_data, @height, @width, @file_size);
 
-            SELECT LAST_INSERT_ID() AS image_id;
+            SELECT LAST_INSERT_ID();
             """;
 
             const string sqlEventImages = """
@@ -475,16 +477,14 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
                 eventCommand.Parameters.AddWithValue("@institute_id", entity.Institute?.Id ?? (object)DBNull.Value);
                 eventCommand.Parameters.AddWithValue("@event_id", id);
 
-                DbDataReader eventReader = await eventCommand.ExecuteReaderAsync(cancellationToken);
+                await using DbDataReader eventReader = await eventCommand.ExecuteReaderAsync(cancellationToken);
 
-                if (await eventReader.ReadAsync(cancellationToken))
-                {
-                    entity.UpdatedAt = eventReader.GetDateTime(eventReader.GetOrdinal("updated_at"));
-                }
-                else
+                if (!await eventReader.ReadAsync(cancellationToken))
                 {
                     throw new KeyNotFoundException($"Event with ID {id} not found for update.");
                 }
+
+                entity.UpdatedAt = eventReader.GetDateTime(eventReader.GetOrdinal("updated_at"));
 
                 await eventReader.CloseAsync();
 
@@ -507,8 +507,6 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
                     insertImageCommand.Parameters.AddWithValue("@width", image.Width);
                     insertImageCommand.Parameters.AddWithValue("@file_size", image.FileSize);
 
-                    DbDataReader imageReader = await insertImageCommand.ExecuteReaderAsync(cancellationToken);
-
                     object? result = await insertImageCommand.ExecuteScalarAsync(cancellationToken);
 
                     if (result == null || result == DBNull.Value)
@@ -518,7 +516,6 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
 
                     image.Id = Convert.ToInt32(result);
 
-                    await imageReader.CloseAsync();
 
                     // Link the new image to the event
                     await using MySqlCommand linkEventImageCommand = new MySqlCommand(sqlEventImages, connection, transaction);
