@@ -56,9 +56,16 @@ namespace SocialMediaAppLibrary.Services
             return _eventRepository.ReadByIdAsync(id,  cancellationToken);
         }
 
-        public Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)
+        /// <summary>
+        /// Updates an existing event with new data and returns the updated event.
+        /// </summary>
+        /// <param name="id">The ID of the event to update.</param>
+        /// <param name="entity">The updated event data.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The updated event.</returns>
+        public async Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return await _eventRepository.UpdateAsync(id, entity, cancellationToken);
         }
         
         /// <summary>

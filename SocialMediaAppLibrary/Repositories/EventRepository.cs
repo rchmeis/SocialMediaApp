@@ -405,9 +405,144 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             throw new NotImplementedException();
         }
 
-        public Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)
+        /// <summary>
+        /// Updates an existing event in the database, including its images. All updates run in one transaction, so either everything is saved or nothing is.
+        /// Existing images are deleted and replaced with the new set of images provided in the <paramref name="entity"/> parameter.
+        /// </summary>
+        /// <param name="id">The ID of the event to update.</param>
+        /// <param name="entity">The updated event data.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <exception cref="Exception">Thrown when the event or its images could not be updated.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when attempting to update an event that has already concluded.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when the event with the specified ID is not found.</exception>
+        /// <returns>The updated event.</returns>
+        public async Task<Event> UpdateAsync(int id, Event entity, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            const string sql = """
+            UPDATE events
+            SET
+                title = @title,
+                description = @description,
+                start_time = @start_time,
+                end_time = @end_time,
+                city_id = (SELECT city_id FROM cities WHERE postal_code = @postal_code LIMIT 1),
+                institute_id = @institute_id,
+                updated_at = NOW()
+            WHERE event_id = @event_id;
+
+            SELECT updated_at FROM events WHERE event_id = @event_id;
+            """;
+
+            const string sqlDeleteImages = """
+            DELETE FROM images
+            WHERE image_id IN (
+                SELECT image_id FROM event_images WHERE event_id = @event_id
+            );
+            """;
+
+            const string sqlInsertImages = """
+            INSERT INTO images (file_name, alt_text, image_data, height, width, file_size)
+            VALUES (@file_name, @alt_text, @image_data, @height, @width, @file_size);
+
+            SELECT LAST_INSERT_ID() AS image_id;
+            """;
+
+            const string sqlEventImages = """
+            INSERT INTO event_images (event_id, image_id)
+            VALUES (@event_id, @image_id);
+            """;
+
+            // If the event date has concluded, prevent the event update
+            if (entity.EndTime < DateTime.Now)
+            {
+                throw new InvalidOperationException("Cannot update an event that has already concluded.");
+            }
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlTransaction transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+            try
+            {
+                // Step 1: Update the event details
+                await using MySqlCommand eventCommand = new MySqlCommand(sql, connection, transaction);
+
+                eventCommand.Parameters.AddWithValue("@title", entity.Title);
+                eventCommand.Parameters.AddWithValue("@description", entity.Description);
+                eventCommand.Parameters.AddWithValue("@start_time", entity.StartTime);
+                eventCommand.Parameters.AddWithValue("@end_time", entity.EndTime);
+                eventCommand.Parameters.AddWithValue("@postal_code", entity.City.PostalCode);
+                eventCommand.Parameters.AddWithValue("@institute_id", entity.Institute?.Id ?? (object)DBNull.Value);
+                eventCommand.Parameters.AddWithValue("@event_id", id);
+
+                DbDataReader eventReader = await eventCommand.ExecuteReaderAsync(cancellationToken);
+
+                if (await eventReader.ReadAsync(cancellationToken))
+                {
+                    entity.UpdatedAt = eventReader.GetDateTime(eventReader.GetOrdinal("updated_at"));
+                }
+                else
+                {
+                    throw new KeyNotFoundException($"Event with ID {id} not found for update.");
+                }
+
+                await eventReader.CloseAsync();
+
+                // Step 2: Delete existing images for the event (if any) and insert new ones
+                await using MySqlCommand deleteImagesCommand = new MySqlCommand(sqlDeleteImages, connection, transaction);
+
+                deleteImagesCommand.Parameters.AddWithValue("@event_id", id);
+
+                await deleteImagesCommand.ExecuteNonQueryAsync(cancellationToken);
+
+                // Step 3: Insert new images and link them to the event
+                foreach (Image image in entity.Images)
+                {
+                    await using MySqlCommand insertImageCommand = new MySqlCommand(sqlInsertImages, connection, transaction);
+
+                    insertImageCommand.Parameters.AddWithValue("@file_name", image.FileName);
+                    insertImageCommand.Parameters.AddWithValue("@alt_text", image.AltText);
+                    insertImageCommand.Parameters.AddWithValue("@image_data", image.ImageData);
+                    insertImageCommand.Parameters.AddWithValue("@height", image.Height);
+                    insertImageCommand.Parameters.AddWithValue("@width", image.Width);
+                    insertImageCommand.Parameters.AddWithValue("@file_size", image.FileSize);
+
+                    DbDataReader imageReader = await insertImageCommand.ExecuteReaderAsync(cancellationToken);
+
+                    object? result = await insertImageCommand.ExecuteScalarAsync(cancellationToken);
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        throw new Exception("Failed to retrieve the ID of the newly inserted image.");
+                    }
+
+                    image.Id = Convert.ToInt32(result);
+
+                    await imageReader.CloseAsync();
+
+                    // Link the new image to the event
+                    await using MySqlCommand linkEventImageCommand = new MySqlCommand(sqlEventImages, connection, transaction);
+
+                    linkEventImageCommand.Parameters.AddWithValue("@event_id", id);
+                    linkEventImageCommand.Parameters.AddWithValue("@image_id", image.Id);
+
+                    int eventImagesRowsAffected = await linkEventImageCommand.ExecuteNonQueryAsync(cancellationToken);
+
+                    if (eventImagesRowsAffected == 0)
+                    {
+                        throw new Exception($"Failed to link image with ID {image.Id} to event with ID {id}.");
+                    }
+                }
+
+                // Commit the transaction if all operations succeed
+                await transaction.CommitAsync(cancellationToken);
+                return entity;
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
         }
 
         /// <summary>
