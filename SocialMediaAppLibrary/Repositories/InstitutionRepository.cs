@@ -25,10 +25,6 @@ namespace SocialMediaAppLibrary.Repositories
         {
             _db = db;
         }
-        public Task<Institute> WriteAsync(Institute entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
 
         /// <summary>
         /// Retrieves all distinct, non-empty institution email domain names from the database.
@@ -135,14 +131,13 @@ namespace SocialMediaAppLibrary.Repositories
         }
 
         /// <summary>
-        /// Asynchronously retrieves a course along with its field of study if it is associated with the specified institute.
+        /// Asynchronously retrieves all courses associated with the specified institute, including each course's field of study.
         /// </summary>
-        /// <param name="courseId">The unique identifier of the course to retrieve. Must be greater than zero.</param>
-        /// <param name="instituteId">The unique identifier of the institute to verify association against. Must be greater than zero.</param>
+        /// <param name="instituteId">The unique identifier of the institute whose courses should be retrieved. Must be greater than zero.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests while connecting to and querying the database.</param>
         /// <returns>
-        /// A <see cref="Course"/> instance populated with the course's ID, name, and field of study if a matching record is found;
-        /// otherwise, <see langword="null"/> when either identifier is invalid or no matching association exists.
+        /// A <see cref="List{T}"/> of <see cref="Course"/> instances populated with ID, name, and field of study;
+        /// or an empty list when <paramref name="instituteId"/> is non-positive or no matching courses are found.
         /// </returns>
         public async Task<List<Course>> GetCoursesByInstituteIdAsync(int instituteId, CancellationToken cancellationToken)
         {
@@ -240,52 +235,6 @@ namespace SocialMediaAppLibrary.Repositories
 
             return null;
         }
-        public Task<Institute?> ReadByIdAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
 
-        public Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute> UpdateAsync(int id, Institute entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute> DeleteAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-
-        //BRUG IKKE NEDENSTÅENDE - FJERNES NÅR ALLE REPOS ER LFYTTET TIL TASK
-        public List<Institute> ReadAll()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Update(int id, Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Write(Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-
-
-        public Institute Delete(int id)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

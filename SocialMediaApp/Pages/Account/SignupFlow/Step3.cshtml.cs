@@ -224,12 +224,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 await UpdateClaimsAsync(existingStudent);
                 return RedirectToPage("/Account/OnboardingFlow/Step1");
             }
-            catch (OperationCanceledException)
-            {
-                ModelState.AddModelError(string.Empty, "Handling blev annulleret");
-                await TryLoadCourseSelectionAsync(existingStudent, cancellationToken);
-                return Page();
-            }
             catch (Exception ex)
             {
                 _logger.LogError(
@@ -258,11 +252,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             {
                 Institutes = await _institutionService.GetByDomainAsync(domainName, cancellationToken);
                 return true;
-            }
-            catch (OperationCanceledException)
-            {
-                ModelState.AddModelError(string.Empty, "Handlingen blev annulleret");
-                return false;
             }
             catch (Exception ex)
             {
@@ -341,11 +330,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                     student.Institute.Id,
                     cancellationToken);
                 return true;
-            }
-            catch (OperationCanceledException)
-            {
-                ModelState.AddModelError(string.Empty, "Handling blev annulleret");
-                return false;
             }
             catch (Exception ex)
             {

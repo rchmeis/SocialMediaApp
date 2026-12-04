@@ -1,10 +1,6 @@
 ﻿using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
 using SocialMediaAppLibrary.Services.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace SocialMediaAppLibrary.Services
 {
@@ -42,7 +38,7 @@ namespace SocialMediaAppLibrary.Services
             int atIndex = email.IndexOf('@');
             if (atIndex < 0 || atIndex == email.Length - 1)
             {
-                return null; // missing '@' or nothing after '@'
+                return null;
             }
 
             return email[(atIndex + 1)..].Trim().ToLowerInvariant();
@@ -51,26 +47,25 @@ namespace SocialMediaAppLibrary.Services
         /// <summary>
         /// Asynchronously retrieves all institutes matching the specified domain name along with their associated city details.
         /// </summary>
-        /// <param name="domain_name">The email or institution domain name used to filter matching institutes.</param>
+        /// <param name="domainName">The email or institution domain name used to filter matching institutes.</param>
         /// <param name="cancellationToken">A token to monitor for cancellation requests while connecting to and querying the database.</param>
         /// <returns>
         /// A <see cref="List{T}"/> of <see cref="Institute"/> objects populated with <see cref="City"/> details for each matching record,
-        /// or an empty list when <paramref name="domain_name"/> is null or empty or no matching institutes are found.
+        /// or an empty list when <paramref name="domainName"/> is null or empty or no matching institutes are found.
         /// </returns>
-        public async Task<List<Institute>> GetByDomainAsync(string domain_name, CancellationToken cancellationToken)
+        public async Task<List<Institute>> GetByDomainAsync(string domainName, CancellationToken cancellationToken)
         {
-            return await _institutionRepository.GetByDomainAsync(domain_name, cancellationToken);
+            return await _institutionRepository.GetByDomainAsync(domainName, cancellationToken);
         }
 
         /// <summary>
-        /// Asynchronously retrieves a course along with its field of study if it is associated with the specified institute.
+        /// Asynchronously retrieves all courses associated with the specified institute, ordered by course name.
         /// </summary>
-        /// <param name="courseId">The unique identifier of the course to retrieve. Must be greater than zero.</param>
-        /// <param name="instituteId">The unique identifier of the institute to verify association against. Must be greater than zero.</param>
-        /// <param name="cancellationToken">A token to monitor for cancellation requests while connecting to and querying the database.</param>
+        /// <param name="instituteId">The unique identifier of the institute whose courses should be retrieved.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while retrieving the courses.</param>
         /// <returns>
-        /// A <see cref="Course"/> instance populated with the course's ID, name, and field of study if a matching record is found;
-        /// otherwise, <see langword="null"/> when either identifier is invalid or no matching association exists.
+        /// A task that represents the asynchronous operation. The task result contains a list of <see cref="Course"/>
+        /// instances ordered by <see cref="Course.Name"/>, or an empty list if no courses are found.
         /// </returns>
         public async Task<List<Course>> GetCoursesByInstituteIdAsync(int instituteId, CancellationToken cancellationToken)
         {
@@ -104,65 +99,6 @@ namespace SocialMediaAppLibrary.Services
         public async Task<List<string>> ReadAllDomainsAsync(CancellationToken cancellationToken)
         {
             return await _institutionRepository.ReadAllDomainsAsync(cancellationToken);
-        }
-
-       
-        public Task<Institute> WriteAsync(Institute entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute?> ReadByIdAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute> UpdateAsync(int id, Institute entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute> DeleteAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-
-
-
-
-
-
-
-
-
-        //NEDENSTÅENDE SLETTES NÅR ALLE REPOS HAR ÆNDRET METODER TIL TASK
-        public List<Institute> ReadAll()
-        {
-            throw new NotImplementedException();
-        }
-        public Institute? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Update(int id, Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Write(Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-        public Institute Delete(int id)
-        {
-            throw new NotImplementedException();
         }
     }
 }
