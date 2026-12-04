@@ -664,8 +664,24 @@
                         }
                     </div>
                     
-                    
                     <p class="comment-content">@comment.Content</p>
+                    
+                    <form method="post" class="post-likes-actions">
+                        @if (Model.LikedCommentIds.Contains(comment.Id))
+                        {
+                            <button class="solid-heart" type="submit" asp-page-handler="UnlikeComment" asp-route-commentId="@comment.Id"></button>
+                        }
+                        else
+                        {
+                            <button class="outline-heart" type="submit" asp-page-handler="LikeComment" asp-route-commentId="@comment.Id"></button>
+                        }
+                    </form>
+                    
+                    @if (comment.LikesCount > 0)
+                    {
+                        <p>@comment.LikesCount like@(comment.LikesCount != 1 ? "s" : "")</p>
+                    }
+                    
                 </div>
             </li>
             }

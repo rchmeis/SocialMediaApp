@@ -79,4 +79,19 @@ public class CommentService : ICommentService
     {
         return _commentRepository.DeleteAsync(id, cancellationToken);
     }
+
+    public Task LikeCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        return _commentRepository.LikeCommentAsync(key, cancellationToken);
+    }
+
+    public Task UnlikeCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        return _commentRepository.UnlikeCommentAsync(key, cancellationToken);
+    }
+
+    public Task<bool> IsLikedCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        return _commentRepository.IsLikedCommentAsync(key, cancellationToken);
+    }
 }

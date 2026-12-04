@@ -10,7 +10,7 @@ namespace SocialMediaAppLibrary.Repositories;
 /// <summary>
 /// Provides data access for comments using a MySQL database.
 /// </summary>
-public class CommentRepository : ICommentRepository
+public class CommentRepository : ICommentRepository 
 {
     private readonly IDbConnect _dbConnect;
 
@@ -175,6 +175,12 @@ public class CommentRepository : ICommentRepository
             c.content,
             c.created_at,
             c.updated_at,
+        
+        (
+            SELECT COUNT(*)
+            FROM user_likes_comment ulc
+            WHERE ulc.comment_id = c.comment_id
+        ) AS likes_count,
 
             u.user_id,
             CONCAT_WS(' ', s.first_name, s.last_name) AS display_name,
@@ -231,6 +237,7 @@ public class CommentRepository : ICommentRepository
         int contentOrdinal = reader.GetOrdinal("content");
         int createdAtOrdinal = reader.GetOrdinal("created_at");
         int updatedAtOrdinal = reader.GetOrdinal("updated_at");
+        int likesCountOrdinal = reader.GetOrdinal("likes_count");
 
         int profileImageIdOrdinal = reader.GetOrdinal("profile_image_id");
         int profileImageFileNameOrdinal = reader.GetOrdinal("profile_image_file_name");
@@ -271,7 +278,8 @@ public class CommentRepository : ICommentRepository
                 Post = new Post { Id = reader.GetInt32(postIdOrdinal) },
                 Content = reader.GetString(contentOrdinal),
                 CreatedAt = reader.GetDateTime(createdAtOrdinal),
-                UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal)
+                UpdatedAt = reader.IsDBNull(updatedAtOrdinal) ? null : reader.GetDateTime(updatedAtOrdinal),
+                LikesCount = Convert.ToInt32(reader.GetValue(likesCountOrdinal))
             };
             comments.Add(comment);
         }
@@ -333,5 +341,104 @@ public class CommentRepository : ICommentRepository
         }
 
         return comment;
+    }
+
+    /// <summary>
+    /// Adds a like to the specified comment by the specified user.
+    /// </summary>
+    /// <param name="key">The user and comment composite key.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <exception cref="Exception">Thrown when the like could not be added, for example if the user has already liked the comment.</exception>
+    public async Task LikeCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            const string sql = """
+                               INSERT INTO user_likes_comment (user_id, comment_id, created_at) 
+                               VALUES (@user_id, @comment_id, @created_at)
+                               """;
+            
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("user_id", key.UserId);
+            command.Parameters.AddWithValue("comment_id", key.CommentId);
+            command.Parameters.AddWithValue("created_at", DateTime.Now);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Couldn't like comment", ex);
+        }
+    }
+
+    /// <summary>
+    /// Removes a like from the specified comment by the specified user.
+    /// </summary>
+    /// <param name="key">The user and comment composite key.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <exception cref="Exception">Thrown when the like could not be removed.</exception>
+    public async Task UnlikeCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            const string sql = """
+                               DELETE FROM user_likes_comment
+                               WHERE user_id = @user_id AND comment_id = @comment_id
+                               """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("user_id", key.UserId);
+            command.Parameters.AddWithValue("comment_id", key.CommentId);
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Couldn't unlike comment", ex);
+        }
+    }
+
+    /// <summary>
+    /// Checks if a user has liked a specific comment.
+    /// </summary>
+    /// <param name="key">The user and comment composite key.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+    /// <returns><c>true</c> if the user has liked the comment; otherwise, <c>false</c>.</returns>
+    /// <exception cref="Exception">Thrown when the like status could not be checked.</exception>
+    public async Task<bool> IsLikedCommentAsync(CommentLike key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            const string sql = """
+                               SELECT COUNT(*) FROM user_likes_comment
+                               WHERE user_id = @user_id AND comment_id = @comment_id
+                               """;
+
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("user_id", key.UserId);
+            command.Parameters.AddWithValue("comment_id", key.CommentId);
+            
+            object result = await command.ExecuteScalarAsync(cancellationToken);
+
+            if (Convert.ToInt32(result) > 0)
+            {
+                return true;
+            }
+            
+            // else
+            return false;
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Couldn't check if comment was liked", ex);
+        }
     }
 }
