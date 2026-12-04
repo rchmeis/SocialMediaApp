@@ -86,8 +86,8 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             /// </summary>
             [Required(ErrorMessage ="Feltet 'gentag adgangskode' skal udfyldes")]
             [DataType(DataType.Password)]
+            [Compare(nameof(Password), ErrorMessage = "Adgangskode og gentag adgangskode er ikke ens.")]
             public string RepeatPassword { get; set; } = string.Empty;
-      
         }
 
         /// <summary>
@@ -129,13 +129,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                     AccountValidationRules.PasswordErrorMessage);
             }
 
-            if (Input.Password != Input.RepeatPassword)
-            {
-                ModelState.AddModelError(
-                    $"{nameof(Input)}.{nameof(Input.RepeatPassword)}",
-                    "Adgangskoderne er ikke ens.");
-            }
-
             if (!ModelState.IsValid)
             {
                 return Page();
@@ -146,11 +139,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             try
             {
                 allowedDomains = await _institutionService.ReadAllDomainsAsync(cancellationToken);
-            }
-            catch(OperationCanceledException)
-            {
-                ModelState.AddModelError(string.Empty, "Handling blev annulleret");
-                return Page();
             }
             catch(Exception ex)
             {
