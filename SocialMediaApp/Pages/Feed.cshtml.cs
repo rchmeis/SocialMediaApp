@@ -86,7 +86,7 @@ namespace SocialMediaApp.Pages
             _likeService = likeService;
         }
 
-        public async Task<IActionResult> OnGetAsync(string? tab, CancellationToken cancellationToken)
+        public async Task<IActionResult> OnGetAsync(string? tab, [FromQuery] FilterOptions filterOptions, CancellationToken cancellationToken)
         {
             Enum.TryParse(tab, ignoreCase: true, out FeedTab currentTab);
             CurrentTab = currentTab.ToString().ToLower();
@@ -102,6 +102,8 @@ namespace SocialMediaApp.Pages
                 PageNumber = PageNumber,
                 PageSize = 20
             };
+
+            FilterOptions = filterOptions ?? new FilterOptions();
 
             switch (currentTab)
             {

@@ -397,7 +397,15 @@
 
     @if (!Model.Posts.Items.Any())
     {
+        if (Request.QueryString.HasValue)
+        {
+        <p class="empty-posts-message">Ingen opslag matcher dine filtre.</p>
+        <a asp-page="/Feed">Nulstil filtre</a>
+        }
+        else
+        {
         <p class="empty-posts-message">@Model.EmptyMessage</p>
+        }
     }
 
     <ul class="posts">
