@@ -137,6 +137,7 @@
                                 <a asp-page="/Feed" class="sidebar-link active" aria-current="page">
                                     <span>Feed / Nyheder</span>
                                 </a>
+                                @await Component.InvokeAsync("FeedFilters")
                             }
                             else
                             {

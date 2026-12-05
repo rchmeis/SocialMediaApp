@@ -1,0 +1,121 @@
+﻿@model SocialMediaApp.ViewComponents.FeedFiltersViewComponent.FeedFiltersViewModel
+@{
+}
+
+<style>
+    .filter-group {
+        border: none;
+        padding: 0;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-group legend {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--color-on-primary);
+    }
+
+    .filter-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        max-height: 8rem;
+        overflow-y: auto;
+    }
+
+    /* Hide native checkbox */
+    .filter-badge input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .filter-badge span {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        font-size: 0.875rem;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .filter-badge input:checked + span {
+        background-color: var(--color-accent);
+        color: var(--color-on-primary);
+        
+        &::after {
+            content: " ⨯";
+        }
+    }
+
+    .filter-badge input:focus-visible + span {
+        outline-offset: 3px;
+    }
+</style>
+
+<form method="get" asp-page="/Feed" class="feed-filter-form">
+
+    <fieldset class="filter-group">
+        <legend>Institutter</legend>
+
+        <div class="filter-badges">
+        @foreach (var institution in Model.InstitutionOptions)
+        {
+            <label class="filter-badge">
+                <input
+                    type="checkbox"
+                    name="institute"
+                    value="@institution.Key"
+                    checked="@Context.Request.Query["institute"].Contains(institution.Key.ToString())"
+                />
+                <span>@institution.Value</span>
+            </label>
+        }
+        </div>
+    </fieldset>
+
+    <fieldset class="filter-group">
+        <legend>Kurser</legend>
+
+        <div class="filter-badges">
+        @foreach (var course in Model.CourseOptions)
+        {
+            <label class="filter-badge">
+                <input
+                    type="checkbox"
+                    name="course"
+                    value="@course.Key"
+                    checked="@Context.Request.Query["course"].Contains(course.Key.ToString())"
+                />
+                <span>@course.Value</span>
+            </label>
+        }
+        </div>
+    </fieldset>
+
+    <fieldset class="filter-group">
+        <legend>Interesser</legend>
+
+        <div class="filter-badges">
+        @foreach (var interest in Model.InterestOptions)
+        {
+            <label class="filter-badge">
+                <input
+                    type="checkbox"
+                    name="interest"
+                    value="@interest.Key"
+                    checked="@Context.Request.Query["interest"].Contains(interest.Key.ToString())"
+                />
+                <span>@interest.Value</span>
+            </label>
+        }
+        </div>
+    </fieldset>
+
+    <button type="submit">Filtrer</button>
+    <a asp-page="/Feed">Nulstil filtre</a>
+
+</form>

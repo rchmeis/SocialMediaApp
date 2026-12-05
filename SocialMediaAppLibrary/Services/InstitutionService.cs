@@ -100,5 +100,79 @@ namespace SocialMediaAppLibrary.Services
         {
             return await _institutionRepository.ReadAllDomainsAsync(cancellationToken);
         }
+
+       
+        public Task<Institute> WriteAsync(Institute entity, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Institute?> ReadByIdAsync(int id, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Retrieves all registered institutes from the database.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered institutes.</returns>
+        public async Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken)
+        {
+            return await _institutionRepository.ReadAllAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves all registered courses from the database.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered courses.</returns>
+        public Task<List<Course>> ReadAllCoursesAsync(CancellationToken cancellationToken)
+        {
+            return _institutionRepository.ReadAllCoursesAsync(cancellationToken);
+        }
+
+        public Task<Institute> UpdateAsync(int id, Institute entity, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Institute> DeleteAsync(int id, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+
+
+
+
+
+
+
+
+
+        //NEDENSTÅENDE SLETTES NÅR ALLE REPOS HAR ÆNDRET METODER TIL TASK
+        public List<Institute> ReadAll()
+        {
+            throw new NotImplementedException();
+        }
+        public Institute? ReadById(int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Institute Update(int id, Institute entity)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Institute Write(Institute entity)
+        {
+            throw new NotImplementedException();
+        }
+        public Institute Delete(int id)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

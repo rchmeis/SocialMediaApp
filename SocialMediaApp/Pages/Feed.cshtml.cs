@@ -20,6 +20,12 @@ namespace SocialMediaApp.Pages
         public GenericPaginatedResult<Post> Posts { get; set; } = new GenericPaginatedResult<Post>();
 
         /// <summary>
+        /// Gets or sets the filter options for the feed, allowing users to filter posts based on specific criteria. This property is bound to the query string parameters and supports GET requests.
+        /// </summary>
+        [BindProperty(SupportsGet = true)]
+        public FilterOptions FilterOptions { get; set; } = new FilterOptions();
+
+        /// <summary>
         /// Gets or sets a collection of post IDs that the current user has liked. This is used to determine which posts should be displayed as liked in the feed.
         /// </summary>
         public HashSet<int> LikedPostIds { get; set; } = new HashSet<int>();
@@ -80,7 +86,7 @@ namespace SocialMediaApp.Pages
             _likeService = likeService;
         }
 
-        public async Task<IActionResult> OnGetAsync(string? tab, CancellationToken cancellationToken)
+        public async Task<IActionResult> OnGetAsync(string? tab, [FromQuery] FilterOptions filterOptions, CancellationToken cancellationToken)
         {
             Enum.TryParse(tab, ignoreCase: true, out FeedTab currentTab);
             CurrentTab = currentTab.ToString().ToLower();
@@ -97,16 +103,18 @@ namespace SocialMediaApp.Pages
                 PageSize = 20
             };
 
+            FilterOptions = filterOptions ?? new FilterOptions();
+
             switch (currentTab)
             {
                 case FeedTab.Recommended:
-                    Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
+                    Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, FilterOptions, cancellationToken);
                     break;
                 case FeedTab.Following:
-                    Posts = await _postService.GetFollowingFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, cancellationToken);
+                    Posts = await _postService.GetFollowingFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, FilterOptions, cancellationToken);
                     break;
                 case FeedTab.Newest:
-                    Posts = await _postService.GetNewestFeedAsync(paginationOptions, cancellationToken);
+                    Posts = await _postService.GetNewestFeedAsync(paginationOptions, FilterOptions, cancellationToken);
                     break;
                 default:
                     return RedirectToPage("/Feed", new { tab = FeedTab.Recommended.ToString().ToLower(), page = 1 });
