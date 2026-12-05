@@ -63,5 +63,6 @@ namespace SocialMediaAppLibrary.Services.Interfaces
         /// </returns>
         public Task<Course?> GetCourseForInstituteAsync(int courseId, int instituteId, CancellationToken cancellationToken);
         public Task<List<Course>> ReadAllCoursesAsync(CancellationToken cancellationToken);
+        public Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken);
     }
 }
