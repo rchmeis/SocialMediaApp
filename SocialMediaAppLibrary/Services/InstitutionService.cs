@@ -100,5 +100,25 @@ namespace SocialMediaAppLibrary.Services
         {
             return await _institutionRepository.ReadAllDomainsAsync(cancellationToken);
         }
+
+        /// <summary>
+        /// Retrieves all registered institutes from the database.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered institutes.</returns>
+        public async Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken)
+        {
+            return await _institutionRepository.ReadAllAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves all registered courses from the database.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered courses.</returns>
+        public Task<List<Course>> ReadAllCoursesAsync(CancellationToken cancellationToken)
+        {
+            return _institutionRepository.ReadAllCoursesAsync(cancellationToken);
+        }
     }
 }

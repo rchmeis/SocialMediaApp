@@ -236,5 +236,70 @@ namespace SocialMediaAppLibrary.Repositories
             return null;
         }
 
+        /// <summary>
+        /// Retrieves all registered institutes from the database.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered institutes.</returns>
+        public async Task<List<Institute>> ReadAllAsync(CancellationToken cancellationToken)
+        {
+            const string query = """
+            SELECT institute_id, name
+            FROM institutes;
+            """;
+
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+            await using MySqlCommand command = new MySqlCommand(query, connection);
+
+            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            List<Institute> institutes = new List<Institute>();
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                Institute institute = new Institute
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("institute_id")),
+                    Name = reader.GetString(reader.GetOrdinal("name"))
+                };
+
+                institutes.Add(institute);
+            }
+
+            return institutes;
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves all courses from the database, returning a list of <see cref="Course"/> objects.
+        /// </summary>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests while querying the data store.</param>
+        /// <returns>A list of all registered courses.</returns>
+        public async Task<List<Course>> ReadAllCoursesAsync(CancellationToken cancellationToken)
+        {
+            const string query = """
+            SELECT course_id, name
+            FROM courses;
+            """;
+
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+            await using MySqlCommand command = new MySqlCommand(query, connection);
+
+            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            List<Course> courses = new List<Course>();
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                Course course = new Course
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("course_id")),
+                    Name = reader.GetString(reader.GetOrdinal("name")),
+                };
+
+                courses.Add(course);
+            }
+
+            return courses;
+        }
     }
 }

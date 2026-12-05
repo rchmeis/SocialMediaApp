@@ -42,6 +42,11 @@ namespace SocialMediaAppLibrary.Models
         /// Gets or sets the timestamp when the comment was deleted.
         /// </summary>
         public DateTime? DeletedAt { get; set; }
+        
+        /// <summary>
+        /// Gets or sets the number of likes the comment has received.
+        /// </summary>
+        public int LikesCount { get; set; } = 0;
 
         public Comment() { }
 

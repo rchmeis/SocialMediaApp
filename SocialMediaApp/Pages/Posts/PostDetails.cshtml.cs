@@ -30,6 +30,11 @@ namespace SocialMediaApp.Pages.Posts
         public bool IsLiked { get; set; } = false;
 
         /// <summary>
+        /// Gets or sets the IDs of the comments on the current page that the signed-in user has liked.
+        /// </summary>
+        public HashSet<int> LikedCommentIds { get; set; } = new HashSet<int>();
+
+        /// <summary>
         /// Gets or sets the user ID of the currently signed-in user.
         /// </summary>
         public int LoggedInUserId { get; set; }
@@ -103,6 +108,17 @@ namespace SocialMediaApp.Pages.Posts
 
             Comments = await _commentService.ReadPostCommentsAsync(postId, paginationOptions, cancellationToken);
 
+            // checking if comments are liked
+            foreach (Comment comment in Comments.Items)
+            {
+                CommentLike commentKey = new CommentLike(LoggedInUserId, comment.Id);
+
+                if (await _commentService.IsLikedCommentAsync(commentKey, cancellationToken))
+                {
+                    LikedCommentIds.Add(comment.Id);
+                }
+            }
+            
             int userId = ClaimsPrincipalExtensions.GetUserId(User);
 
             IsLiked = await _likeService.IsLikedAsync(new PostLike(userId, postId), cancellationToken);
@@ -270,6 +286,64 @@ namespace SocialMediaApp.Pages.Posts
             catch (Exception ex)
             {
                 TempData["Error"] = "Kunne ikke slette besked, prøv igen senere";
+            }
+            
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+        }
+
+
+        public async Task<IActionResult> OnPostLikeCommentAsync(int postId, int commentId,
+            CancellationToken cancellationToken)
+        {
+
+            try
+            {
+                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
+                Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
+                Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+            
+                if (comment == null || post == null || comment.Post.Id != postId)
+                {
+                    return NotFound();
+                }
+
+                CommentLike commentKey = new CommentLike(LoggedInUserId, commentId);
+
+                await _commentService.LikeCommentAsync(commentKey, cancellationToken);
+            }
+            
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Der opstod en fejl ved at like opslaget, prøv igen senere";
+            }
+            
+            return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
+
+        }
+
+        public async Task<IActionResult> OnPostUnlikeCommentAsync(int postId, int commentId,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+
+                Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
+                Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+            
+                if (comment == null || post == null || comment.Post.Id != postId)
+                {
+                    return NotFound();
+                }
+            
+                CommentLike commentKey = new CommentLike(LoggedInUserId, commentId);
+
+                await _commentService.UnlikeCommentAsync(commentKey, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Der opstod en fejl ved at unlike opslaget, prøv igen senere";
             }
             
             return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
