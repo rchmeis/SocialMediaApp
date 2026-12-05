@@ -6,6 +6,7 @@
     <File Path=".env" />
     <File Path=".env.example" />
   </Folder>
+  <Project Path="SocialMediaApp.Tests/SocialMediaApp.Tests.csproj" Id="19cb7671-1896-4ed3-8fb2-56a79d04198a" />
   <Project Path="SocialMediaApp/SocialMediaApp.csproj" />
   <Project Path="SocialMediaAppLibrary/SocialMediaAppLibrary.csproj" />
 </Solution>
