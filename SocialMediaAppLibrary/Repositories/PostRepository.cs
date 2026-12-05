@@ -1392,7 +1392,7 @@ namespace SocialMediaAppLibrary.Repositories
 
         /// <summary>
         /// Builds the WHERE clause for filtering posts based on the provided <see cref="FilterOptions"/>.
-        /// This method constructs the SQL conditions for filtering by institution, field of study, course, interest, and search term,
+        /// This method constructs the SQL conditions for filtering by institute, field of study, course, interest, and search term,
         /// and adds the corresponding parameters to the provided <see cref="MySqlCommand"/>.
         /// The resulting WHERE clause can be used in an SQL query to filter posts according to the specified criteria.
         /// </summary>
@@ -1406,13 +1406,13 @@ namespace SocialMediaAppLibrary.Repositories
                 "p.deleted_at IS NULL " // Always filter out deleted posts
             };
 
-            // Filter by selected institution IDs if any are provided
-            if (filterOptions.SelectedInstitutionIds.Count > 0)
+            // Filter by selected institute IDs if any are provided
+            if (filterOptions.SelectedInstituteIds.Count > 0)
             {
-                string institutionCondition = BuildFilterInClause(
-                    "s.institution_id",
-                    "institution",
-                    filterOptions.SelectedInstitutionIds,
+                string instituteCondition = BuildFilterInClause(
+                    "s.institute_id",
+                    "institute",
+                    filterOptions.SelectedInstituteIds,
                     command
                 );
 
@@ -1421,7 +1421,7 @@ namespace SocialMediaAppLibrary.Repositories
                         SELECT 1
                         FROM students s
                         WHERE s.user_id = p.author_id
-                        AND {institutionCondition}
+                        AND {instituteCondition}
                     )
                     """
                 );

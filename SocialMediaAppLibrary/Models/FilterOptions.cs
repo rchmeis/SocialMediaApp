@@ -3,9 +3,9 @@ namespace SocialMediaAppLibrary.Models;
 public sealed record FilterOptions
 {
     /// <summary>
-    /// Gets or sets the list of selected institution IDs for filtering posts.
+    /// Gets or sets the list of selected institute IDs for filtering posts.
     /// </summary>
-    public List<int> SelectedInstitutionIds { get; set; } = new List<int>();
+    public List<int> SelectedInstituteIds { get; set; } = new List<int>();
 
     /// <summary>
     /// Gets or sets the list of selected fields of study IDs for filtering posts.
@@ -35,7 +35,7 @@ public sealed record FilterOptions
     public override string ToString()
     {
         return
-            $"SelectedInstitutionIds: [{string.Join(", ", SelectedInstitutionIds)}], " +
+            $"SelectedInstituteIds: [{string.Join(", ", SelectedInstituteIds)}], " +
             $"SelectedFieldsOfStudyIds: [{string.Join(", ", SelectedFieldsOfStudyIds)}], " +
             $"SelectedCourseIds: [{string.Join(", ", SelectedCourseIds)}], " +
             $"SelectedInterestIds: [{string.Join(", ", SelectedInterestIds)}], " +
