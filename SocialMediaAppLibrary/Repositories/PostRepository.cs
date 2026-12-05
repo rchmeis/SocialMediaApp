@@ -1427,26 +1427,26 @@ namespace SocialMediaAppLibrary.Repositories
                 );
             }
 
-            // Filter by selected fields of study IDs if any are provided
-            if (filterOptions.SelectedFieldsOfStudyIds.Count > 0)
-            {
-                string fieldOfStudyCondition = BuildFilterInClause(
-                    "s.field_of_study_id",
-                    "field_of_study",
-                    filterOptions.SelectedFieldsOfStudyIds,
-                    command
-                );
+            // // Filter by selected fields of study IDs if any are provided
+            // if (filterOptions.SelectedFieldsOfStudyIds.Count > 0)
+            // {
+            //     string fieldOfStudyCondition = BuildFilterInClause(
+            //         "s.field_of_study_id",
+            //         "field_of_study",
+            //         filterOptions.SelectedFieldsOfStudyIds,
+            //         command
+            //     );
 
-                conditions.Add($"""
-                    EXISTS (
-                        SELECT 1
-                        FROM students s
-                        WHERE s.user_id = p.author_id
-                        AND {fieldOfStudyCondition}
-                    )
-                    """
-                );
-            }
+            //     conditions.Add($"""
+            //         EXISTS (
+            //             SELECT 1
+            //             FROM students s
+            //             WHERE s.user_id = p.author_id
+            //             AND {fieldOfStudyCondition}
+            //         )
+            //         """
+            //     );
+            // }
 
             // Filter by selected course IDs if any are provided
             if (filterOptions.SelectedCourseIds.Count > 0)
