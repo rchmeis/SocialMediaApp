@@ -163,16 +163,10 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             string normalizedUsername = Input.Username.Trim();
 
             DuplicateAccountCheck duplicates;
-            //Check if the account already exists (checks by email AND username)
             try
             {
                 duplicates = await _userAuthenticationService.CheckDuplicateAccountAsync(normalizedEmail,
                     normalizedUsername, cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                ModelState.AddModelError(string.Empty, "Handling blev annulleret");
-                return Page();
             }
             catch(Exception ex)
             {

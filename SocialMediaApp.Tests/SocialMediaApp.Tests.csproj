@@ -16,10 +16,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SocialMediaAppLibrary\SocialMediaAppLibrary.csproj" />
+    <ProjectReference Include="..\SocialMediaApp\SocialMediaApp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>
