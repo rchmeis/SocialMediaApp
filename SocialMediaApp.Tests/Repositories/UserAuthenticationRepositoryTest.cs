@@ -114,12 +114,11 @@ namespace SocialMediaApp.Tests.Repositories
                 Username = existingUsername,
                 Email = existingEmail,
                 IsVerified = false,
-                Role = Role.Student, // adjust to your role property/enum
+                Role = Role.Student, 
                 CreatedAt = DateTime.UtcNow,
                 DeletedAt = null
             };
 
-            // Adjust method name/signature if your service uses a different overload
             entity.PasswordHashed = authService.HashPassword(entity, "Student_1234");
 
             try
