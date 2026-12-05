@@ -24,14 +24,14 @@ namespace SocialMediaAppLibrary.Services
         private readonly IUserAuthenticationRepository _authenticationRepository;
         private readonly IMemoryCache _cache;
         private readonly PasswordHasher<UserAuthentication> _passwordHasher = new PasswordHasher<UserAuthentication>();
-        private readonly ILogger _logger;
+        private readonly ILogger<UserAuthenticationService> _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserAuthenticationService"/> class.
         /// </summary>
         /// <param name="authenticationRepository">The repository used to look up user authentication records.</param>
         /// <param name="cache">The in-memory cache used to track failed login attempts and lockouts.</param>
-        public UserAuthenticationService(IUserAuthenticationRepository authenticationRepository, IMemoryCache cache, ILogger logger)
+        public UserAuthenticationService(IUserAuthenticationRepository authenticationRepository, IMemoryCache cache, ILogger<UserAuthenticationService> logger)
         {
             _authenticationRepository = authenticationRepository;
             _cache = cache;
