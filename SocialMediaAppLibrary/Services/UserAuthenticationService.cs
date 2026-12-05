@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
-using Org.BouncyCastle.Cms;
+using Microsoft.Extensions.Logging;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Repositories.Interfaces;
 using SocialMediaAppLibrary.Security;
@@ -24,16 +24,18 @@ namespace SocialMediaAppLibrary.Services
         private readonly IUserAuthenticationRepository _authenticationRepository;
         private readonly IMemoryCache _cache;
         private readonly PasswordHasher<UserAuthentication> _passwordHasher = new PasswordHasher<UserAuthentication>();
+        private readonly ILogger _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserAuthenticationService"/> class.
         /// </summary>
         /// <param name="authenticationRepository">The repository used to look up user authentication records.</param>
         /// <param name="cache">The in-memory cache used to track failed login attempts and lockouts.</param>
-        public UserAuthenticationService(IUserAuthenticationRepository authenticationRepository, IMemoryCache cache)
+        public UserAuthenticationService(IUserAuthenticationRepository authenticationRepository, IMemoryCache cache, ILogger logger)
         {
             _authenticationRepository = authenticationRepository;
             _cache = cache;
+            _logger = logger;
         }
 
         /// <summary>
@@ -152,8 +154,8 @@ namespace SocialMediaAppLibrary.Services
             }
             catch (FormatException ex)
             {
-                //_logger.LogWarning(ex, "Malformed password hash for UserAuthentication {UserId}", userAuth.Id);
-                // Safety net in case the password hash stored in the database is corrupted or malformed - avoids crashing the login request.
+                _logger.LogWarning(ex, "Malformed password hash for UserAuthentication {UserId}", userAuth.Id);
+                //Safety net in case the password hash stored in the database is corrupted or malformed - avoids crashing the login request.
                 return false;
             }
         }
@@ -209,6 +211,7 @@ namespace SocialMediaAppLibrary.Services
         {
             return await _authenticationRepository.ReadByIdAsync(id, cancellationToken);
         }
+
 
         public Task<List<UserAuthentication>> ReadAllAsync(CancellationToken cancellationToken)
         {
