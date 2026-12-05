@@ -301,43 +301,5 @@ namespace SocialMediaAppLibrary.Repositories
 
             return courses;
         }
-
-        public Task<Institute> UpdateAsync(int id, Institute entity, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Institute> DeleteAsync(int id, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-
-        //BRUG IKKE NEDENSTÅENDE - FJERNES NÅR ALLE REPOS ER LFYTTET TIL TASK
-        public List<Institute> ReadAll()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Update(int id, Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Institute Write(Institute entity)
-        {
-            throw new NotImplementedException();
-        }
-
-
-        public Institute Delete(int id)
-        {
-            throw new NotImplementedException();
-        }
     }
 }
