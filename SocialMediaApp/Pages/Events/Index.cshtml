@@ -25,7 +25,7 @@
         
         @foreach (Event upcommingEvent in @Model.UpcommingEvents.Items)
         {
-            <div>
+            <div id="event-@upcommingEvent.Id">
             
                 <!-- Event Image(s) -->
                 <div>
@@ -52,10 +52,24 @@
                     @if (upcommingEvent.Attendees.ContainsKey(@Model.CurrentUserId))
                     {
                         <p>Du er tilmeldt!</p>
+                        <form method="post"
+                              asp-page="/Events/EventDetails"
+                              asp-route-eventId="@upcommingEvent.Id"
+                              asp-page-handler="Unregister"
+                              asp-route-returnUrl="@($"{Url.Page("/Events/Index", new {pagenumber = Model.UpcommingEvents.PageNumber})}#event-{upcommingEvent.Id}")">
+                            <button type="submit">Afmeld</button>
+                        </form>
                     }
                     else
                     {
                         <p>Du er ikke tilmeldt!</p>
+                        <form method="post"
+                              asp-page="/Events/EventDetails"
+                              asp-route-eventId="@upcommingEvent.Id"
+                              asp-page-handler="Register"
+                              asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber })}#event-{upcommingEvent.Id}")">
+                              <button type="submit">Tilmeld</button>
+                        </form>
                     }
                 
                     <a asp-page="/Events/EventDetails" asp-route-eventId="@upcommingEvent.Id">Se Mere</a>

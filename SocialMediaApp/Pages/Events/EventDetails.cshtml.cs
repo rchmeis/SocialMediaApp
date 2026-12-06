@@ -24,6 +24,9 @@ namespace SocialMediaApp.Pages.Events
         [BindProperty(SupportsGet = true)]
         public int EventId { get; set; }
 
+        [BindProperty(SupportsGet = true)]
+        public string ReturnUrl { get; set; }
+
         /// <summary>
         /// Gets or sets the event being displayed.
         /// </summary>
@@ -96,8 +99,6 @@ namespace SocialMediaApp.Pages.Events
                 TempData["Error"] = "Der opstod en fejl ved læsning af eventet - prøv igen og kontakt systemadministrator, hvis problemet fortsætter";
                 return RedirectToPage("/Events/Index");
             }
-            
-
         }
 
         /// <summary>
@@ -108,9 +109,32 @@ namespace SocialMediaApp.Pages.Events
         /// <returns>A redirect back to the event details page.</returns>
         public async Task<IActionResult> OnPostRegisterAsync(int eventId, CancellationToken cancellationToken)
         {
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
-            // TODO: Kald service/repository for tilmelding til eventId for LoggedInUserId
-            return RedirectToPage("/Events/EventDetails", new { eventId });
+            try
+            {
+                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                bool registrationSuccess = await _eventService.Register(eventId, LoggedInUserId, cancellationToken);
+                if (!registrationSuccess)
+                {
+                    TempData["Error"] = "Der opstod en fejl under registreringen - prøv igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                }
+
+                if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+                {
+                    return LocalRedirect(ReturnUrl);
+                }
+                return RedirectToPage("/Events/EventDetails", new { eventId });
+            }
+            catch(UnauthorizedAccessException ex)
+            {
+                TempData["Error"] = "Der opstod et problem med din brugerkonto - log ind igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return RedirectToPage("/Account/SignIn");
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Der opstod en fejl under registreringen - prøv igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                return RedirectToPage("/Events/EventDetails", new { eventId });
+            }
         }
 
         /// <summary>
@@ -121,9 +145,32 @@ namespace SocialMediaApp.Pages.Events
         /// <returns>A redirect back to the event details page.</returns>
         public async Task<IActionResult> OnPostUnregisterAsync(int eventId, CancellationToken cancellationToken)
         {
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
-            // TODO: Kald service/repository for afmelding fra eventId for LoggedInUserId
-            return RedirectToPage("/Events/EventDetails", new { eventId });
+            try
+            {
+                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                bool unregistrationSuccess = await _eventService.Unregister(eventId, LoggedInUserId, cancellationToken);
+                if (!unregistrationSuccess)
+                {
+                    TempData["Error"] = "Der opstod en fejl under afmeldingen - prøv igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                }
+
+                if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+                {
+                    return LocalRedirect(ReturnUrl);
+                }
+                return RedirectToPage("/Events/EventDetails", new { eventId });
+            }
+            catch(UnauthorizedAccessException ex)
+            {
+                TempData["Error"] = "Der opstod et problem med din brugerkonto - log ind igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return RedirectToPage("/Account/SignIn");
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Der opstod en fejl under afmeldingen - prøv igen og kontakt systemadministrator, hvis problemet fortsætter.";
+                return RedirectToPage("/Events/EventDetails", new { eventId });
+            }
         }
 
         /// <summary>
