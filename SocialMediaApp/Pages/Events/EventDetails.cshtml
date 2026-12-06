@@ -671,7 +671,7 @@
                         <button type="submit" class="btn btn-outline-danger">Afmeld</button>
                     </form>
                 }
-                else
+                else if (Model.CanRegister)
                 {
                     <form method="post" asp-page-handler="Register" asp-route-eventId="@Model.EventDetails.Id" class="inline-form">
                         @Html.AntiForgeryToken()

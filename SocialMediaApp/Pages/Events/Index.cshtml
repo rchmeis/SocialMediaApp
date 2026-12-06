@@ -49,7 +49,7 @@
                     }
                     
                     
-                    @if (upcommingEvent.Attendees.ContainsKey(@Model.CurrentUserId))
+                    @if (Model.IsAttendingEvent(upcommingEvent.Id))
                     {
                         <p>Du er tilmeldt!</p>
                         <form method="post"
@@ -60,16 +60,19 @@
                             <button type="submit">Afmeld</button>
                         </form>
                     }
-                    else
+                    else 
                     {
                         <p>Du er ikke tilmeldt!</p>
-                        <form method="post"
-                              asp-page="/Events/EventDetails"
-                              asp-route-eventId="@upcommingEvent.Id"
-                              asp-page-handler="Register"
-                              asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber })}#event-{upcommingEvent.Id}")">
-                              <button type="submit">Tilmeld</button>
-                        </form>
+                        if (Model.CanRegisterFor(upcommingEvent))
+                        {
+                            <form method="post"
+                                  asp-page="/Events/EventDetails"
+                                  asp-route-eventId="@upcommingEvent.Id"
+                                  asp-page-handler="Register"
+                                  asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber })}#event-{upcommingEvent.Id}")">
+                                <button type="submit">Tilmeld</button>
+                            </form>
+                        }                     
                     }
                 
                     <a asp-page="/Events/EventDetails" asp-route-eventId="@upcommingEvent.Id">Se Mere</a>
