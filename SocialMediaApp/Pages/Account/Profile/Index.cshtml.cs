@@ -125,7 +125,7 @@ public class IndexModel : PageModel
         try
         {
             
-            int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            int loggedInUserId = User.GetUserId();
             int targetUserId = id ?? loggedInUserId;
 
             IsOwnProfile = targetUserId == loggedInUserId;           
@@ -210,7 +210,7 @@ public class IndexModel : PageModel
 
         try
         {
-            int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            int loggedInUserId = User.GetUserId();
 
             if (loggedInUserId == id) //ekstra beskyttelse. sammenligner id for den bruger der er logget ind med den bruger man forsøger at følge
             {
@@ -259,7 +259,7 @@ public class IndexModel : PageModel
 
         try
         {
-            int userId = ClaimsPrincipalExtensions.GetUserId(User);
+            int userId = User.GetUserId();
             var student = await _studentService.ReadByIdAsync(userId, cancellationToken);
             if (student == null)
             {

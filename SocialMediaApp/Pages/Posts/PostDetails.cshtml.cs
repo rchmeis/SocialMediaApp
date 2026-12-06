@@ -96,7 +96,7 @@ namespace SocialMediaApp.Pages.Posts
 
             PostDetails = post;
 
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
 
             SafeReturnUrl = ResolveSafeReturnUrl(returnUrl);
 
@@ -118,10 +118,8 @@ namespace SocialMediaApp.Pages.Posts
                     LikedCommentIds.Add(comment.Id);
                 }
             }
-            
-            int userId = ClaimsPrincipalExtensions.GetUserId(User);
 
-            IsLiked = await _likeService.IsLikedAsync(new PostLike(userId, postId), cancellationToken);
+            IsLiked = await _likeService.IsLikedAsync(new PostLike(LoggedInUserId, postId), cancellationToken);
 
             return Page();
         }
@@ -142,7 +140,7 @@ namespace SocialMediaApp.Pages.Posts
                 return NotFound();
             }
 
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
             SafeReturnUrl = ResolveSafeReturnUrl(ReturnUrl);            
 
             PostLike key = new PostLike() { 
@@ -170,7 +168,7 @@ namespace SocialMediaApp.Pages.Posts
                 return NotFound();
             }
 
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
             SafeReturnUrl = ResolveSafeReturnUrl(ReturnUrl);
 
             PostLike key = new PostLike()
@@ -193,7 +191,7 @@ namespace SocialMediaApp.Pages.Posts
                 return NotFound();
             }
 
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
 
             // Create a new Comment object with the provided content and associate it with the current user and post
             Comment = new Comment
@@ -221,7 +219,7 @@ namespace SocialMediaApp.Pages.Posts
         /// </returns>
         public async Task<IActionResult> OnPostEditCommentAsync(int postId, int commentId, CancellationToken cancellationToken)
         {
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
             
             try
             {
@@ -263,7 +261,7 @@ namespace SocialMediaApp.Pages.Posts
         /// </returns>
         public async Task<IActionResult> OnPostDeleteCommentAsync(int postId, int commentId, CancellationToken cancellationToken)
         {
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
             
             Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
             Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
@@ -298,7 +296,7 @@ namespace SocialMediaApp.Pages.Posts
 
             try
             {
-                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInUserId = User.GetUserId();
 
                 Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
                 Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
@@ -327,7 +325,7 @@ namespace SocialMediaApp.Pages.Posts
         {
             try
             {
-                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInUserId = User.GetUserId();
 
                 Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
                 Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);

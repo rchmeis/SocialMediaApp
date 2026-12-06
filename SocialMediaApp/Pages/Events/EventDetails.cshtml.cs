@@ -230,7 +230,7 @@ namespace SocialMediaApp.Pages.Events
         {
             try
             {
-                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInUserId = User.GetUserId();
                 bool unregistrationSuccess = await _eventService.Unregister(eventId, LoggedInUserId, cancellationToken);
                 if (!unregistrationSuccess)
                 {
@@ -264,7 +264,7 @@ namespace SocialMediaApp.Pages.Events
         /// <returns>A redirect to the events overview on success, or NotFound/Forbid/redirect on failure.</returns>
         public async Task<IActionResult> OnPostDeleteEventAsync(int eventId, CancellationToken cancellationToken)
         {
-            LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+            LoggedInUserId = User.GetUserId();
 
             Event? eventToDelete = await _eventService.ReadByIdAsync(eventId, cancellationToken);
 
