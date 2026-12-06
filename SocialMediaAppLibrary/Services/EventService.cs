@@ -80,30 +80,16 @@ namespace SocialMediaAppLibrary.Services
             return _eventRepository.WriteAsync(entity, cancellationToken);
         }
 
-
-
-
-
-        //DONT USE SYNC METHODS FOR DB CALLS
-        public Event? ReadById(int id)
+        /// Inheritdoc />
+        public Task<bool> Register(int eventId, int userId, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return _eventRepository.Register(eventId, userId, cancellationToken);
         }
-        public Event Delete(int id)
+
+        /// Inheritdoc />
+        public Task<bool> Unregister(int eventId, int userId, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
-        }
-        public Event Write(Event entity)
-        {
-            throw new NotImplementedException();
-        }
-        public Event Update(int id, Event entity)
-        {
-            throw new NotImplementedException();
-        }
-        public List<Event> ReadAll()
-        {
-            throw new NotImplementedException();
+            return _eventRepository.Unregister(eventId, userId, cancellationToken);
         }
     }
 }

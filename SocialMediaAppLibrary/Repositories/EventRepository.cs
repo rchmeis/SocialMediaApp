@@ -19,6 +19,7 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             _dbConnect = dbConnect;
         }
 
+        
         /// <summary>
         /// Creates a new event in the database, along with its images and the creator as the first attendee.
         /// All inserts run in one transaction, so either everything is saved or nothing is.
@@ -1196,6 +1197,36 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             {
                 throw new Exception("Couldn't load all upcomming events", ex);
             }
+        }
+
+        /// Inheritdoc />
+        public async Task<bool> Register(int eventId, int userId, CancellationToken cancellationToken)
+        {
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+            string query = """
+                INSERT INTO user_attends_event (user_id, event_id)
+                VALUES (@UserId, @EventId)
+                """;
+            await using MySqlCommand command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@UserId", userId);
+            command.Parameters.AddWithValue("@EventId", eventId);
+            int rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
+            return rowsAffected > 0;
+        }
+
+        /// Inheritdoc />
+        public async Task<bool> Unregister(int eventId, int userId, CancellationToken cancellationToken)
+        {
+            await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+            string query = """
+                DELETE FROM user_attends_event
+                WHERE user_id = @UserId AND event_id = @EventId
+                """;
+            await using MySqlCommand command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@UserId", userId);
+            command.Parameters.AddWithValue("@EventId", eventId);
+            int rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
+            return rowsAffected > 0;
         }
     }
 }
