@@ -348,13 +348,15 @@ namespace SocialMediaApp.Pages.Posts
         }
 
         /// <summary>
-        /// Generates the URL for a specific page in the comments section, preserving the current tab.
+        /// Generates the URL for a specific comment page while preserving the post ID and current return URL.
         /// </summary>
-        /// <param name="page">The page number to generate the URL for.</param>
-        /// <returns>The URL for the specified page.</returns>
+        /// <param name="page">The 1-based comment page number to generate the URL for.</param>
+        /// <returns>A URL pointing to the post details page for the requested comment page.</returns>
         public string GetPageUrl(int page)
         {
-            return QueryHelpers.AddQueryString(Url.Page("/Posts/PostDetails")!, "page", page.ToString());
+            string baseUrl = Url.Page("/Posts/PostDetails", new { postId = PostDetails.Id, returnUrl = ReturnUrl })!;
+            return QueryHelpers.AddQueryString(baseUrl, "page", page.ToString());
+            //return QueryHelpers.AddQueryString(Url.Page("/Posts/PostDetails")!, "page", page.ToString());
         }
 
         /// <summary>

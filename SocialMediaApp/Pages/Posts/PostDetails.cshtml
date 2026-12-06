@@ -546,7 +546,7 @@
 
     <div class="post-footer">
         <div class="post-likes">
-            <form method="post" class="post-likes-actions">
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="post-likes-actions">
             @if (Model.IsLiked)
             {
                 <button class="solid-heart" type="submit" asp-page-handler="Unlike"></button>
@@ -561,7 +561,7 @@
         <p>@Model.PostDetails.CommentsCount kommentar@(Model.PostDetails.CommentsCount != 1 ? "er" : "")</p>
     </div>
 
-    <form class="comment-form" method="post" asp-page-handler="AddComment">
+    <form class="comment-form" method="post" asp-page-handler="AddComment" asp-route-returnUrl="@Model.ReturnUrl">
         <textarea class="comment-form-content" asp-for="Comment.Content" placeholder="Skriv en kommentar..." maxlength="1000" required></textarea>
         <div class="comment-form-actions">
             <a class="back-link" href="@safeBackUrl">Tilbage til oversigten</a>
@@ -624,7 +624,7 @@
                                                 <div class="delete-modal-box">
                                                     <h3 class="delete-modal-title">Rediger kommentar</h3>
 
-                                                    <form method="post" asp-page-handler="EditComment" asp-route-commentId="@comment.Id">
+                                                        <form method="post" asp-page-handler="EditComment" asp-route-returnUrl="@Model.ReturnUrl" asp-route-commentId="@comment.Id">
                                                         <textarea class="comment-form-content" name="UpdatedComment" maxlength="1000" required>@comment.Content</textarea>
 
                                                         <div class="delete-modal-actions">
@@ -635,29 +635,30 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    }
 
-                                    <!-- Delete comment -->
-                                    <div class="delete-confirm-wrapper">
-                                        <input type="checkbox" id="delete-comment-@comment.Id" class="delete-confirm-toggle"/>
+                                        <!-- Delete comment -->
+                                        <div class="delete-confirm-wrapper">
+                                            <input type="checkbox" id="delete-comment-@comment.Id" class="delete-confirm-toggle" />
 
-                                        <label for="delete-comment-@comment.Id" class="post-menu-item post-menu-item--danger">Slet</label>
+                                            <label for="delete-comment-@comment.Id" class="post-menu-item post-menu-item--danger">Slet</label>
 
-                                        <div class="delete-modal-backdrop">
-                                            <div class="delete-modal-box">
-                                                <h3 class="delete-modal-title">Slet kommentar?</h3>
-                                                <p class="delete-modal-text">Er du sikker på, at du vil slette denne kommentar? Handlingen kan ikke fortrydes.</p>
+                                            <div class="delete-modal-backdrop">
+                                                <div class="delete-modal-box">
+                                                    <h3 class="delete-modal-title">Slet kommentar?</h3>
+                                                    <p class="delete-modal-text">Er du sikker på, at du vil slette denne kommentar? Handlingen kan ikke fortrydes.</p>
 
-                                                <div class="delete-modal-actions">
-                                                    <label for="delete-comment-@comment.Id" class="delete-btn delete-btn--cancel">Annuller</label>
+                                                    <div class="delete-modal-actions">
+                                                        <label for="delete-comment-@comment.Id" class="delete-btn delete-btn--cancel">Annuller</label>
 
-                                                    <form method="post" asp-page-handler="DeleteComment" asp-route-commentId="@comment.Id" class="delete-confirm-form">
-                                                        <button type="submit" class="delete-btn delete-btn--confirm">Bekræft sletning</button>
-                                                    </form>
+                                                            <form method="post" asp-page-handler="DeleteComment" asp-route-returnUrl="@Model.ReturnUrl" asp-route-commentId="@comment.Id" class="delete-confirm-form">
+                                                            <button type="submit" class="delete-btn delete-btn--confirm">Bekræft sletning</button>
+                                                        </form>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    }
+
 
                                 </div>
                             </details> 
@@ -666,7 +667,7 @@
                     
                     <p class="comment-content">@comment.Content</p>
                     
-                    <form method="post" class="post-likes-actions">
+                    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="post-likes-actions">
                         @if (Model.LikedCommentIds.Contains(comment.Id))
                         {
                             <button class="solid-heart" type="submit" asp-page-handler="UnlikeComment" asp-route-commentId="@comment.Id"></button>

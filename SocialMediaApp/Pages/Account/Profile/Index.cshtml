@@ -143,13 +143,15 @@
                         <div class="user-posts-list">
                             @foreach (var post in Model.Posts.Items)
                             {
+                                var postReturnUrl = (Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, pageNumber = Model.CurrentPage }) ?? "/Account/Profile/Index") + $"#post-{post.Id}";
+
                                 <article class="post-card" id="post-@post.Id">
                                     <div class="post-card-header">
                                         <div class="post-author-meta">
                                             <img class="post-author-avatar"
                                                  src="@(post.Author?.ProfileImage != null
-                                                        ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
-                                                        : Url.Content("~/images/default-avatar.jpg"))"
+                                                            ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
+                                                            : Url.Content("~/images/default-avatar.jpg"))"
                                                  alt="@post.Author?.DisplayName" />
                                             <div class="post-author-text">
                                                 <span class="post-author">@post.Author?.DisplayName</span>
@@ -165,7 +167,7 @@
                                                     <a class="post-menu-item"
                                                        asp-page="/Posts/UpdatePost"
                                                        asp-route-postId="@post.Id"
-                                                       asp-route-returnUrl="@Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, pageNumber = Model.CurrentPage })">
+                                                       asp-route-returnUrl="@postReturnUrl">
                                                         Rediger
                                                     </a>
 
@@ -209,47 +211,46 @@
                                                 </div>
                                             </details>
                                         }
-                                       
                                     </div>
 
                                     <a class="post-detail-link"
                                        asp-page="/Posts/PostDetails"
                                        asp-route-postId="@post.Id"
-                                       asp-route-returnUrl="@Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, pageNumber = Model.CurrentPage })">
-                                    @if (!string.IsNullOrWhiteSpace(post.Title))
-                                    {
-                                        <h2 class="post-title">@post.Title</h2>
-                                    }
+                                       asp-route-returnUrl="@postReturnUrl">
+                                        @if (!string.IsNullOrWhiteSpace(post.Title))
+                                        {
+                                            <h2 class="post-title">@post.Title</h2>
+                                        }
 
-                                    <p class="post-content">@post.Content</p>
+                                        <p class="post-content">@post.Content</p>
 
-                                    @if (post.Images != null && post.Images.Count > 0)
-                                    {
-                                        var visibleImages = post.Images.Take(4).ToList();
-                                        <div class="post-image-gallery">
-                                            @for (int i = 0; i < visibleImages.Count; i++)
-                                            {
-                                                Image image = visibleImages[i];
-                                                <button type="button"
-                                                        class="post-image-card"
-                                                        data-index="@i"
-                                                        data-dialog="image-dialog-@post.Id">
-                                                    <img src="/images/@image.Id/@image.FileName"
-                                                         alt="@image.AltText"
-                                                         loading="lazy" />
-                                                </button>
-                                            }
-                                        </div>
-
-                                        <dialog id="image-dialog-@post.Id" class="lightbox">
-                                            <div class="modal-content">
-                                                <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
-                                                <img class="modal-image" src="" alt="" />
-                                                <button type="button" class="modal-nav next modal-next">&#10095;</button>
-                                                <p class="image-caption"></p>
+                                        @if (post.Images != null && post.Images.Count > 0)
+                                        {
+                                            var visibleImages = post.Images.Take(4).ToList();
+                                            <div class="post-image-gallery">
+                                                @for (int i = 0; i < visibleImages.Count; i++)
+                                                {
+                                                    Image image = visibleImages[i];
+                                                    <button type="button"
+                                                            class="post-image-card"
+                                                            data-index="@i"
+                                                            data-dialog="image-dialog-@post.Id">
+                                                        <img src="/images/@image.Id/@image.FileName"
+                                                             alt="@image.AltText"
+                                                             loading="lazy" />
+                                                    </button>
+                                                }
                                             </div>
-                                        </dialog>
-                                    }
+
+                                            <dialog id="image-dialog-@post.Id" class="lightbox">
+                                                <div class="modal-content">
+                                                    <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                                    <img class="modal-image" src="" alt="" />
+                                                    <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                                    <p class="image-caption"></p>
+                                                </div>
+                                            </dialog>
+                                        }
                                     </a>
 
                                     @* TODO: Add functionality for liking and commenting on posts *@
@@ -260,22 +261,25 @@
                                                 <input type="hidden" name="pageNumber" value="@Model.CurrentPage" />
                                                 @if (Model.LikedPostIds.Contains(post.Id))
                                                 {
-                                                    <button class="solid-heart" type="submit" 
-                                                    asp-page="/Feed"
-                                                            asp-route-returnUrl=@returnUrl
-                                                    asp-page-handler="Unlike"></button>
+                                                    <button class="solid-heart" type="submit"
+                                                            asp-page="/Feed"
+                                                            asp-route-returnUrl="@postReturnUrl"
+                                                            asp-page-handler="Unlike"></button>
                                                 }
                                                 else
                                                 {
-                                                    <button class="outline-heart" type="submit" 
-                                                    asp-page="/Feed" 
-                                                    asp-route-returnUrl=@returnUrl
-                                                    asp-page-handler="Like"></button>
+                                                    <button class="outline-heart" type="submit"
+                                                            asp-page="/Feed"
+                                                            asp-route-returnUrl="@postReturnUrl"
+                                                            asp-page-handler="Like"></button>
                                                 }
                                             </form>
                                             <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
                                         </div>
-                                        <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-returnUrl=@returnUrl asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
+                                        <a class="post-comments" asp-page="/Posts/PostDetails" 
+                                                                 asp-route-returnUrl="@postReturnUrl" 
+                                                                 asp-route-postId="@post.Id" 
+                                                                 asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
                                     </div>
                                 </article>
                             }
