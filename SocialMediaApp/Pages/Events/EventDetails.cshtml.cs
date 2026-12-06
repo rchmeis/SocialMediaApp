@@ -110,14 +110,23 @@ namespace SocialMediaApp.Pages.Events
 
             try
             {
-                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
-                Student? loggedInStudent = await _studentService.ReadByIdAsync(LoggedInUserId, cancellationToken);
-                if(loggedInStudent is null)
+                LoggedInUserId = User.GetUserId();
+
+                if (User.IsInRole("student"))
                 {
-                    TempData["Error"] = "Der opstod en fejl med din brugerprofil. Prøv igen og kontakt systemadministrator hvis problemet fortsætter";
-                    await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    Student? loggedInStudent = await _studentService.ReadByIdAsync(LoggedInUserId, cancellationToken);
+
+                    if (loggedInStudent is null)
+                    {
+                        TempData["Error"] = "Der opstod en fejl med din brugerprofil. Prøv igen og kontakt systemadministrator hvis problemet fortsætter";
+                        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return RedirectToPage("/Account/SignIn");
+                    }
+                    LoggedInStudent = loggedInStudent;
                 }
+                
                 Event? loadedEvent = await _eventService.ReadByIdAsync(EventId, cancellationToken);
+                
                 if (loadedEvent is null)
                 {
                     TempData["Error"] = "Eventet findes ikke eller er aflyst.";
@@ -157,14 +166,16 @@ namespace SocialMediaApp.Pages.Events
             {
                 LoggedInUserId = User.GetUserId();
 
-                EventDetails = await _eventService.ReadByIdAsync(eventId, cancellationToken);
-                
-                if (EventDetails is null)
+                Event? loadedEvent = await _eventService.ReadByIdAsync(eventId, cancellationToken);
+
+                if (loadedEvent is null)
                 {
                     TempData["Error"] = "Eventet findes ikke eller er aflyst.";
                     return RedirectToPage("/Events/Index");
                 }
-                
+
+                EventDetails = loadedEvent;
+
                 LoggedInStudent = await _studentService.ReadByIdAsync(LoggedInUserId, cancellationToken);
                 
                 if (LoggedInStudent is null)
