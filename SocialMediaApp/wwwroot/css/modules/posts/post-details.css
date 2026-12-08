@@ -1,3 +1,7 @@
+/* ==========================================================
+   Comment Form
+   ========================================================== */
+
 .comment-form {
   display: flex;
   flex-direction: column;
@@ -11,38 +15,44 @@
   gap: 1rem;
 }
 
-/* TILAGE TIL OVERSIGT styling for at få de to knapper til at sidde pænt */
+/* Back link */
 .back-link {
-  color: var(--color-text-muted, #555555);
-  font-size: 0.92rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  padding: 0.4rem 0.25rem;
+  padding: 0.375rem 0.25rem;
 }
 
 .back-link:hover {
-  color: var(--color-text, #111111);
+  color: var(--color-foreground);
   text-decoration: underline;
 }
 
 .comment-form button[type="submit"] {
   padding: 0.5rem 1.5rem;
   border-radius: 0.5rem;
-  border: none;
+  border: 1px solid var(--color-accent-border);
   background-color: var(--color-accent);
-  color: var(--color-primary);
+  color: var(--color-foreground);
   font-weight: 500;
   cursor: pointer;
 }
 
-/* slut alignment af tilbage til oversigten og send */
+.comment-form button[type="submit"]:hover {
+  background-color: var(--color-accent-hover);
+}
+
+/* ==========================================================
+   Post
+   ========================================================== */
 
 .post {
   display: flex;
   flex-direction: column;
   max-width: 40rem;
   margin: 0 auto;
-  border-inline: 1px solid hsl(0 0% 85%);
+  border-inline: 1px solid var(--color-border);
 }
 
 .post-header {
@@ -50,7 +60,7 @@
   grid-template-columns: 3rem 1fr auto;
   grid-template-rows: repeat(2, 1fr);
   gap: 0 0.5rem;
-  padding: 1.5rem 1.5rem 0.75rem 1.5rem;
+  padding: 1.5rem 1.5rem 0.75rem;
 }
 
 .post-author-profile-picture {
@@ -81,13 +91,13 @@
   grid-row: 2 / 3;
   font-size: 0.875rem;
   font-weight: 500;
-  color: hsl(0 0% 33%);
+  color: var(--color-muted);
 }
 
 .post-edited {
   font-size: 0.75rem;
   font-weight: 400;
-  color: hsl(0 0% 33%);
+  color: var(--color-muted-foreground);
 }
 
 .post-body {
@@ -108,6 +118,10 @@
   margin-bottom: 0;
 }
 
+/* ==========================================================
+   Image Modal Navigation
+   ========================================================== */
+
 .modal-nav {
   display: grid;
   place-items: center;
@@ -115,10 +129,14 @@
   height: 3rem;
   border: none;
   border-radius: 50%;
-  color: hsl(0 0% 100%);
-  background: hsl(0 0% 0% / 0.25);
+  color: var(--color-surface);
+  background: hsl(0 0% 0% / 25%);
   font-size: 1.5rem;
 }
+
+/* ==========================================================
+   Post Image Gallery
+   ========================================================== */
 
 .post-image-gallery {
   display: grid;
@@ -179,6 +197,10 @@
   filter: brightness(0.8);
 }
 
+/* ==========================================================
+   Lightbox
+   ========================================================== */
+
 .lightbox {
   position: fixed;
   inset: 0;
@@ -190,12 +212,12 @@
   border: none;
   overflow: visible;
   background: transparent;
-  color: hsl(0 0% 100%);
+  color: var(--color-surface);
 }
 
 .lightbox::backdrop {
-  background: hsl(0 0% 0% / 0.9);
-  backdrop-filter: blur(8px);
+  background: hsl(0 0% 0% / 90%);
+  backdrop-filter: blur(0.5rem);
 }
 
 .modal-content {
@@ -239,6 +261,10 @@
   font-size: 0.875rem;
 }
 
+/* ==========================================================
+   Post Footer
+   ========================================================== */
+
 .post-footer {
   display: flex;
   flex-direction: row;
@@ -246,8 +272,8 @@
   gap: 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: hsl(0 0% 33%);
-  padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+  color: var(--color-muted);
+  padding: 0.75rem 1.5rem 1.5rem;
 
   p {
     margin: 0;
@@ -261,7 +287,7 @@
   align-items: center;
 }
 
-.post-likes-actions>button {
+.post-likes-actions > button {
   border: none;
   padding: 0.75rem;
   cursor: pointer;
@@ -269,32 +295,36 @@
   mask: var(--heart-icon) no-repeat center / contain;
 }
 
-.post-likes-actions>button.solid-heart {
-  --heart-color: hsl(0 95% 55%);
+.post-likes-actions > button.solid-heart {
+  --heart-color: var(--color-danger);
   --heart-icon: url("/images/solid-heart.svg");
 }
 
-.post-likes-actions>button.outline-heart {
-  --heart-color: hsl(0 0% 0%);
+.post-likes-actions > button.outline-heart {
+  --heart-color: var(--color-muted-foreground);
   --heart-icon: url("/images/outline-heart.svg");
 }
 
-.post-likes-actions>button.solid-heart:hover {
-  --heart-color: hsl(0 0% 0%);
+.post-likes-actions > button.solid-heart:hover {
+  --heart-color: var(--color-muted-foreground);
   --heart-icon: url("/images/outline-heart.svg");
 }
 
-.post-likes-actions>button.outline-heart:hover {
-  --heart-color: hsl(0 95% 55%);
+.post-likes-actions > button.outline-heart:hover {
+  --heart-color: var(--color-danger);
   --heart-icon: url("/images/solid-heart.svg");
 }
+
+/* ==========================================================
+   Comment Form
+   ========================================================== */
 
 .comment-form {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.5rem;
-  border-top: 1px solid hsl(0 0% 85%);
+  border-top: 1px solid var(--color-border);
 }
 
 .comment-form-content {
@@ -303,7 +333,9 @@
   max-height: 12rem;
   padding: 0.5rem;
   border-radius: 0.25rem;
-  border: 1px solid hsl(0 0% 80%);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   resize: vertical;
 }
 
@@ -311,11 +343,15 @@
   align-self: flex-end;
   padding: 0.5rem 1.5rem;
   border-radius: 0.5rem;
-  border: none;
+  border: 1px solid var(--color-accent-border);
   background-color: var(--color-accent);
-  color: var(--color-primary);
+  color: var(--color-foreground);
   font-weight: 500;
   cursor: pointer;
+}
+
+.comment-form button[type="submit"]:hover {
+  background-color: var(--color-accent-hover);
 }
 
 /* ==========================================================
@@ -324,7 +360,7 @@
 
 .comments-section {
   padding: 1.5rem;
-  border-top: 1px solid hsl(0 0% 85%);
+  border-top: 1px solid var(--color-border);
 }
 
 .comments-list {
@@ -377,13 +413,13 @@
   grid-row: 2 / 3;
   font-size: 0.875rem;
   font-weight: 500;
-  color: hsl(0 0% 33%);
+  color: var(--color-muted);
 }
 
 .comment-edited {
   font-size: 0.75rem;
   font-weight: 400;
-  color: hsl(0 0% 33%);
+  color: var(--color-muted-foreground);
 }
 
 .comment-content {
@@ -405,22 +441,21 @@
 
 .pagination-button {
   padding: 0.25rem 0.5rem;
-  background-color: hsl(0 0% 8%);
-  color: hsl(0, 0%, 96%);
+  background-color: var(--color-foreground);
+  color: var(--color-surface);
   text-decoration: none;
   user-select: none;
 }
 
 span.pagination-button {
-  background-color: hsl(0 0% 96%);
-  color: hsl(0, 0%, 75%);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-muted-foreground);
 }
 
 /* ==========================================================
    Confirm Delete Modal
    ========================================================== */
 
-/* CONFRM DELETE MODAL CSS */
 .delete-confirm-wrapper {
   position: relative;
   margin: 0;
@@ -437,47 +472,47 @@ span.pagination-button {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(17, 17, 17, 0.55);
-  padding: 20px;
+  background-color: hsl(222.35 39.53% 16.86% / 55%);
+  padding: 1.25rem;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
 }
 
-/* Vis advarselsboksen når checkboxen er markeret */
-.delete-confirm-toggle:checked~.delete-modal-backdrop {
+/* Show warning modal when checkbox is checked */
+.delete-confirm-toggle:checked ~ .delete-modal-backdrop {
   display: flex;
 }
 
 .delete-modal-box {
   width: 100%;
-  max-width: 400px;
-  background-color: #ffffff;
-  border: 1px solid #deded9;
-  border-radius: 10px;
-  padding: 20px 22px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  max-width: 25rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.625rem;
+  padding: 1.25rem 1.375rem;
+  box-shadow: var(--shadow-md);
   box-sizing: border-box;
 }
 
 .delete-modal-title {
-  margin: 0 0 8px 0;
-  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: #111111;
+  color: var(--color-foreground);
 }
 
 .delete-modal-text {
-  margin: 0 0 18px 0;
-  font-size: 0.94rem;
+  margin: 0 0 1.125rem;
+  font-size: 0.9375rem;
   line-height: 1.45;
-  color: #333333;
+  color: var(--color-muted);
 }
 
 .delete-modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .delete-confirm-form {
@@ -488,8 +523,8 @@ span.pagination-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -498,29 +533,32 @@ span.pagination-button {
 }
 
 .delete-btn--cancel {
-  background-color: #f6f6f4;
-  color: #111111;
-  border: 1px solid #deded9;
+  background-color: var(--color-surface-subtle);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
 }
 
 .delete-btn--cancel:hover {
-  background-color: #ecece8;
+  background-color: var(--color-surface-hover);
 }
 
 .delete-btn--confirm {
-  background-color: #b42318;
-  color: #ffffff;
-  border: 1px solid #b42318;
+  background-color: var(--color-danger);
+  color: var(--color-surface);
+  border: 1px solid var(--color-danger);
 }
 
 .delete-btn--confirm:hover {
-  background-color: #911b12;
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
 }
 
-/* CONFIRM MODAL CSS */
+/* ==========================================================
+   Profile
+   ========================================================== */
 
 .profile-member-since {
-  color: #ffffff;
+  color: var(--color-surface);
   line-height: 1;
   margin: 0;
 }
@@ -528,15 +566,19 @@ span.pagination-button {
 .profile-member-since small {
   display: inline-block;
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .profile-page-shell {
   width: 100%;
   min-height: 85vh;
-  background-color: #f6f6f4;
+  background-color: var(--color-background-subtle);
   box-sizing: border-box;
 }
+
+/* ==========================================================
+   Post Menu
+   ========================================================== */
 
 .post-menu {
   position: relative;
@@ -546,11 +588,11 @@ span.pagination-button {
 .post-menu-trigger {
   list-style: none;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
   font-size: 1.25rem;
   line-height: 1;
-  color: #333333;
+  color: var(--color-foreground);
   user-select: none;
 }
 
@@ -560,33 +602,33 @@ span.pagination-button {
 }
 
 .post-menu-trigger:hover {
-  background-color: #ecece8;
+  background-color: var(--color-surface-hover);
 }
 
 .post-menu-dropdown {
   position: absolute;
   right: 0;
-  top: calc(100% + 4px);
+  top: calc(100% + 0.25rem);
   z-index: 20;
-  min-width: 140px;
-  background-color: #ffffff;
-  border: 1px solid #deded9;
-  border-radius: 8px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-  padding: 4px;
+  min-width: 8.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-md);
+  padding: 0.25rem;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 .post-menu-item {
   display: block;
   width: 100%;
   text-align: left;
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
   font-size: 0.9rem;
-  color: #111111;
+  color: var(--color-foreground);
   text-decoration: none;
   background: transparent;
   border: none;
@@ -595,14 +637,14 @@ span.pagination-button {
 }
 
 .post-menu-item:hover {
-  background-color: #f6f6f4;
+  background-color: var(--color-background-subtle);
 }
 
 .post-menu-item--danger {
-  color: #b42318;
+  color: var(--color-danger);
   font-weight: 600;
 }
 
 .post-menu-item--danger:hover {
-  background-color: #fef3f2;
+  background-color: hsl(0 100% 50% / 8%);
 }

@@ -1,3 +1,4 @@
+
 /* REMOVE STYLING FROM LINKS */
 .post-detail-link {
   display: flex;
@@ -13,7 +14,7 @@
   color: inherit;
 }
 
-/* SEND MESSAGE BUTTON ______________________________*/
+/* SEND MESSAGE BUTTON */
 .profile-actions {
   display: flex;
   align-items: center;
@@ -32,25 +33,22 @@
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  background-color: rgba(17, 17, 17, 0.22);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background-color: var(--color-foreground);
+  color: var(--color-surface);
+  border: 1px solid var(--color-surface);
   box-sizing: border-box;
 }
 
 .message-btn:hover {
-  background-color: rgba(17, 17, 17, 0.36);
-  color: #ffffff;
+  background-color: var(--color-muted);
+  color: var(--color-surface);
 }
 
 /* FOLLOW / FOLLOWING BUTTONS */
-
 .follow-action-form {
   margin: 0;
   display: flex;
-  /* nyt efter send besked */
   align-items: center;
-  /* nyt efter send besked */
   flex-shrink: 0;
 }
 
@@ -63,29 +61,26 @@
   border: 1px solid transparent;
   line-height: 1.2;
   box-sizing: border-box;
-  /* tilføjet efter send besked */
 }
 
 .follow-btn--follow {
-  background-color: #fafaf8;
-  color: #111111;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
 }
 
 .follow-btn--follow:hover {
-  background-color: #ffffff;
+  background-color: var(--color-surface-hover);
 }
 
 .follow-btn--following {
   background-color: transparent;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.85);
+  color: var(--color-surface);
+  border-color: var(--color-surface);
 }
 
 .follow-btn--following:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--color-surface-subtle);
 }
-
-
 
 /* INTERESTS */
 .profile-interests {
@@ -99,9 +94,9 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  background-color: #fafaf8;
-  color: #1f2937;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 500;
@@ -109,9 +104,7 @@
   white-space: nowrap;
 }
 
-
-
-/* CONFRM DELETE MODAL CSS */
+/* CONFIRM DELETE MODAL */
 .delete-confirm-wrapper {
   position: relative;
   margin: 0;
@@ -128,26 +121,25 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(17, 17, 17, 0.55);
+  background-color: var(--color-foreground);
   padding: 20px;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
 }
 
-/* Vis advarselsboksen når checkboxen er markeret */
-.delete-confirm-toggle:checked~.delete-modal-backdrop {
+.delete-confirm-toggle:checked ~ .delete-modal-backdrop {
   display: flex;
 }
 
 .delete-modal-box {
   width: 100%;
   max-width: 400px;
-  background-color: #ffffff;
-  border: 1px solid #deded9;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 10px;
   padding: 20px 22px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-md);
   box-sizing: border-box;
 }
 
@@ -155,14 +147,14 @@
   margin: 0 0 8px 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #111111;
+  color: var(--color-foreground);
 }
 
 .delete-modal-text {
   margin: 0 0 18px 0;
   font-size: 0.94rem;
   line-height: 1.45;
-  color: #333333;
+  color: var(--color-muted);
 }
 
 .delete-modal-actions {
@@ -189,29 +181,28 @@
 }
 
 .delete-btn--cancel {
-  background-color: #f6f6f4;
-  color: #111111;
-  border: 1px solid #deded9;
+  background-color: var(--color-surface-subtle);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
 }
 
 .delete-btn--cancel:hover {
-  background-color: #ecece8;
+  background-color: var(--color-surface-hover);
 }
 
 .delete-btn--confirm {
-  background-color: #b42318;
-  color: #ffffff;
-  border: 1px solid #b42318;
+  background-color: var(--color-danger);
+  color: var(--color-surface);
+  border: 1px solid var(--color-danger);
 }
 
 .delete-btn--confirm:hover {
-  background-color: #911b12;
+  background-color: var(--color-danger-hover);
 }
 
-/* CONFIRM MODAL CSS */
-
+/* PROFILE */
 .profile-member-since {
-  color: #ffffff;
+  color: var(--color-surface);
   line-height: 1;
   margin: 0;
 }
@@ -225,15 +216,14 @@
 .profile-page-shell {
   width: 100%;
   min-height: 85vh;
-  background-color: #f6f6f4;
+  background-color: var(--color-background);
   box-sizing: border-box;
 }
 
-
-/* Grøn profilsektion i fuld bredde */
+/* PROFILE HERO */
 .profile-hero {
   width: 100%;
-  background-color: #56b837;
+  background-color: var(--color-success);
   padding: 24px 20px 20px 20px;
   box-sizing: border-box;
 }
@@ -242,8 +232,6 @@
   width: 100%;
   box-sizing: border-box;
 }
-
-/* Fast 720px-bredde til studenteroplysninger */
 
 .profile-identity-card {
   width: 720px;
@@ -269,7 +257,7 @@
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  background-color: #fafaf8;
+  background-color: var(--color-surface);
   margin-bottom: 10px;
 }
 
@@ -281,8 +269,8 @@
 .profile-fullname {
   margin: 0 0 8px 0;
   padding: 8px 12px;
-  background-color: #fafaf8;
-  color: #111111;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.3;
@@ -292,8 +280,8 @@
 .profile-study {
   margin: 0 0 8px 0;
   padding: 8px 12px;
-  background-color: #fafaf8;
-  color: #111111;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   font-size: 0.95rem;
   border-radius: 4px;
 }
@@ -302,13 +290,13 @@
   margin: 0;
   padding: 10px 12px;
   min-height: 52px;
-  background-color: #fafaf8;
-  color: #111111;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   font-size: 0.95rem;
   border-radius: 4px;
 }
 
-/* Række under bio: followers/following til venstre, Rediger til højre */
+/* PROFILE HERO BOTTOM */
 .profile-hero-bottom {
   display: flex;
   align-items: center;
@@ -316,7 +304,6 @@
   gap: 14px;
   margin-top: 12px;
   flex-wrap: wrap;
-  /* ændret ved send besked */
 }
 
 .profile-relations {
@@ -325,7 +312,7 @@
 }
 
 .profile-relation-btn {
-  color: #ffffff;
+  color: var(--color-surface);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
@@ -341,8 +328,8 @@
 
 .profile-edit-btn {
   display: inline-block;
-  background-color: #fafaf8;
-  color: #111111;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   text-decoration: none;
   padding: 6px 15px;
   border-radius: 999px;
@@ -351,10 +338,10 @@
 }
 
 .profile-edit-btn:hover {
-  background-color: #ffffff;
+  background-color: var(--color-surface-hover);
 }
 
-/* Nedre layout uden lokal sidebar */
+/* PROFILE BODY */
 .profile-body-layout {
   display: flex;
   align-items: stretch;
@@ -363,7 +350,6 @@
   box-sizing: border-box;
 }
 
-/* Hovedområde */
 .profile-main {
   flex: 1 1 auto;
   min-width: 0;
@@ -371,17 +357,17 @@
   box-sizing: border-box;
 }
 
-/* Fast 720px-spor med venstre og højre afgrænsningslinje fra hero-boksen */
 .profile-content-container {
   width: 720px;
   max-width: 100%;
   margin: 0 auto;
   padding: 20px 18px 24px 18px;
-  border-left: 1px solid #deded9;
-  border-right: 1px solid #deded9;
+  border-left: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--color-border-subtle);
   box-sizing: border-box;
 }
 
+/* POST COMPOSER */
 .post-composer-section {
   width: 100%;
   margin-bottom: 18px;
@@ -391,8 +377,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background-color: #fde047;
-  border: 1px solid #facc15;
+  background-color: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
   border-radius: 999px;
   padding: 8px 16px;
   width: 100%;
@@ -401,12 +387,12 @@
 
 .post-pill-link {
   text-decoration: none;
-  color: #18181b;
+  color: var(--color-foreground);
   cursor: pointer;
 }
 
 .post-pill-link:hover {
-  background-color: #fef08a;
+  background-color: var(--color-accent-hover);
 }
 
 .post-pill-placeholder {
@@ -414,7 +400,7 @@
   padding: 6px 10px;
   font-size: 0.95rem;
   font-weight: 500;
-  color: #18181b;
+  color: var(--color-foreground);
 }
 
 .post-plus-btn {
@@ -424,13 +410,14 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: #ffffff;
-  color: #18181b;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
   font-weight: 700;
   font-size: 1.1rem;
   flex-shrink: 0;
 }
 
+/* USER POSTS */
 .user-posts-section {
   width: 100%;
 }
@@ -443,8 +430,8 @@
 }
 
 .post-card {
-  background-color: #ffffff;
-  border: 1px solid #deded9;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 8px;
   padding: 18px 20px;
   display: flex;
@@ -474,7 +461,7 @@
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  background-color: #f6f6f4;
+  background-color: var(--color-background);
 }
 
 .post-author-text {
@@ -486,13 +473,13 @@
 
 .post-author {
   font-weight: 600;
-  color: #111111;
+  color: var(--color-foreground);
   line-height: 1.25;
 }
 
 .post-time {
   font-size: 0.85rem;
-  color: #555555;
+  color: var(--color-muted);
   line-height: 1.25;
 }
 
@@ -511,7 +498,7 @@
   place-items: center;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #333333;
+  color: var(--color-foreground);
   user-select: none;
 }
 
@@ -520,7 +507,7 @@
 }
 
 .post-menu-trigger:hover {
-  background-color: #f6f6f4;
+  background-color: var(--color-surface-hover);
 }
 
 .post-menu-dropdown {
@@ -529,10 +516,10 @@
   top: 100%;
   margin-top: 4px;
   min-width: 130px;
-  background-color: #ffffff;
-  border: 1px solid #deded9;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -551,40 +538,41 @@
   border: none;
   padding: 8px 14px;
   font-size: 0.9rem;
-  color: #111111;
+  color: var(--color-foreground);
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
 }
 
 .post-menu-item:hover {
-  background-color: #f6f6f4;
+  background-color: var(--color-surface-hover);
 }
 
 .post-menu-item--danger {
-  color: #b42318;
+  color: var(--color-danger);
   font-weight: 500;
 }
 
 .post-menu-item--danger:hover {
-  background-color: #fef3f2;
+  background-color: var(--color-background-subtle);
 }
 
 .post-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #111111;
+  color: var(--color-foreground);
 }
 
 .post-content {
   margin: 0;
-  color: #222222;
+  color: var(--color-foreground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.45;
 }
 
+/* POST IMAGE GALLERY */
 .post-image-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -600,7 +588,7 @@
   max-height: 340px;
 }
 
-.post-image-gallery:has(> :nth-child(3):last-child)> :first-child {
+.post-image-gallery:has(> :nth-child(3):last-child) > :first-child {
   grid-row: span 2;
 }
 
@@ -613,7 +601,7 @@
   padding: 0;
   border: none;
   overflow: hidden;
-  background-color: #f6f6f4;
+  background-color: var(--color-background);
   cursor: pointer;
 }
 
@@ -631,6 +619,7 @@
   filter: brightness(0.9);
 }
 
+/* LIGHTBOX */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -642,11 +631,11 @@
   border: none;
   overflow: visible;
   background: transparent;
-  color: #ffffff;
+  color: var(--color-surface);
 }
 
 .lightbox::backdrop {
-  background: rgba(0, 0, 0, 0.88);
+  background-color: var(--color-foreground);
   backdrop-filter: blur(6px);
 }
 
@@ -677,8 +666,8 @@
   height: 3rem;
   border: none;
   border-radius: 50%;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.35);
+  color: var(--color-surface);
+  background-color: var(--color-foreground);
   font-size: 1.5rem;
   cursor: pointer;
 }
@@ -696,18 +685,19 @@
   bottom: -2rem;
   width: 100%;
   margin: 0;
-  color: #e5e5e5;
+  color: var(--color-surface-subtle);
   text-align: center;
   font-size: 0.875rem;
 }
 
 .no-posts-text {
   text-align: center;
-  color: #333333;
+  color: var(--color-muted);
   padding: 28px 16px;
   font-size: 0.98rem;
 }
 
+/* PAGINATION */
 .pagination-nav {
   display: flex;
   justify-content: center;
@@ -719,23 +709,22 @@
 .pagination-link {
   display: inline-block;
   padding: 6px 12px;
-  background-color: #ffffff;
-  border: 1px solid #deded9;
-  color: #111111;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
   text-decoration: none;
   border-radius: 4px;
   font-size: 0.9rem;
 }
 
 .pagination-link.is-active {
-  background-color: #56b837;
-  border-color: #439629;
-  color: #ffffff;
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-surface);
   font-weight: 700;
 }
 
-
-
+/* POST FOOTER */
 .post-footer {
   display: flex;
   flex-direction: row;
@@ -744,7 +733,7 @@
   padding: 0.75rem 1.5rem 1.5rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: hsl(0 0% 33%);
+  color: var(--color-muted);
 
   p {
     margin: 0;
@@ -758,7 +747,7 @@
   align-items: center;
 }
 
-.post-likes-actions>button {
+.post-likes-actions > button {
   border: none;
   padding: 0.75rem;
   cursor: pointer;
@@ -766,27 +755,27 @@
   mask: var(--heart-icon) no-repeat center / contain;
 }
 
-.post-likes-actions>button.solid-heart {
-  --heart-color: hsl(0 95% 55%);
+.post-likes-actions > button.solid-heart {
+  --heart-color: var(--color-danger);
   --heart-icon: url("/images/solid-heart.svg");
 }
 
-.post-likes-actions>button.outline-heart {
-  --heart-color: hsl(0 0% 0%);
+.post-likes-actions > button.outline-heart {
+  --heart-color: var(--color-muted);
   --heart-icon: url("/images/outline-heart.svg");
 }
 
-.post-likes-actions>button.solid-heart:hover {
-  --heart-color: hsl(0 0% 0%);
+.post-likes-actions > button.solid-heart:hover {
+  --heart-color: var(--color-muted);
   --heart-icon: url("/images/outline-heart.svg");
 }
 
-.post-likes-actions>button.outline-heart:hover {
-  --heart-color: hsl(0 95% 55%);
+.post-likes-actions > button.outline-heart:hover {
+  --heart-color: var(--color-danger);
   --heart-icon: url("/images/solid-heart.svg");
 }
 
 .post-comments {
   text-decoration: none;
-  color: unset;
+  color: inherit;
 }

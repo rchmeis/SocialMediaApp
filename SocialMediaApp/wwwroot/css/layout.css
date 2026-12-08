@@ -1,6 +1,6 @@
 /* ==========================================================
    Layout: header, sidebar, main and footer
-   Colors and sizes comes from variables inside site.css
+   Colors and sizes come from variables inside site.css
    ========================================================== */
 
 /* ==========================================================
@@ -14,18 +14,16 @@ body {
 body {
   display: flex;
   flex-direction: column;
-  /* header – main – footer beneath each other */
   min-height: 100vh;
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
 }
 
 /* Sidebar + main next to each other */
 .app-body {
   display: flex;
   flex: 1;
-  /* fills the space between main and header */
 }
 
 /* ==========================================================
@@ -37,30 +35,29 @@ body {
   gap: 1rem;
   height: var(--header-height);
   padding: 0 1.25rem;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background-color: var(--color-foreground);
+  color: var(--color-surface);
 }
 
 .app-logo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   font-weight: 700;
-  color: var(--color-on-primary);
+  color: var(--color-surface);
   text-decoration: none;
 }
 
 .app-logo:hover {
-  color: var(--color-on-primary);
+  color: var(--color-surface);
   opacity: 0.85;
 }
 
-/* search button moved to right and is 400px */
 .app-search {
   margin-left: auto;
   width: 100%;
-  max-width: 400px;
+  max-width: 25rem;
 }
 
 .app-profile-btn {
@@ -71,14 +68,13 @@ body {
 }
 
 .app-avatar {
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--color-on-primary);
+  border: 2px solid var(--color-surface);
 }
 
-/* Login / register when not logged in*/
 .app-header-actions {
   margin-left: auto;
   display: flex;
@@ -91,22 +87,22 @@ body {
 .header-search-wrapper {
   position: relative;
   width: 100%;
-  max-width: 260px;
+  max-width: 16.25rem;
 }
 
 .recent-dropdown {
   display: none;
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 0.25rem);
   left: 0;
-  width: 260px;
+  width: 16.25rem;
   max-width: 100%;
   z-index: 500;
-  background-color: #ffffff;
-  border: 1px solid #e2e2dd;
-  border-radius: 10px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-  padding: 4px 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.625rem;
+  box-shadow: var(--shadow-md);
+  padding: 0.25rem 0;
   box-sizing: border-box;
 }
 
@@ -115,10 +111,10 @@ body {
 }
 
 .recent-dropdown-header {
-  padding: 3px 10px 2px 10px;
-  font-size: 0.7rem;
+  padding: 0.25rem 0.625rem 0.125rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: #666666;
+  color: var(--color-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -130,46 +126,46 @@ body {
 }
 
 .recent-dropdown-row {
-  height: 38px;
+  height: 2.375rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-right: 4px;
+  padding-right: 0.25rem;
   box-sizing: border-box;
 }
 
 .recent-dropdown-row:hover,
 .recent-dropdown-row:focus-within {
-  background-color: #f5f5f2;
+  background-color: var(--color-surface-hover);
 }
 
 .recent-dropdown-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
-  padding: 0 4px 0 10px;
-  color: #111111;
+  padding: 0 0.25rem 0 0.625rem;
+  color: var(--color-foreground);
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   box-sizing: border-box;
 }
 
 .recent-dropdown-avatar {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  max-width: 24px;
-  max-height: 24px;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  max-width: 1.5rem;
+  max-height: 1.5rem;
   border-radius: 50%;
   object-fit: cover;
   display: block;
   flex-shrink: 0;
-  background-color: #efefe9;
+  background-color: var(--color-surface-subtle);
 }
 
 .recent-dropdown-name {
@@ -187,16 +183,16 @@ body {
 }
 
 .recent-remove-btn {
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
   border: none;
   background: transparent;
-  color: #777777;
+  color: var(--color-muted-foreground);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1;
   cursor: pointer;
   padding: 0;
@@ -204,15 +200,15 @@ body {
 
 .recent-remove-btn:hover,
 .recent-remove-btn:focus-visible {
-  background-color: #e6e6e1;
-  color: #111111;
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
 }
 
 .recent-dropdown-footer {
-  height: 30px;
-  border-top: 1px solid #ecece7;
-  margin-top: 2px;
-  padding: 0 10px;
+  height: 1.875rem;
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 0.125rem;
+  padding: 0 0.625rem;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -226,18 +222,18 @@ body {
 .recent-clear-btn {
   border: none;
   background: transparent;
-  color: #666666;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 2px 4px;
-  border-radius: 4px;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
   cursor: pointer;
 }
 
 .recent-clear-btn:hover,
 .recent-clear-btn:focus-visible {
-  color: #111111;
-  background-color: #f5f5f2;
+  color: var(--color-foreground);
+  background-color: var(--color-surface-hover);
 }
 
 /* ==========================================================
@@ -247,7 +243,6 @@ body {
   position: relative;
 }
 
-/* The clickable avatar */
 .profile-menu summary {
   list-style: none;
   cursor: pointer;
@@ -258,11 +253,10 @@ body {
   display: none;
 }
 
-/* The avatar image */
 .profile-menu img {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid transparent;
@@ -276,20 +270,19 @@ body {
 
 .profile-menu summary:focus-visible {
   outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: 0.125rem;
 }
 
-/* The menu box */
 .profile-menu-list {
   position: absolute;
   right: 0;
   top: calc(100% + 0.5rem);
-  min-width: 200px;
-  padding: 0.4rem 0;
-  background: #FFFFFF;
-  border: 1px solid #E5E5E5;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(26, 36, 60, 0.15);
+  min-width: 12.5rem;
+  padding: 0.375rem 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.625rem;
+  box-shadow: var(--shadow-md);
   z-index: 1000;
   animation: profile-menu-in 0.12s ease-out;
 }
@@ -297,7 +290,7 @@ body {
 @keyframes profile-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-0.25rem);
   }
 
   to {
@@ -306,24 +299,22 @@ body {
   }
 }
 
-/* Display name at the top */
 .profile-menu-name {
   display: block;
-  padding: 0.5rem 1rem 0.6rem;
-  margin-bottom: 0.3rem;
+  padding: 0.5rem 1rem 0.625rem;
+  margin-bottom: 0.25rem;
   font-weight: 700;
-  color: var(--color-primary);
-  border-bottom: 1px solid #E5E5E5;
+  color: var(--color-foreground);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
-/* Menu items: links and the logout button */
 .profile-menu-list a,
 .profile-menu-list button {
   display: block;
   width: 100%;
   padding: 0.5rem 1rem;
-  font-size: 0.95rem;
-  color: var(--color-primary);
+  font-size: 0.9375rem;
+  color: var(--color-foreground);
   text-align: left;
   text-decoration: none;
   background: none;
@@ -333,24 +324,23 @@ body {
 
 .profile-menu-list a:hover,
 .profile-menu-list button:hover {
-  background-color: #F0F3FF;
+  background-color: var(--color-surface-hover);
   color: var(--color-secondary);
 }
 
-/* Logout separated and in red */
 .profile-menu-list form {
-  margin: 0.3rem 0 0;
-  padding-top: 0.3rem;
-  border-top: 1px solid #E5E5E5;
+  margin: 0.25rem 0 0;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .profile-menu-list button {
-  color: #C62828;
+  color: var(--color-danger);
 }
 
 .profile-menu-list button:hover {
-  background-color: #FDECEC;
-  color: #C62828;
+  background-color: var(--color-surface-subtle);
+  color: var(--color-danger-hover);
 }
 
 /* ==========================================================
@@ -362,7 +352,7 @@ body {
   display: flex;
   flex-direction: column;
   padding: 1rem 0.75rem;
-  background-color: var(--color-primary);
+  background-color: var(--color-foreground);
 }
 
 .sidebar-nav {
@@ -378,35 +368,32 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 8px;
-  color: var(--color-on-primary);
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  color: var(--color-surface);
   text-decoration: none;
   transition: background-color 0.15s;
 }
 
 .sidebar-link i {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
   width: 1.25rem;
   text-align: center;
 }
 
 .sidebar-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--color-on-primary);
+  background-color: hsl(0 0% 100% / 10%);
+  color: var(--color-surface);
 }
 
-/* Active page: color + bold text */
 .sidebar-link.active {
   background-color: var(--color-secondary);
-  color: var(--color-on-primary);
+  color: var(--color-surface);
   font-weight: 700;
 }
 
-/* "+ Opret" in the buttom */
 .sidebar-create-wrapper {
   margin-top: auto;
-  /* Pushes the button to the bottom */
   padding-top: 1rem;
 }
 
@@ -416,11 +403,11 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem;
+  padding: 0.75rem;
   border: none;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   background-color: var(--color-accent);
-  color: var(--color-primary);
+  color: var(--color-foreground);
   font-weight: 700;
   transition: background-color 0.15s;
 }
@@ -433,7 +420,6 @@ body {
    Feed filters
    ========================================================== */
 @scope (.feed-filter-form) {
-
   .filter-group {
     border: none;
     padding: 0;
@@ -444,7 +430,7 @@ body {
     font-size: 1rem;
     font-weight: 600;
     margin-bottom: 0.75rem;
-    color: var(--color-on-primary);
+    color: var(--color-surface);
   }
 
   .filter-badges {
@@ -455,7 +441,6 @@ body {
     overflow-y: auto;
   }
 
-  /* Hide native checkbox */
   .filter-badge input {
     position: absolute;
     opacity: 0;
@@ -465,25 +450,24 @@ body {
   .filter-badge span {
     display: inline-block;
     padding: 0.25rem 0.75rem;
-    border-radius: 50px;
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    border-radius: 3.125rem;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     font-size: 0.875rem;
     cursor: pointer;
     user-select: none;
   }
 
-  .filter-badge input:checked+span {
+  .filter-badge input:checked + span {
     background-color: var(--color-accent);
-    color: var(--color-on-primary);
 
     &::after {
       content: " ⨯";
     }
   }
 
-  .filter-badge input:focus-visible+span {
-    outline-offset: 3px;
+  .filter-badge input:focus-visible + span {
+    outline-offset: 0.25rem;
   }
 }
 
@@ -492,86 +476,83 @@ body {
    ========================================================== */
 @scope (.event-filters) {
   .event-filters {
-    margin: 12px 0 0 12px;
-    padding: 12px;
-    border-left: 2px solid #e5e7eb;
+    margin: 0.75rem 0 0 0.75rem;
+    padding: 0.75rem;
+    border-left: 2px solid var(--color-border);
   }
 
   .event-filters-title {
-    margin: 0 0 8px 0;
-    font-size: 12px;
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6b7280;
+    color: var(--color-muted);
   }
 
   .event-filters-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0.25rem;
   }
 
   .event-filter-link {
     display: block;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #374151;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
     text-decoration: none;
   }
 
   .event-filter-link:hover {
-    background-color: #f3f4f6;
+    background-color: var(--color-surface-hover);
   }
 
   .event-filter-link.active {
-    background-color: #e0e7ff;
-    color: #3730a3;
+    background-color: var(--color-surface-hover);
+    color: var(--color-secondary);
     font-weight: 600;
   }
 }
 
-/*=======================================================================================================*/
-/* UNREAD MESSAGE COUNTER BADGES */
+/* ==========================================================
+   Unread message counter badges
+   ========================================================== */
 .profile-menu-inbox-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .unread-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background-color: #56b837;
-  color: #ffffff;
-  font-size: 0.78rem;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--color-success);
+  color: var(--color-surface);
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
 }
 
 .unread-badge--avatar:hover {
-  background-color: #49a12d;
-  color: #ffffff;
+  background-color: var(--color-success-hover);
+  color: var(--color-surface);
 }
 
 .unread-badge--inbox {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  font-size: 0.74rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
 }
-
-/*=======================================================================================================*/
-/* UNREAD MESSAGE COUNTER BADGES OVER */
-
 
 /* ==========================================================
    Main
@@ -588,8 +569,8 @@ body {
 .app-footer {
   padding: 1rem;
   text-align: center;
-  font-size: 0.9rem;
-  color: #5A6275;
-  background-color: #FFFFFF;
-  border-top: 1px solid #E5E5E5;
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border-subtle);
 }
