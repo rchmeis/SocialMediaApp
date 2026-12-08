@@ -7,7 +7,7 @@
     ViewData["ModuleCss"] = Url.Content("~/css/modules/posts/post-details.css");
     string safeBackUrl = (!string.IsNullOrWhiteSpace(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl))
         ? Model.ReturnUrl
-        : "/Feed";
+        : "/feed";
     IFormatProvider danishCulture = new System.Globalization.CultureInfo("da-DK");
 }
 
@@ -42,21 +42,24 @@
         <details class="post-menu">
             <summary class="post-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
             <div class="post-menu-dropdown">
-                <a class="post-menu-item"
+                <a
+                    class="post-menu-item"
                     asp-page="/Posts/UpdatePost"
                     asp-route-postId="@Model.PostDetails.Id"
-                    asp-route-returnUrl="@Model.SafeReturnUrl">
+                    asp-route-returnUrl="@Model.SafeReturnUrl"
+                >
                     Rediger
                 </a>
 
                 <div class="delete-confirm-wrapper">
-                    <input type="checkbox"
-                            id="confirm-delete-@Model.PostDetails.Id"
-                            class="delete-confirm-toggle"
-                            aria-hidden="true" />
+                    <input
+                        type="checkbox"
+                        id="confirm-delete-@Model.PostDetails.Id"
+                        class="delete-confirm-toggle"
+                        aria-hidden="true"
+                    />
 
-                    <label for="confirm-delete-@Model.PostDetails.Id"
-                            class="post-menu-item post-menu-item--danger">
+                    <label for="confirm-delete-@Model.PostDetails.Id" class="post-menu-item post-menu-item--danger">
                         Slet
                     </label>
 
@@ -72,12 +75,14 @@
                                     Annuller
                                 </label>
 
-                                <form method="post"
-                                        asp-page="/Account/Profile/Index"
-                                        asp-page-handler="DeletePost"
-                                        asp-route-postId="@Model.PostDetails.Id"
-                                        asp-route-returnUrl="@Model.SafeReturnUrl"
-                                        class="delete-confirm-form">
+                                <form
+                                    method="post"
+                                    asp-page="/Account/Profile/Index"
+                                    asp-page-handler="DeletePost"
+                                    asp-route-postId="@Model.PostDetails.Id"
+                                    asp-route-returnUrl="@Model.SafeReturnUrl"
+                                    class="delete-confirm-form"
+                                >
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="delete-btn delete-btn--confirm">
                                         Bekræft
@@ -220,7 +225,10 @@
                                                 </div>
                                             </div>
                                         </div>
+                                    }
 
+                                    @if (isCommentAuthor || isPostOwner)
+                                    {
                                         @* Delete comment *@
                                         <div class="delete-confirm-wrapper">
                                             <input type="checkbox" id="delete-comment-@comment.Id" class="delete-confirm-toggle" />
@@ -243,8 +251,6 @@
                                             </div>
                                         </div>
                                     }
-
-
                                 </div>
                             </details> 
                         }
