@@ -6,53 +6,72 @@
     ViewData["ModuleCss"] = Url.Content("~/css/modules/posts/update-post.css");
 }
 
-<div>
-    <form method="post" enctype="multipart/form-data">
+<section class="update-post-page">
+    <h1>Rediger opslag</h1>
 
+    <form method="post" class="update-post-form" enctype="multipart/form-data">
         <input type="hidden" asp-for="ReturnUrl" />
-        
+
         <div asp-validation-summary="All"></div>
-        
-        <!-- Sends person back to the url they came from, if cant find it, send person back to feed-->
-        <a href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Page("/Feed"))">Annuller</a>
-        
+
         <!-- Title -->
-        <div>
-            <label asp-for="PostTitle">Titel</label>
-            <input asp-for="PostTitle" />
+        <div class="field">
+            <label asp-for="PostTitle">Valgfri titel</label>
+            <input asp-for="PostTitle" type="text" maxlength="63" />
+            <span class="character-counter"></span>
             <span asp-validation-for="PostTitle"></span>
         </div>
 
         <!-- Content -->
-        <div>
+        <div class="field">
             <label asp-for="PostContent">Indhold</label>
-            <input asp-for="PostContent" />
+            <textarea asp-for="PostContent" class="post-content" maxlength="2000" required></textarea>
+            <span class="character-counter"></span>
             <span asp-validation-for="PostContent"></span>
         </div>
 
+        <!-- Existing images to delete -->
+        @if (Model.PostToUpdate!.Images.Count > 0)
+        {
+            <div class="field">
+                <label>Nuværende billeder</label>
+                <ul class="existing-images-list">
+                    @foreach (Image image in Model.PostToUpdate.Images)
+                    {
+                        <li>
+                            <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" />
+                            <button type="submit"
+                                    class="remove-image"
+                                    aria-label="Slet billede"
+                                    asp-page-handler="Delete"
+                                    asp-route-imageId="@image.Id"
+                                    asp-route-postId="@Model.PostToUpdate.Id">&times;</button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
         <!-- Add Image -->
-        <div>
+        <div class="field">
             <label asp-for="PostImages">Vedhæft billeder (maks 4)</label>
-            <input asp-for="PostImages" type="file" accept=".png, .jpg, .jpeg, .webp" multiple />
+            <input asp-for="PostImages" class="image-files" type="file" accept=".png, .jpg, .jpeg, .webp" multiple />
             <ul class="image-preview-list"></ul>
             <span asp-validation-for="PostImages"></span>
         </div>
 
-        <!-- Images to delete -->
-        <label>Billeder</label>
-
-        @foreach (Image image in Model.PostToUpdate!.Images)
-        {
-            <div>
-                <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" />
-                <button type="submit" asp-page-handler="Delete"
-                        asp-route-imageId="@image.Id"
-                        asp-route-postId="@Model.PostToUpdate.Id">Delete</button>
-            </div>
-        }
-
-        <div>
-            <button type="submit" asp-route-postId="@Model.PostToUpdate.Id">Gem</button>
-        </div>
+        <button type="submit" class="btn-submit" asp-route-postId="@Model.PostToUpdate.Id">Gem</button>
     </form>
-</div>
+
+    <!-- Sends person back to the url they came from, if cant find it, send person back to feed-->
+    <div class="footer-links">
+        <p><a href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Page("/Feed"))">Annuller</a></p>
+    </div>
+</section>
+
+<template id="image-preview-template">
+    <li>
+        <img src="" alt="" />
+        <button type="button" class="remove-image" aria-label="Fjern billede">&times;</button>
+    </li>
+</template>
