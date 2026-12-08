@@ -276,13 +276,15 @@
             } *@
 
         <main role="main" class="app-main">
-            @RenderBody()
+            <div class="app-content">
+                @RenderBody()
+            </div>
+
+            <footer class="app-footer">
+                © 2026 StudentHub · <a asp-area="" asp-page="/Privacy">Privatlivspolitik</a>
+            </footer>
         </main>
     </div>
-
-    <footer class="app-footer">
-        © 2026 StudentHub · <a asp-area="" asp-page="/Privacy">Privatlivspolitik</a>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
