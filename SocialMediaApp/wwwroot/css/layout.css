@@ -56,6 +56,10 @@ body {
   color: var(--color-foreground);
   text-decoration: none;
   white-space: nowrap;
+
+  @media (max-width: 768px) {
+    text-align: center;
+  }
 }
 
 .header-brand:hover {

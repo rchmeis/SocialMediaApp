@@ -9,7 +9,6 @@
 
 
 <div class="profile-page-shell">
-    <!-- Grøn sektion i fuld skærmbredde med centreret indhold -->
     <section class="profile-hero">
         <div class="profile-hero-inner">
             <div class="profile-identity-card">
@@ -27,36 +26,59 @@
                                  alt="Standard profilbillede"
                                  class="profile-avatar-round" />
                         }
-
-                        @if (Model.IsOwnProfile)
-                        {
-                            <div class="profile-actions">
-                                <a asp-page="/Account/Profile/EditProfile"
-                                   asp-route-returnUrl="/Account/Profile/Index"
-                                   class="message-btn">
-                                    Rediger profil
-                                </a>
-                            </div>
-                        }
                     </div>
 
                     <div class="profile-details">
-                        <h1 class="profile-fullname">
-                            @Model.CurrentStudent.FirstName @Model.CurrentStudent.LastName
-                        </h1>                    
-                
-                        <p class="profile-study">
-                            @Model.CurrentStudent.Course?.Name
-                            @if (Model.CurrentStudent.Course != null && Model.CurrentStudent.Institute != null)
-                            {
-                                <text>, </text>
-                            }
-                            @Model.CurrentStudent.Institute?.Name
-                        </p>
+                        <div class="profile-heading-row">
+                            <div>
+                                <h1 class="profile-fullname">
+                                    @Model.CurrentStudent.FirstName @Model.CurrentStudent.LastName
+                                </h1>
 
-                        <p class="profile-bio">
-                            @Model.CurrentStudent.Bio
-                        </p>
+                                @if (Model.CurrentStudent.Course != null || Model.CurrentStudent.Institute != null)
+                                {
+                                    <p class="profile-study">
+                                        @Model.CurrentStudent.Course?.Name@(Model.CurrentStudent.Course != null && Model.CurrentStudent.Institute != null ? ", " : "")@Model.CurrentStudent.Institute?.Name
+                                    </p>
+                                }
+                            </div>
+
+                            <div class="profile-actions">
+                                @if (Model.IsOwnProfile)
+                                {
+                                    <a asp-page="/Account/Profile/EditProfile"
+                                       asp-route-returnUrl="/Account/Profile/Index"
+                                       class="profile-edit-btn">
+                                        Rediger profil
+                                    </a>
+                                }
+                                else
+                                {
+                                    <form method="post"
+                                          asp-page-handler="ToggleFollow"
+                                          asp-route-id="@Model.ProfileUserId"
+                                          asp-route-pageNumber="@Model.CurrentPage"
+                                          class="follow-action-form">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="follow-btn @(Model.IsFollowing ? "follow-btn--following" : "follow-btn--follow")">
+                                            @(Model.IsFollowing ? "Følger" : "Følg")
+                                        </button>
+                                    </form>
+                                    <a asp-page="/Account/Inbox/MessageThread"
+                                       asp-route-targetId="@Model.ProfileUserId"
+                                       class="message-btn">
+                                        Send besked
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentStudent.Bio))
+                        {
+                            <p class="profile-bio">@Model.CurrentStudent.Bio</p>
+                        }
+
                         @if (Model.CurrentStudent.Interests != null && Model.CurrentStudent.Interests.Any())
                         {
                             <div class="profile-interests" aria-label="Interesser">
@@ -66,56 +88,26 @@
                                 }
                             </div>
                         }
-                    </div>
-                </div>
 
-                <!-- Followers/following til venstre og Rediger under bio til højre -->
-                <div class="profile-hero-bottom">
+                        <div class="profile-hero-bottom">
+                            <div class="profile-relations">
+                                <a asp-page="/Account/Profile/Connections"
+                                   asp-route-id="@Model.ProfileUserId"
+                                   class="profile-relation-btn">
+                                    <strong>@Model.Followers</strong> Followers
+                                </a>
+                                <a asp-page="/Account/Profile/Connections"
+                                   asp-route-id="@Model.ProfileUserId"
+                                   class="profile-relation-btn">
+                                    <strong>@Model.Following</strong> Following
+                                </a>
+                            </div>
 
-                    @* Der sendes et id med som en query string via url'en', så andre brugere kan trykke på followers/following og se andres followers/following*@
-                    <div class="profile-relations">
-                        <a asp-page="/Account/Profile/Connections"
-                           asp-route-id="@Model.ProfileUserId"
-                           class="profile-relation-btn">
-                            @Model.Followers Followers
-                        </a>
-                        <a asp-page="/Account/Profile/Connections"
-                           asp-route-id="@Model.ProfileUserId"
-                           class="profile-relation-btn">
-                            @Model.Following Following
-                        </a>
-                    </div>
-                  
-                
-
-                    @if (!Model.IsOwnProfile)
-                    {
-                        <div class="profile-actions">
-                            <form method="post"
-                                  asp-page-handler="ToggleFollow"
-                                  asp-route-id="@Model.ProfileUserId"
-                                  asp-route-pageNumber="@Model.CurrentPage"
-                                  class="follow-action-form">
-                                @Html.AntiForgeryToken()
-                                <button type="submit"
-                                        class="follow-btn @(Model.IsFollowing ? "follow-btn--following" : "follow-btn--follow")">
-                                    @(Model.IsFollowing ? "Følger" : "Følg")
-                                </button>
-                            </form>
-                            <a asp-page="/Account/Inbox/MessageThread"
-                               asp-route-targetId="@Model.ProfileUserId"
-                               class="message-btn">
-                               Send besked
-                           </a>
-                       </div>
-                    }
-                    else
-                    {
-                        <div class="profile-member-since">
-                            <small>Medlem siden @Model.CurrentStudent.CreatedAt.ToShortDateString()</small>
+                            <div class="profile-member-since">
+                                <small>Medlem siden @Model.CurrentStudent.CreatedAt.ToShortDateString()</small>
+                            </div>
                         </div>
-                    }                     
-                  
+                    </div>
                 </div>
             </div>
         </div>

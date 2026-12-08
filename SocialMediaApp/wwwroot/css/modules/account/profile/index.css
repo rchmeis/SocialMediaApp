@@ -14,205 +14,7 @@
   color: inherit;
 }
 
-/* SEND MESSAGE BUTTON */
-.profile-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.message-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-  background-color: var(--color-foreground);
-  color: var(--color-surface);
-  border: 1px solid var(--color-surface);
-  box-sizing: border-box;
-}
-
-.message-btn:hover {
-  background-color: var(--color-muted);
-  color: var(--color-surface);
-}
-
-/* FOLLOW / FOLLOWING BUTTONS */
-.follow-action-form {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.follow-btn {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  line-height: 1.2;
-  box-sizing: border-box;
-}
-
-.follow-btn--follow {
-  background-color: var(--color-surface);
-  color: var(--color-foreground);
-}
-
-.follow-btn--follow:hover {
-  background-color: var(--color-surface-hover);
-}
-
-.follow-btn--following {
-  background-color: transparent;
-  color: var(--color-surface);
-  border-color: var(--color-surface);
-}
-
-.follow-btn--following:hover {
-  background-color: var(--color-surface-subtle);
-}
-
-/* INTERESTS */
-.profile-interests {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.interest-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  background-color: var(--color-surface);
-  color: var(--color-foreground);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-/* CONFIRM DELETE MODAL */
-.delete-confirm-wrapper {
-  position: relative;
-  margin: 0;
-}
-
-.delete-confirm-toggle {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.delete-modal-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background-color: var(--color-foreground);
-  padding: 20px;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-}
-
-.delete-confirm-toggle:checked ~ .delete-modal-backdrop {
-  display: flex;
-}
-
-.delete-modal-box {
-  width: 100%;
-  max-width: 400px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 10px;
-  padding: 20px 22px;
-  box-shadow: var(--shadow-md);
-  box-sizing: border-box;
-}
-
-.delete-modal-title {
-  margin: 0 0 8px 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-foreground);
-}
-
-.delete-modal-text {
-  margin: 0 0 18px 0;
-  font-size: 0.94rem;
-  line-height: 1.45;
-  color: var(--color-muted);
-}
-
-.delete-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.delete-confirm-form {
-  margin: 0;
-}
-
-.delete-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  box-sizing: border-box;
-}
-
-.delete-btn--cancel {
-  background-color: var(--color-surface-subtle);
-  color: var(--color-foreground);
-  border: 1px solid var(--color-border);
-}
-
-.delete-btn--cancel:hover {
-  background-color: var(--color-surface-hover);
-}
-
-.delete-btn--confirm {
-  background-color: var(--color-danger);
-  color: var(--color-surface);
-  border: 1px solid var(--color-danger);
-}
-
-.delete-btn--confirm:hover {
-  background-color: var(--color-danger-hover);
-}
-
 /* PROFILE */
-.profile-member-since {
-  color: var(--color-surface);
-  line-height: 1;
-  margin: 0;
-}
-
-.profile-member-since small {
-  display: inline-block;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
 .profile-page-shell {
   width: 100%;
   min-height: 85vh;
@@ -223,9 +25,6 @@
 /* PROFILE HERO */
 .profile-hero {
   width: 100%;
-  background-color: var(--color-success);
-  padding: 24px 20px 20px 20px;
-  box-sizing: border-box;
 }
 
 .profile-hero-inner {
@@ -234,17 +33,28 @@
 }
 
 .profile-identity-card {
-  width: 720px;
+  width: 45rem;
   max-width: 100%;
   margin: 0 auto;
-  box-sizing: border-box;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-inline: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  @media (max-width: 768px) {
+    padding: 1.25rem 1rem;
+  }
 }
 
 .profile-hero-top {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 1.5rem;
   width: 100%;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1rem;
+  }
 }
 
 .profile-avatar-wrap {
@@ -252,48 +62,173 @@
 }
 
 .profile-avatar-round {
-  width: 112px;
-  height: 112px;
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  background-color: var(--color-surface);
-  margin-bottom: 10px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+
+  @media (max-width: 768px) {
+    width: 5rem;
+    height: 5rem;
+  }
 }
 
 .profile-details {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.profile-heading-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .profile-fullname {
-  margin: 0 0 8px 0;
-  padding: 8px 12px;
-  background-color: var(--color-surface);
+  margin: 0;
   color: var(--color-foreground);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.3;
-  border-radius: 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+
+  @media (max-width: 768px) {
+    font-size: 1.25rem;
+  }
 }
 
 .profile-study {
-  margin: 0 0 8px 0;
-  padding: 8px 12px;
-  background-color: var(--color-surface);
-  color: var(--color-foreground);
-  font-size: 0.95rem;
-  border-radius: 4px;
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .profile-bio {
-  margin: 0;
-  padding: 10px 12px;
-  min-height: 52px;
+  margin: 0.25rem 0 0;
+  color: var(--color-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* PROFILE ACTIONS (EDIT / FOLLOW / MESSAGE) */
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.profile-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4375rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
   background-color: var(--color-surface);
   color: var(--color-foreground);
-  font-size: 0.95rem;
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  transition: background-color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+
+.follow-action-form {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.follow-btn {
+  padding: 0.4375rem 1.125rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.follow-btn--follow {
+  background-color: var(--color-secondary);
+  color: var(--color-surface);
+  border-color: var(--color-secondary);
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.follow-btn--following {
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-danger) 8%, transparent);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+}
+
+.message-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4375rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+
+/* INTERESTS */
+.profile-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.interest-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  background-color: var(--color-background);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* PROFILE HERO BOTTOM */
@@ -301,44 +236,46 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-top: 12px;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border-subtle);
   flex-wrap: wrap;
 }
 
 .profile-relations {
   display: flex;
-  gap: 14px;
+  gap: 1.25rem;
 }
 
 .profile-relation-btn {
-  color: var(--color-surface);
+  color: var(--color-muted);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 500;
+  transition: color 0.15s;
+
+  strong {
+    color: var(--color-foreground);
+    font-weight: 700;
+  }
+
+  &:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
 }
 
-.profile-relation-btn:hover {
-  text-decoration: underline;
-}
+.profile-member-since {
+  color: var(--color-muted);
+  line-height: 1;
+  margin: 0;
 
-.profile-edit-wrap {
-  flex-shrink: 0;
-}
-
-.profile-edit-btn {
-  display: inline-block;
-  background-color: var(--color-surface);
-  color: var(--color-foreground);
-  text-decoration: none;
-  padding: 6px 15px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.profile-edit-btn:hover {
-  background-color: var(--color-surface-hover);
+  small {
+    display: inline-block;
+    margin: 0;
+    font-size: 0.8125rem;
+  }
 }
 
 /* PROFILE BODY */
@@ -353,7 +290,6 @@
 .profile-main {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 20px 32px 20px;
   box-sizing: border-box;
 }
 
