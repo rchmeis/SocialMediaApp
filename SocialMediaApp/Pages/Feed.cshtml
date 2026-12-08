@@ -34,7 +34,8 @@
 
     @if (!Model.Posts.Items.Any())
     {
-        if (Request.QueryString.HasValue)
+    <div class="no-posts-found">
+        @if (Request.QueryString.HasValue)
         {
         <p class="empty-posts-message">Ingen opslag matcher dine filtre.</p>
         <a asp-page="/Feed">Nulstil filtre</a>
@@ -43,8 +44,10 @@
         {
         <p class="empty-posts-message">@Model.EmptyMessage</p>
         }
+    </div>
     }
-
+    else
+    {
     <ul class="posts">
         @foreach (Post post in Model.Posts.Items)
         {
@@ -174,4 +177,5 @@
         <span class="pagination-button">&#10095;</span>
         }
     </nav>
+    }
 </section>
