@@ -42,7 +42,7 @@ namespace SocialMediaApp
 
                     options.Cookie.HttpOnly = true;                         // Mitigate XSS attacks (JS cants read or write to the cookie)
                     options.Cookie.SameSite = SameSiteMode.Lax;             // protects against CSRF attacks (cookie is only sent for same-site requests)
-                    
+                    options.Cookie.IsEssential = true;                       // required for GDPR. Marks the cookie as strictly necessary
                     // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;  //Cookie is only sent over encrypted HTTPS connections.
 
                     // Delete 3 lines of code below once in production.
