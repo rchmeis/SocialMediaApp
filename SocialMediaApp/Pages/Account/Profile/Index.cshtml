@@ -5,6 +5,7 @@
     ViewData["Title"] = "Profil";
     ViewData["ModuleCss"] = Url.Content("~/css/modules/account/profile/index.css");
     var returnUrl = Url.Page("/Account/Profile/Index", new { pageNumber = Model.CurrentPage }) ?? "/Account/Profile/Index";
+    IFormatProvider danishCulture = new System.Globalization.CultureInfo("da-DK");
 }
 
 
@@ -147,9 +148,19 @@
                                                             ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
                                                             : Url.Content("~/images/default-avatar.jpg"))"
                                                  alt="@post.Author?.DisplayName" />
-                                            <div class="post-author-text">
-                                                <span class="post-author">@post.Author?.DisplayName</span>
-                                                <span class="post-time">@post.TimeAgo()</span>
+                                            <p class="post-author">@post.Author?.DisplayName</p>
+                                            <div class="post-time">
+                                                <time datetime="@post.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
+                                                      title="@post.CreatedAt.ToString("d. MMMM yyyy, HH:mm", danishCulture)">
+                                                    @post.TimeAgo()
+                                                </time>
+                                                @if (post.UpdatedAt.HasValue)
+                                                {
+                                                    <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))"
+                                                          class="post-edited">
+                                                        (redigeret)
+                                                    </span>
+                                                }
                                             </div>
                                         </div>
 
@@ -207,47 +218,61 @@
                                         }
                                     </div>
 
-                                    <a class="post-detail-link"
-                                       asp-page="/Posts/PostDetails"
-                                       asp-route-postId="@post.Id"
-                                       asp-route-returnUrl="@postReturnUrl">
+                                    <div class="post-body">
+                                        <a class="post-body-link"
+                                           asp-page="/Posts/PostDetails"
+                                           asp-route-postId="@post.Id"
+                                           asp-route-returnUrl="@postReturnUrl"
+                                           aria-label="Se opslag"></a>
+
                                         @if (!string.IsNullOrWhiteSpace(post.Title))
                                         {
-                                            <h2 class="post-title">@post.Title</h2>
+                                            <p class="post-title">@post.Title</p>
                                         }
 
-                                        <p class="post-content">@post.Content</p>
+                                        @if (post.Content.Length > 300 * 1.1)
+                                        {
+                                            string shortenedText = post.Content.Substring(0, 300);
+                                            int lastSpace = shortenedText.LastIndexOf(" ");
+
+                                            <p class="post-content">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
+                                        }
+                                        else
+                                        {
+                                            <p class="post-content">@post.Content</p>
+                                        }
 
                                         @if (post.Images != null && post.Images.Count > 0)
                                         {
                                             var visibleImages = post.Images.Take(4).ToList();
-                                            <div class="post-image-gallery">
-                                                @for (int i = 0; i < visibleImages.Count; i++)
-                                                {
-                                                    Image image = visibleImages[i];
-                                                    <button type="button"
-                                                            class="post-image-card"
-                                                            data-index="@i"
-                                                            data-dialog="image-dialog-@post.Id">
-                                                        <img src="/images/@image.Id/@image.FileName"
-                                                             alt="@image.AltText"
-                                                             loading="lazy" />
-                                                    </button>
-                                                }
-                                            </div>
-
-                                            <dialog id="image-dialog-@post.Id" class="lightbox">
-                                                <div class="modal-content">
-                                                    <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
-                                                    <img class="modal-image" src="" alt="" />
-                                                    <button type="button" class="modal-nav next modal-next">&#10095;</button>
-                                                    <p class="image-caption"></p>
+                                            <div class="gallery-container">
+                                                <div class="post-image-gallery" id="post-image-gallery-@post.Id">
+                                                    @for (int i = 0; i < visibleImages.Count; i++)
+                                                    {
+                                                        Image image = visibleImages[i];
+                                                        <button type="button"
+                                                                class="post-image-card"
+                                                                data-index="@i"
+                                                                data-dialog="image-dialog-@post.Id">
+                                                            <img src="/images/@image.Id/@image.FileName"
+                                                                 alt="@image.AltText"
+                                                                 loading="lazy" />
+                                                        </button>
+                                                    }
                                                 </div>
-                                            </dialog>
-                                        }
-                                    </a>
 
-                                    @* TODO: Add functionality for liking and commenting on posts *@
+                                                <dialog id="image-dialog-@post.Id" class="lightbox">
+                                                    <div class="modal-content">
+                                                        <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                                        <img class="modal-image" src="" alt="" />
+                                                        <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                                        <p class="image-caption"></p>
+                                                    </div>
+                                                </dialog>
+                                            </div>
+                                        }
+                                    </div>
+
                                     <div class="post-footer">
                                         <div class="post-likes">
                                             <form method="post" class="post-likes-actions">
@@ -268,12 +293,13 @@
                                                             asp-page-handler="Like"></button>
                                                 }
                                             </form>
-                                            <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
+                                            <p class="post-likes-count">@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
                                         </div>
-                                        <a class="post-comments" asp-page="/Posts/PostDetails" 
-                                                                 asp-route-returnUrl="@postReturnUrl" 
-                                                                 asp-route-postId="@post.Id" 
-                                                                 asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
+                                        <a class="post-comments"
+                                           asp-page="/Posts/PostDetails"
+                                           asp-route-returnUrl="@postReturnUrl"
+                                           asp-route-postId="@post.Id"
+                                           asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
                                     </div>
                                 </article>
                             }
