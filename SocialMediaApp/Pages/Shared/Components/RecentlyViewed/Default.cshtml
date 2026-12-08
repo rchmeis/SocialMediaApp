@@ -33,7 +33,7 @@
                             <span class="recent-dropdown-name">@profile.DisplayName</span>
                         </a>
 
-                        <!--Direct the user to /search to remove one specific profile from recently viewed-->
+                        @*Direct the user to /search to remove one specific profile from recently viewed*@
                         <form method="post" asp-page="/Search" asp-page-handler="RemoveRecent" class="recent-remove-form">
                             <input type="hidden" name="profileId" value="@profile.Id" />
                             <input type="hidden" name="returnUrl" value="@returnUrl" />
@@ -45,7 +45,7 @@
                 }
             </ul>
 
-            <!--direct the user to /Search ClearRecent() to clear all viewed profiles-->
+            @*direct the user to /Search ClearRecent() to clear all viewed profiles*@
             <div class="recent-dropdown-footer">
                 <form method="post" asp-page="/Search" asp-page-handler="ClearRecent">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />

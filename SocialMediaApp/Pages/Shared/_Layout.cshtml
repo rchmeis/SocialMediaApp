@@ -16,7 +16,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] – StudentHub</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SocialMediaApp.styles.css" asp-append-version="true" />
@@ -28,9 +27,9 @@
 <body>
 
     @* Header bar *@
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
-            <div class="container d-flex align-items-center gap-2">
+    <header class="app-header">
+        <nav class="header-nav" aria-label="Topnavigation">
+            <div class="header-container">
 
                 @if (isLoggedIn)
                 {
@@ -47,18 +46,18 @@
                     </button>
                 }
 
-                <a class="navbar-brand" asp-area="" asp-page="/Index">StudentHub</a>
+                <a class="header-brand" asp-area="" asp-page="/Index">StudentHub</a>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                     {
                     @*SEARCH BAR AND RECENTLY VIEWED PROFILES*@
-                    <div class="d-flex align-items-center justify-content-center mx-auto px-3 header-search-slot">
+                    <div class="header-search-slot">
                         @await Component.InvokeAsync("RecentlyViewed")  @*Note: ASP.NET CORE searches for a class inheriting from ViewComponent named RecentlyViewedViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="RecentlyViewed)") *@
                     </div>
                     }
                
-                <div>
-                    <ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
+                <div class="header-actions-wrapper">
+                    <ul class="header-actions">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             // 1. Retrieve data directly from cookie claims
@@ -67,11 +66,11 @@
                             var imageFileName = User.FindFirst("ImageFileName")?.Value;
 
                             // 2. WHEN USER IS LOGGED IN (Show image, name, and dropdown menu)
-                            <li class="nav-item me-2">
+                            <li class="header-action-item">
                                 @await Component.InvokeAsync("UnreadMessageCount", new { variant = "avatar" }) @*Note: ASP.NET CORE searches for a class inheriting from ViewComponent named UnreadMessageCountViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="UnreadMessageCount)") The string is needed to render distinct html depending on where invoke is called. *@
                             </li>
 
-                            <li class="nav-item">
+                            <li class="header-action-item">
                                 <details class="profile-menu">
                                     <summary>
                                         @if (!string.IsNullOrEmpty(imageId))
@@ -103,7 +102,7 @@
                         else
                         {
                             // 3. WHEN USER IS LOGGED OUT (Show login and signup buttons)
-                            <li class="nav-item">
+                            <li class="header-auth-actions">
                                 <a class="btn btn-primary btn-sm" asp-page="/Account/SignIn">Login</a>
                                 <a class="btn btn-secondary btn-sm" asp-page="/Account/Signupflow/step1">Opret Bruger</a>
                             </li>
@@ -151,7 +150,7 @@
 
             <div class="sidebar" id="app-sidebar">
                 <div class="sidebar-mobile-header">
-                    <span class="sidebar-mobile-title">StudentHub</span>
+                    <span class="sidebar-mobile-title">Menu</span>
                     <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Luk navigationsmenu">&#215;</button>
                 </div>
 
@@ -237,16 +236,16 @@
                 </nav>
 
                 @* "+ Opret" i bunden *@
-                <div class="dropup sidebar-create-wrapper">
-                    <button class="sidebar-create" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <details class="sidebar-create-wrapper">
+                    <summary class="sidebar-create">
+                        <span class="sidebar-create__icon" aria-hidden="true">+</span>
                         <span>Opret</span>
-                    </button>
-                    <ul class="dropdown-menu w-100">
-                        <li><a class="dropdown-item" asp-page="/Posts/CreatePost">Opret opslag</a></li>
-                        <li><a class="dropdown-item" asp-page="/Events/CreateEvent">Opret event</a></li>
+                    </summary>
+                    <ul class="sidebar-create-menu">
+                        <li><a class="sidebar-create-item" asp-page="/Posts/CreatePost">Opret opslag</a></li>
+                        <li><a class="sidebar-create-item" asp-page="/Events/CreateEvent">Opret event</a></li>
                     </ul>
-                </div>
+                </details>
             </div>
         }
 
@@ -286,7 +285,6 @@
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
