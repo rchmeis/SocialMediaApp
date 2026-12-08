@@ -18,6 +18,8 @@ for details on configuring this project to bundle and minify static web assets. 
 
   --header-height: 64px;
   --sidebar-width: 250px;
+
+  scroll-behavior: auto !important; /* Override bootstrap scroll behavior */
 }
 
 /* ==========================================================

@@ -2,30 +2,8 @@
 @using SocialMediaAppLibrary.Models
 @model SocialMediaApp.Pages.ImageUploadTestModel
 @{
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/image-upload-test.css");
 }
-<style>
-    p {
-        margin-top: 1rem;
-        font-weight: 500;
-    }
-    ul {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-        gap: 0.5rem;
-        list-style-type: none;
-        padding: 0;
-        margin-top: 0.5rem;
-    }
-    picture {
-        display: block;
-    }
-    img {
-        display: block;
-        max-width: 100%;
-        height: auto;
-    }
-</style>
-@* ^ Temporary styling so it doesn't look ugly ^ *@
 
 <form method="post" enctype="multipart/form-data">
 

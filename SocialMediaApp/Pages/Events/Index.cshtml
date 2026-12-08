@@ -2,6 +2,8 @@
 @model SocialMediaApp.Pages.Events.IndexModel
 @using SocialMediaAppLibrary.Models
 @{
+    ViewData["Title"] = "Events";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/events/index.css");
 }
 
 <div>
@@ -27,7 +29,7 @@
         {
             <div id="event-@upcommingEvent.Id">
             
-                <!-- Event Image(s) -->
+                @* Event Image(s) *@
                 <div>
                     @foreach (Image? image in @upcommingEvent.Images)
                     {

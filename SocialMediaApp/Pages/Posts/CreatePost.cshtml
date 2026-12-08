@@ -1,28 +1,9 @@
 ﻿@page "/posts/new"
 @model SocialMediaApp.Pages.Posts.CreatePostModel
 @{
+    ViewData["Title"] = "Opret nyt opslag";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/posts/create-post.css");
 }
-
-<style>
-    .create-post-form {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    .post-content {
-        min-height: 6rem;
-        max-height: 10rem;
-        padding: 0.5rem;
-    }
-</style>
-@* ^ Temporary styling so it doesn't look ugly ^ *@
 
 <form method="post" class="create-post-form" enctype="multipart/form-data">
     <div><span asp-validation-summary="All"></span></div>
