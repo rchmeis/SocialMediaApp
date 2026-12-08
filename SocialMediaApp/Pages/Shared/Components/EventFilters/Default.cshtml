@@ -7,8 +7,8 @@
     }
 }
 
-<div class="event-filters">
-    <p class="event-filters-title">Event præferencer</p>
+<details class="event-filters" open>
+    <summary>Event præferencer</summary>
 
     <div class="event-filters-list">
         <a asp-page="/Events/Index" asp-route-eventFilter="1"
@@ -20,4 +20,4 @@
         <a asp-page="/Events/Index" asp-route-eventFilter="3"
            class="event-filter-link @(activeFilter == "3" ? "active" : "")">Ikke sponsorerede</a>
     </div>
-</div>
+</details>
