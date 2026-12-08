@@ -10,53 +10,61 @@
 }
 
 .flash-banner {
-    width: 100%;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 10px 20px;
-    font-size: 0.94rem;
+    gap: 1rem;
+    width: 100%;
+    padding-block: 0.625rem;
+    padding-inline: 1.25rem;
+    font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.35;
-    box-sizing: border-box;
+    color: var(--color-foreground);
+    background-color: var(--color-secondary-subtle);
+    border-block-end: 1px solid var(--color-border);
+    border-inline-start: 4px solid var(--color-secondary);
 }
 
 /* Bootstrap alert-success */
 .flash-banner--success {
-    background-color: #d1e7dd;
-    color: #0f5132;
-    border-bottom: 1px solid #badbcc;
+    color: var(--color-surface);
+    background-color: var(--color-success);
+    border-block-end-color: var(--color-success-hover);
+    border-inline-start-color: var(--color-success-hover);
 }
 
 /* Bootstrap alert-danger */
 .flash-banner--error {
-    background-color: #f8d7da;
-    color: #842029;
-    border-bottom: 1px solid #f5c2c7;
+    color: var(--color-surface);
+    background-color: var(--color-danger);
+    border-block-end-color: var(--color-danger-hover);
+    border-inline-start-color: var(--color-danger-hover);
 }
 
 /* Bootstrap alert-warning (valgfri til accessDenied) */
 .flash-banner--warning {
-    background-color: #fff3cd;
-    color: #664d03;
-    border-bottom: 1px solid #ffecb5;
+    color: var(--color-foreground);
+    background-color: var(--color-accent);
+    border-block-end-color: var(--color-accent-border);
+    border-inline-start-color: var(--color-accent-border);
 }
 
 .flash-banner__close {
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     line-height: 1;
-    padding: 0 4px;
+    padding: 0 0.25rem;
     cursor: pointer;
     opacity: 0.65;
     flex-shrink: 0;
 }
 
-    .flash-banner__close:hover {
-        opacity: 1;
-    }
+.flash-banner__close:hover {
+    opacity: 1;
+}
 
 /*TEMPDATA CSS DONE*/

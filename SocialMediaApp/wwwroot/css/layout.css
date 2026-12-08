@@ -81,6 +81,33 @@ body {
   gap: 0.5rem;
 }
 
+/* Burger toggle button (hidden on desktop) */
+.sidebar-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.375rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.sidebar-toggle__bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-foreground);
+  border-radius: 1px;
+}
+
 /* ==========================================================
    Header search input field and recently viewed styling
    ========================================================== */
@@ -346,6 +373,14 @@ body {
 /* ==========================================================
    Sidebar
    ========================================================== */
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-mobile-header {
+  display: none;
+}
+
 .sidebar {
   width: var(--sidebar-width);
   flex-shrink: 0;
@@ -416,6 +451,69 @@ body {
   background-color: var(--color-accent-hover);
 }
 
+/* Responsive off-canvas sidebar (< 768px) */
+@media (max-width: 767.98px) {
+  .sidebar-toggle {
+    display: flex;
+  }
+
+  .sidebar-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid hsl(0 0% 100% / 15%);
+    color: var(--color-surface);
+  }
+
+  .sidebar-mobile-title {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .sidebar-close {
+    background: none;
+    border: none;
+    color: var(--color-surface);
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(var(--sidebar-width), 82vw);
+    z-index: 1050;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease-in-out;
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgb(15 23 42 / 0.5);
+    z-index: 1040;
+  }
+
+  .sidebar-backdrop.is-open {
+    display: block;
+  }
+
+  .header-search-slot {
+    max-width: 11rem;
+  }
+}
+
 /* ==========================================================
    Feed filters
    ========================================================== */
@@ -458,7 +556,7 @@ body {
     user-select: none;
   }
 
-  .filter-badge input:checked + span {
+  .filter-badge input:checked+span {
     background-color: var(--color-accent);
 
     &::after {
@@ -466,7 +564,7 @@ body {
     }
   }
 
-  .filter-badge input:focus-visible + span {
+  .filter-badge input:focus-visible+span {
     outline-offset: 0.25rem;
   }
 }

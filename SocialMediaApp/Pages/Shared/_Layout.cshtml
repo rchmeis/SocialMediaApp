@@ -1,6 +1,6 @@
 ﻿@using System.Security.Claims
 
-<!-- Properties for reusability -->
+@* Properties for reusability *@
 @{
     var isLoggedIn = User.Identity?.IsAuthenticated == true;
     var currentPath = Context.Request.Path.Value?.ToLower() ?? ""; // Getting page path and put it into a string
@@ -23,25 +23,42 @@
     <link rel="stylesheet" href="@ViewData["ModuleCss"]" asp-append-version="true" />
     <script defer type="module" src="~/js/formHelpers.js"></script>
     <script defer type="module" src="~/js/postGalleryCarousel.js"></script>
+    <script defer type="module" src="~/js/burgerMenu.js"></script>
 </head>
 <body>
 
-    <!-- Header bar -->
+    @* Header bar *@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
-            <div class="container d-flex align-items-center">
+            <div class="container d-flex align-items-center gap-2">
+
+                @if (isLoggedIn)
+                {
+                    @* Burger button for mobile sidebar *@
+                    <button type="button"
+                            class="sidebar-toggle"
+                            id="sidebar-toggle"
+                            aria-controls="app-sidebar"
+                            aria-expanded="false"
+                            aria-label="Åbn navigationsmenu">
+                        <span class="sidebar-toggle__bar"></span>
+                        <span class="sidebar-toggle__bar"></span>
+                        <span class="sidebar-toggle__bar"></span>
+                    </button>
+                }
+
                 <a class="navbar-brand" asp-area="" asp-page="/Index">StudentHub</a>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                     {
-                    <!--SEARCH BAR AND RECENTLY VIEWED PROFILES-->
+                    @*SEARCH BAR AND RECENTLY VIEWED PROFILES*@
                     <div class="d-flex align-items-center justify-content-center mx-auto px-3 header-search-slot">
-                        @await Component.InvokeAsync("RecentlyViewed")  <!--Note: ASP.NET CORE searches for a class inheriting from ViewComponent named RecentlyViewedViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="RecentlyViewed)") -->
+                        @await Component.InvokeAsync("RecentlyViewed")  @*Note: ASP.NET CORE searches for a class inheriting from ViewComponent named RecentlyViewedViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="RecentlyViewed)") *@
                     </div>
                     }
                
                 <div>
-                    <ul class="navbar-nav align-items-center ms-auto">
+                    <ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             // 1. Retrieve data directly from cookie claims
@@ -51,7 +68,7 @@
 
                             // 2. WHEN USER IS LOGGED IN (Show image, name, and dropdown menu)
                             <li class="nav-item me-2">
-                                @await Component.InvokeAsync("UnreadMessageCount", new { variant = "avatar" }) <!--Note: ASP.NET CORE searches for a class inheriting from ViewComponent named UnreadMessageCountViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="UnreadMessageCount)") The string is needed to render distinct html depending on where invoke is called. -->
+                                @await Component.InvokeAsync("UnreadMessageCount", new { variant = "avatar" }) @*Note: ASP.NET CORE searches for a class inheriting from ViewComponent named UnreadMessageCountViewComponent (strpping the ViewCompinent suffix) or decorated with ViewComponent(Name="UnreadMessageCount)") The string is needed to render distinct html depending on where invoke is called. *@
                             </li>
 
                             <li class="nav-item">
@@ -59,7 +76,7 @@
                                     <summary>
                                         @if (!string.IsNullOrEmpty(imageId))
                                         {
-                                            <!-- Calls our handler that fetches byte[] from the database -->
+                                            @* Calls our handler that fetches byte[] from the database *@
                                             <img src="/images/@imageId/@imageFileName" alt="Profilmenu" />
                                         }
                                         else
@@ -126,10 +143,18 @@
 
     <div class="app-body">
 
-        <!-- Sidebar -->
+        @* Sidebar *@
         @if (isLoggedIn)
         {
-            <div class="sidebar">
+            @* Backdrop overlay when sidebar drawer is open on mobile *@
+            <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+            <div class="sidebar" id="app-sidebar">
+                <div class="sidebar-mobile-header">
+                    <span class="sidebar-mobile-title">StudentHub</span>
+                    <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Luk navigationsmenu">&#215;</button>
+                </div>
+
                 <nav aria-label="Hovednavigation">
                     <ul class="sidebar-nav">
                         <li>
@@ -211,7 +236,7 @@
                     </ul>
                 </nav>
 
-                <!-- "+ Opret" i bunden -->
+                @* "+ Opret" i bunden *@
                 <div class="dropup sidebar-create-wrapper">
                     <button class="sidebar-create" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -225,7 +250,7 @@
             </div>
         }
 
-        <!-- Render Page FLYTTET OP så de ikke viser sig lodret -->
+        @* Render Page FLYTTET OP så de ikke viser sig lodret *@
 @*         <main role="main" class="app-body">
             @if (Context.Request.Query["accessDenied"] == "true")
             {
@@ -251,7 +276,9 @@
                 </div>
             } *@
 
+        <main role="main" class="app-main">
             @RenderBody()
+        </main>
     </div>
 
     <footer class="app-footer">
