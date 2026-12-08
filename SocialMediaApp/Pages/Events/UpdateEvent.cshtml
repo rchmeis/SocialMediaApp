@@ -5,10 +5,11 @@
     ViewData["ModuleCss"] = Url.Content("~/css/modules/events/update-event.css");
 }
 
-<div class="update-event">
+<section class="update-event">
     <h1>Rediger event</h1>
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" class="update-event-form" enctype="multipart/form-data">
+        <div asp-validation-summary="All"></div>
 
         <div class="field">
             <label asp-for="Input.Title">Titel</label>
@@ -41,7 +42,7 @@
         </div>
 
         <div class="field">
-            <label asp-for="Input.Images">Billeder</label>
+            <label asp-for="Input.Images">Vedhæft billeder (maks 4)</label>
             <input class="image-files" asp-for="Input.Images" type="file" accept=".jpg, .jpeg, .png, .webp" multiple />
             <ul class="image-preview-list"></ul>
             <span asp-validation-for="Input.Images" class="field-error"></span>
@@ -55,9 +56,9 @@
         </div>
         }
 
-        <button type="submit">Gem ændringer</button>
+        <button type="submit" class="btn-submit">Gem ændringer</button>
     </form>
-</div>
+</section>
 
 <template id="image-preview-template">
     <li>

@@ -5,10 +5,11 @@
     ViewData["ModuleCss"] = Url.Content("~/css/modules/events/create-event.css");
 }
 
-<div class="create-event">
+<section class="create-event">
     <h1>Opret event</h1>
 
-    <form method="post" asp-page-handler="CreateEvent" enctype="multipart/form-data">
+    <form method="post" class="create-event-form" asp-page-handler="CreateEvent" enctype="multipart/form-data">
+        <div asp-validation-summary="All"></div>
 
         <div class="field">
             <label asp-for="Input.Title">Titel</label>
@@ -41,8 +42,9 @@
         </div>
 
         <div class="field">
-            <label asp-for="Input.Images">Billeder</label>
-            <input asp-for="Input.Images" type="file" accept="image/*" multiple />
+            <label asp-for="Input.Images">Vedhæft billeder (maks 4)</label>
+            <input asp-for="Input.Images" class="image-files" type="file" accept=".jpg, .jpeg, .png, .webp" multiple />
+            <ul class="image-preview-list"></ul>
             <span asp-validation-for="Input.Images" class="field-error"></span>
         </div>
 
@@ -54,6 +56,13 @@
             </div>
         }
 
-        <button type="submit">Opret event</button>
+        <button type="submit" class="btn-submit">Opret event</button>
     </form>
-</div>
+</section>
+
+<template id="image-preview-template">
+    <li>
+        <img src="" alt="" />
+        <button type="button" class="remove-image" aria-label="Fjern billede">&times;</button>
+    </li>
+</template>

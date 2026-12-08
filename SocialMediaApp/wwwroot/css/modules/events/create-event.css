@@ -1,80 +1,135 @@
 .create-event {
   max-width: 31.25rem;
   margin: 2rem auto;
-  font-family: sans-serif;
-}
 
-.create-event h1 {
-  margin-bottom: 1rem;
-}
+  @media (max-width: 768px) {
+    margin: 1rem auto;
+  }
 
-.create-event .field {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 1rem;
-}
+  h1 {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+  }
 
-.create-event label {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
+  .create-event-form {
+    display: flex;
+    flex-direction: column;
+  }
 
-.create-event input,
-.create-event textarea {
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  background-color: var(--color-surface);
-  color: var(--color-foreground);
-}
+  .field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+  }
 
-.create-event textarea {
-  min-height: 6.25rem;
-  resize: vertical;
-}
+  label {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
 
-.create-event .checkbox {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+  textarea {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    font-family: inherit;
+    font-size: 1rem;
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    transition: border-color 0.15s;
 
-.create-event button {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 0.375rem;
-  background: var(--color-accent);
-  color: var(--color-foreground);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+    &:focus {
+      outline: none;
+      border-color: var(--color-secondary);
+    }
+  }
 
-.create-event button:hover {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-border);
-}
+  input[type="file"] {
+    cursor: pointer;
 
-.create-event .msg {
-  padding: 0.75rem;
-  border-radius: 0.375rem;
-  margin-bottom: 1rem;
-}
+    &::file-selector-button {
+      margin-right: 0.75rem;
+      padding: 0.375rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.25rem;
+      background-color: var(--color-surface-subtle);
+      color: var(--color-foreground);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
 
-.create-event .msg.success {
-  background: var(--color-success);
-  color: var(--color-surface);
-}
+    &::file-selector-button:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
 
-.create-event .msg.error {
-  background: var(--color-danger);
-  color: var(--color-surface);
-}
+  textarea {
+    min-height: 7.5rem;
+    max-height: 16rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
 
-.create-event .field-error {
-  color: var(--color-danger);
-  font-size: 0.875rem;
-  margin-top: 0.25rem;
+  .checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+
+    input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--color-secondary);
+      cursor: pointer;
+    }
+
+    label {
+      font-weight: 400;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 0.375rem;
+    background: var(--color-accent);
+    color: var(--color-foreground);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.25rem;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+
+    &:hover {
+      background: var(--color-accent-hover);
+      border-color: var(--color-accent-border);
+    }
+  }
+
+  .validation-summary-errors {
+    background: var(--color-danger);
+    color: var(--color-surface);
+    padding: 0.75rem;
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+
+    ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+  }
+
+  .field-error,
+  .field-validation-error,
+  .text-danger {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: block;
+  }
 }
