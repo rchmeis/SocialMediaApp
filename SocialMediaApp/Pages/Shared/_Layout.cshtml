@@ -46,7 +46,7 @@
                     </button>
                 }
 
-                <a class="header-brand" asp-area="" asp-page="/Index">StudentHub</a>
+                <a class="header-brand" asp-page="@(User.Identity.IsAuthenticated ? "/Feed" : "/Index")">StudentHub</a>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                     {
