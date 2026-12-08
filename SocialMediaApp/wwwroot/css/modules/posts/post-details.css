@@ -498,8 +498,15 @@
   margin: 0;
 }
 
-.comment > .post-likes-actions {
-  margin-top: 0.125rem;
+.comment-likes {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-top: 0.75rem;
 }
 
 /* ==========================================================
