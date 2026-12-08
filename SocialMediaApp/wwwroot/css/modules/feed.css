@@ -228,7 +228,7 @@
   }
 }
 
-.post-gallery-container {
+.gallery-container {
   position: relative;
   z-index: 1;
 }
@@ -273,7 +273,7 @@
   }
 }
 
-.post-image-card {
+.image-card {
   display: grid;
   padding: 0;
   border: none;
@@ -283,7 +283,7 @@
   cursor: pointer;
 }
 
-.post-image-card img {
+.image-card img {
   display: block;
   height: 100%;
   width: 100%;
@@ -291,7 +291,7 @@
   transition: transform 0.35s ease, filter 0.35s ease;
 }
 
-.post-image-card:hover img {
+.image-card:hover img {
   transform: scale(1.0125);
   filter: brightness(0.8);
 }

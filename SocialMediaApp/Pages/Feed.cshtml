@@ -101,7 +101,7 @@
                     }
                     @if (post.Images.Count > 0)
                     {
-                    <div class="post-gallery-container">
+                    <div class="gallery-container">
                         <div class="post-image-gallery" id="post-image-gallery-@post.Id">
                             @for (int i = 0; i < post.Images.Count; i++)
                             {
@@ -110,7 +110,7 @@
 
                             <button
                                 type="button"
-                                class="post-image-card"
+                                class="image-card"
                                 data-index="@i"
                                 data-dialog="image-dialog-@post.Id">
 
