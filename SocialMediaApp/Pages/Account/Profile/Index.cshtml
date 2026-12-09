@@ -8,7 +8,6 @@
     IFormatProvider danishCulture = new System.Globalization.CultureInfo("da-DK");
 }
 
-
 <div class="profile-page-shell">
     <section class="profile-hero">
         <div class="profile-hero-inner">
@@ -120,231 +119,555 @@
             <!-- Sammenhængende 720px-spor med lodrette afgrænsningslinjer fra hero-boksen ned gennem opslagene -->
             <div class="profile-content-container">
                 
-                @if (Model.IsOwnProfile)
+                <form method="get"
+                      asp-page="/Account/Profile/Index"
+                      asp-route-id="@Model.ProfileUserId"
+                      class="profile-tab-toggle"
+                      aria-label="Skift mellem mine opslag og mine events">
+                    <div class="profile-tab-track">
+                        <button type="submit"
+                                name="View"
+                                value="posts"
+                                class="profile-tab-btn @(!Model.ShowEvents ? "is-active" : "")">
+                            Mine opslag
+                        </button>
+                        <button type="submit"
+                                name="View"
+                                value="events"
+                                class="profile-tab-btn @(Model.ShowEvents ? "is-active" : "")">
+                            Mine events
+                        </button>
+                    </div>
+                </form>
+
+                @if (!Model.ShowEvents)
                 {
-                    <section class="post-composer-section">
-                        <a asp-page="/Posts/CreatePost"
-                           asp-route-returnUrl="@Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId })"
-                           class="post-pill-bar post-pill-link">
-                            <span class="post-pill-placeholder">@Model.PlaceholderText</span>
-                            <span class="post-plus-btn" aria-hidden="true">+</span>
-                        </a>
-                    </section>
-                }
+                    
+                
 
-                <section class="user-posts-section" aria-label="Mine opslag">
-                    @if (Model.Posts.Items != null && Model.Posts.Items.Any())
+                    @if (Model.IsOwnProfile)
                     {
-                        <div class="user-posts-list">
-                            @foreach (var post in Model.Posts.Items)
-                            {
-                                var postReturnUrl = (Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, pageNumber = Model.CurrentPage }) ?? "/Account/Profile/Index") + $"#post-{post.Id}";
+                        <section class="post-composer-section">
+                            <a asp-page="/Posts/CreatePost"
+                               asp-route-returnUrl="@Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, view = "posts" })"
+                               class="post-pill-bar post-pill-link">
+                                <span class="post-pill-placeholder">@Model.PlaceholderText</span>
+                                <span class="post-plus-btn" aria-hidden="true">+</span>
+                            </a>
+                        </section>
+                    }
 
-                                <article class="post-card" id="post-@post.Id">
-                                    <div class="post-card-header">
-                                        <div class="post-author-meta">
-                                            <img class="post-author-avatar"
-                                                 src="@(post.Author?.ProfileImage != null
-                                                            ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
-                                                            : Url.Content("~/images/default-avatar.jpg"))"
-                                                 alt="@post.Author?.DisplayName" />
-                                            <p class="post-author">@post.Author?.DisplayName</p>
-                                            <div class="post-time">
-                                                <time datetime="@post.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
-                                                      title="@post.CreatedAt.ToString("d. MMMM yyyy, HH:mm", danishCulture)">
-                                                    @post.TimeAgo()
-                                                </time>
-                                                @if (post.UpdatedAt.HasValue)
-                                                {
-                                                    <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))"
-                                                          class="post-edited">
-                                                        (redigeret)
-                                                    </span>
-                                                }
+                    <section class="user-posts-section" aria-label="Mine opslag">
+                        @if (Model.Posts.Items != null && Model.Posts.Items.Any())
+                        {
+                            <div class="user-posts-list">
+                                @foreach (var post in Model.Posts.Items)
+                                {
+                                    var postReturnUrl = (Url.Page("/Account/Profile/Index", new { id = Model.ProfileUserId, pageNumber = Model.CurrentPage, view = "posts" }) ?? "/Account/Profile/Index") + $"#post-{post.Id}";
+
+                                    <article class="post-card" id="post-@post.Id">
+                                        <div class="post-card-header">
+                                            <div class="post-author-meta">
+                                                <img class="post-author-avatar"
+                                                     src="@(post.Author?.ProfileImage != null
+                                                                ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
+                                                                : Url.Content("~/images/default-avatar.jpg"))"
+                                                     alt="@post.Author?.DisplayName" />
+                                                <p class="post-author">@post.Author?.DisplayName</p>
+                                                <div class="post-time">
+                                                    <time datetime="@post.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
+                                                          title="@post.CreatedAt.ToString("d. MMMM yyyy, HH:mm", danishCulture)">
+                                                        @post.TimeAgo()
+                                                    </time>
+                                                    @if (post.UpdatedAt.HasValue)
+                                                    {
+                                                        <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))"
+                                                              class="post-edited">
+                                                            (redigeret)
+                                                        </span>
+                                                    }
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        @if (Model.IsOwnProfile)
-                                        {
-                                            <details class="post-menu">
-                                                <summary class="post-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
-                                                <div class="post-menu-dropdown">
-                                                    <a class="post-menu-item"
-                                                       asp-page="/Posts/UpdatePost"
-                                                       asp-route-postId="@post.Id"
-                                                       asp-route-returnUrl="@postReturnUrl">
-                                                        Rediger
-                                                    </a>
+                                            @if (Model.IsOwnProfile)
+                                            {
+                                                <details class="post-menu">
+                                                    <summary class="post-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
+                                                    <div class="post-menu-dropdown">
+                                                        <a class="post-menu-item"
+                                                           asp-page="/Posts/UpdatePost"
+                                                           asp-route-postId="@post.Id"
+                                                           asp-route-returnUrl="@postReturnUrl">
+                                                            Rediger
+                                                        </a>
 
-                                                    <div class="delete-confirm-wrapper">
-                                                        <input type="checkbox"
-                                                               id="confirm-delete-@post.Id"
-                                                               class="delete-confirm-toggle"
-                                                               aria-hidden="true" />
+                                                        <div class="delete-confirm-wrapper">
+                                                            <input type="checkbox"
+                                                                   id="confirm-delete-@post.Id"
+                                                                   class="delete-confirm-toggle"
+                                                                   aria-hidden="true" />
 
-                                                        <label for="confirm-delete-@post.Id"
-                                                               class="post-menu-item post-menu-item--danger">
-                                                            Slet
-                                                        </label>
+                                                            <label for="confirm-delete-@post.Id"
+                                                                   class="post-menu-item post-menu-item--danger">
+                                                                Slet
+                                                            </label>
 
-                                                        <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@post.Id">
-                                                            <div class="delete-modal-box">
-                                                                <h3 id="delete-title-@post.Id" class="delete-modal-title">Slet opslag?</h3>
-                                                                <p class="delete-modal-text">
-                                                                    Er du sikker på, at du vil slette dette opslag? Handlingen kan ikke fortrydes.
-                                                                </p>
+                                                            <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@post.Id">
+                                                                <div class="delete-modal-box">
+                                                                    <h3 id="delete-title-@post.Id" class="delete-modal-title">Slet opslag?</h3>
+                                                                    <p class="delete-modal-text">
+                                                                        Er du sikker på, at du vil slette dette opslag? Handlingen kan ikke fortrydes.
+                                                                    </p>
 
-                                                                <div class="delete-modal-actions">
-                                                                    <label for="confirm-delete-@post.Id" class="delete-btn delete-btn--cancel">
-                                                                        Annuller
-                                                                    </label>
+                                                                    <div class="delete-modal-actions">
+                                                                        <label for="confirm-delete-@post.Id" class="delete-btn delete-btn--cancel">
+                                                                            Annuller
+                                                                        </label>
 
-                                                                    <form method="post"
-                                                                          asp-page-handler="DeletePost"
-                                                                          asp-route-postId="@post.Id"
-                                                                          asp-route-pageNumber="@Model.CurrentPage"
-                                                                          class="delete-confirm-form">
-                                                                        @Html.AntiForgeryToken()
-                                                                        <button type="submit" class="delete-btn delete-btn--confirm">
-                                                                            Bekræft
-                                                                        </button>
-                                                                    </form>
+                                                                        <form method="post"
+                                                                              asp-page-handler="DeletePost"
+                                                                              asp-route-postId="@post.Id"
+                                                                              asp-route-pageNumber="@Model.CurrentPage"
+                                                                              class="delete-confirm-form">
+                                                                            @Html.AntiForgeryToken()
+                                                                            <button type="submit" class="delete-btn delete-btn--confirm">
+                                                                                Bekræft
+                                                                            </button>
+                                                                        </form>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </details>
+                                            }
+                                        </div>
+
+                                        <div class="post-body">
+                                            <a class="post-body-link"
+                                               asp-page="/Posts/PostDetails"
+                                               asp-route-postId="@post.Id"
+                                               asp-route-returnUrl="@postReturnUrl"
+                                               aria-label="Se opslag"></a>
+
+                                            @if (!string.IsNullOrWhiteSpace(post.Title))
+                                            {
+                                                <p class="post-title">@post.Title</p>
+                                            }
+
+                                            @if (post.Content.Length > 300 * 1.1)
+                                            {
+                                                string shortenedText = post.Content.Substring(0, 300);
+                                                int lastSpace = shortenedText.LastIndexOf(" ");
+
+                                                <p class="post-content">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
+                                            }
+                                            else
+                                            {
+                                                <p class="post-content">@post.Content</p>
+                                            }
+
+                                            @if (post.Images != null && post.Images.Count > 0)
+                                            {
+                                                var visibleImages = post.Images.Take(4).ToList();
+                                                <div class="gallery-container">
+                                                    <div class="post-image-gallery" id="post-image-gallery-@post.Id">
+                                                        @for (int i = 0; i < visibleImages.Count; i++)
+                                                        {
+                                                            Image image = visibleImages[i];
+                                                            <button type="button"
+                                                                    class="image-card"
+                                                                    data-index="@i"
+                                                                    data-dialog="image-dialog-@post.Id">
+                                                                <img src="/images/@image.Id/@image.FileName"
+                                                                     alt="@image.AltText"
+                                                                     loading="lazy" />
+                                                            </button>
+                                                        }
+                                                    </div>
+
+                                                    <dialog id="image-dialog-@post.Id" class="lightbox">
+                                                        <div class="modal-content">
+                                                            <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                                            <img class="modal-image" src="" alt="" />
+                                                            <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                                            <p class="image-caption"></p>
+                                                        </div>
+                                                    </dialog>
                                                 </div>
-                                            </details>
-                                        }
-                                    </div>
+                                            }
+                                        </div>
 
-                                    <div class="post-body">
-                                        <a class="post-body-link"
-                                           asp-page="/Posts/PostDetails"
-                                           asp-route-postId="@post.Id"
-                                           asp-route-returnUrl="@postReturnUrl"
-                                           aria-label="Se opslag"></a>
-
-                                        @if (!string.IsNullOrWhiteSpace(post.Title))
-                                        {
-                                            <p class="post-title">@post.Title</p>
-                                        }
-
-                                        @if (post.Content.Length > 300 * 1.1)
-                                        {
-                                            string shortenedText = post.Content.Substring(0, 300);
-                                            int lastSpace = shortenedText.LastIndexOf(" ");
-
-                                            <p class="post-content">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
-                                        }
-                                        else
-                                        {
-                                            <p class="post-content">@post.Content</p>
-                                        }
-
-                                        @if (post.Images != null && post.Images.Count > 0)
-                                        {
-                                            var visibleImages = post.Images.Take(4).ToList();
-                                            <div class="gallery-container">
-                                                <div class="post-image-gallery" id="post-image-gallery-@post.Id">
-                                                    @for (int i = 0; i < visibleImages.Count; i++)
+                                        <div class="post-footer">
+                                            <div class="post-likes">
+                                                <form method="post" class="post-likes-actions">
+                                                    <input type="hidden" name="postId" value="@post.Id" />
+                                                    <input type="hidden" name="pageNumber" value="@Model.CurrentPage" />
+                                                    @if (Model.LikedPostIds.Contains(post.Id))
                                                     {
-                                                        Image image = visibleImages[i];
-                                                        <button type="button"
-                                                                class="image-card"
-                                                                data-index="@i"
-                                                                data-dialog="image-dialog-@post.Id">
-                                                            <img src="/images/@image.Id/@image.FileName"
-                                                                 alt="@image.AltText"
-                                                                 loading="lazy" />
-                                                        </button>
+                                                        <button class="solid-heart" type="submit"
+                                                                asp-page="/Feed"
+                                                                asp-route-returnUrl="@postReturnUrl"
+                                                                asp-page-handler="Unlike"></button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="outline-heart" type="submit"
+                                                                asp-page="/Feed"
+                                                                asp-route-returnUrl="@postReturnUrl"
+                                                                asp-page-handler="Like"></button>
+                                                    }
+                                                </form>
+                                                <p class="post-likes-count">@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
+                                            </div>
+                                            <a class="post-comments"
+                                               asp-page="/Posts/PostDetails"
+                                               asp-route-returnUrl="@postReturnUrl"
+                                               asp-route-postId="@post.Id"
+                                               asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
+                                        </div>
+                                    </article>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="no-posts-text">Du har ikke delt noget endnu - opret et opslag så dine venner kan lære dig bedre at kende!</p>
+                        }
+
+                        @if (Model.TotalPages > 1)
+                        {
+                            <nav class="pagination-nav" aria-label="Sideskift">
+                                @if (Model.CurrentPage > 1)
+                                {
+                                    <a class="pagination-link"
+                                       asp-page="/Account/Profile/Index"
+                                       asp-route-id="@Model.ProfileUserId"
+                                       asp-route-pageNumber="@(Model.CurrentPage - 1)"
+                                       asp-route-view="posts">
+                                        Forrige
+                                    </a>
+                                }
+
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <a class="pagination-link @(i == Model.CurrentPage ? "is-active" : "")"
+                                       asp-page="/Account/Profile/Index"
+                                       asp-route-id="@Model.ProfileUserId"
+                                       asp-route-pageNumber="@i"
+                                       asp-route-view="posts">
+                                        @i
+                                    </a>
+                                }
+
+                                @if (Model.CurrentPage < Model.TotalPages)
+                                {
+                                    <a class="pagination-link"
+                                       asp-page="/Account/Profile/Index"
+                                       asp-route-id="@Model.ProfileUserId"
+                                       asp-route-pageNumber="@(Model.CurrentPage + 1)"
+                                       asp-route-view="posts">
+                                        Næste
+                                    </a>
+                                }
+                            </nav>
+                        }
+                    </section>
+                }
+                else  @* _______________________MY EVENTS VIEW _____________________________________________ *@
+                {
+                    var profileEvents = Model.Events?.Items?.FirstOrDefault();
+                    var eventsPageReturnUrl = Url.Page("/Account/Profile/Index", new
+                    {
+                        id = Model.ProfileUserId,
+                        pageNumber = Model.CurrentPage,
+                        view = "events"
+                    }) ?? "/Account/Profile/Index";
+
+                    <section class="user-events-section" aria-label="Mine events">
+                       <div class="profile-events-heading-row">
+                            <h2 class="profile-events-heading" id="events-oprettede">Oprettede events</h2>
+                            <span class="profile-events-divider" aria-hidden="true">|</span>
+                            <a href="#events-deltager-i" class="profile-events-jump-link">Deltager i</a>
+                        </div>
+                        
+                        @if (profileEvents?.Created != null && profileEvents.Created.Count > 0)
+                        {
+                            <ul class="events">
+                                @foreach (var ev in profileEvents.Created)
+                                {
+                                    var eventReturnUrl = $"{eventsPageReturnUrl}#event-{ev.Id}";
+                                    bool canManageEvent = Model.IsOwnProfile && ev.Creator.Id == Model.ProfileUserId;
+                                    var deleteModalId = $"confirm-delete-created-{ev.Id}";
+                                    var deleteTitleId = $"delete-event-title-created-{ev.Id}";
+
+                                    <li>
+                                        <article class="event-card" id="event-@ev.Id">
+                                            <div class="event-header">
+                                                <a class="event-creator-link" asp-page="/Account/Profile/Index" asp-route-id="@ev.Creator.Id">
+                                                    <img class="event-creator-avatar"
+                                                         src="@(ev.Creator.ProfileImage != null
+                                                                                                                         ? $"/images/{ev.Creator.ProfileImage.Id}/{ev.Creator.ProfileImage.FileName}"
+                                                                                                                         : Url.Content("~/images/default-avatar.jpg"))"
+                                                         alt="@ev.Creator.DisplayName" />
+                                                    <p class="event-creator-name">@ev.Creator.DisplayName</p>
+                                                </a>
+
+                                                <div class="event-header-actions">
+                                                    <span class="event-badge @(ev.IsSponsored ? "event-badge--sponsored" : "event-badge--community")">
+                                                        @(ev.IsSponsored ? "Sponsoreret" : "Brugeroprettet")
+                                                    </span>
+
+                                                    @if (canManageEvent)
+                                                    {
+                                                        <details class="event-menu">
+                                                            <summary class="event-menu-trigger" aria-label="Flere valgmuligheder for event">&#8943;</summary>
+                                                            <div class="event-menu-dropdown">
+                                                                <a class="event-menu-item"
+                                                                   asp-page="/Events/UpdateEvent"
+                                                                   asp-route-eventId="@ev.Id"
+                                                                   asp-route-returnUrl="@eventReturnUrl">
+                                                                    Rediger
+                                                                </a>
+
+                                                                <div class="delete-confirm-wrapper">
+                                                                    <input type="checkbox"
+                                                                           id="@deleteModalId"
+                                                                           class="delete-confirm-toggle"
+                                                                           aria-hidden="true" />
+
+                                                                    <label for="@deleteModalId"
+                                                                           class="event-menu-item event-menu-item--danger">
+                                                                        Slet
+                                                                    </label>
+
+                                                                    <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="@deleteTitleId">
+                                                                        <div class="delete-modal-box">
+                                                                            <h3 id="@deleteTitleId" class="delete-modal-title">Slet event?</h3>
+                                                                            <p class="delete-modal-text">
+                                                                                Er du sikker på, at du vil slette dette event? Handlingen kan ikke fortrydes.
+                                                                            </p>
+
+                                                                            <div class="delete-modal-actions">
+                                                                                <label for="@deleteModalId" class="delete-btn delete-btn--cancel">
+                                                                                    Annuller
+                                                                                </label>
+
+                                                                                <form method="post"
+                                                                                      asp-page="/Events/EventDetails"
+                                                                                      asp-page-handler="DeleteEvent"
+                                                                                      asp-route-eventId="@ev.Id"
+                                                                                      asp-route-returnUrl="@eventsPageReturnUrl"
+                                                                                      class="delete-confirm-form">
+                                                                                    @Html.AntiForgeryToken()
+                                                                                    <button type="submit" class="delete-btn delete-btn--confirm">
+                                                                                        Bekræft
+                                                                                    </button>
+                                                                                </form>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </details>
                                                     }
                                                 </div>
-
-                                                <dialog id="image-dialog-@post.Id" class="lightbox">
-                                                    <div class="modal-content">
-                                                        <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
-                                                        <img class="modal-image" src="" alt="" />
-                                                        <button type="button" class="modal-nav next modal-next">&#10095;</button>
-                                                        <p class="image-caption"></p>
-                                                    </div>
-                                                </dialog>
                                             </div>
-                                        }
-                                    </div>
 
-                                    <div class="post-footer">
-                                        <div class="post-likes">
-                                            <form method="post" class="post-likes-actions">
-                                                <input type="hidden" name="postId" value="@post.Id" />
-                                                <input type="hidden" name="pageNumber" value="@Model.CurrentPage" />
-                                                @if (Model.LikedPostIds.Contains(post.Id))
+                                            <div class="event-body">
+                                                <a class="event-body-link"
+                                                   asp-page="/Events/EventDetails"
+                                                   asp-route-eventId="@ev.Id"
+                                                   aria-label="Se detaljer for @ev.Title"></a>
+
+                                                <h3 class="event-title">@ev.Title</h3>
+
+                                                <dl class="event-meta">
+                                                    <div class="event-meta-item">
+                                                        <dt>Tid:</dt>
+                                                        <dd>@ev.StartTime.ToString("d. MMM yyyy, HH:mm", danishCulture) – @ev.EndTime.ToString("HH:mm", danishCulture)</dd>
+                                                    </div>
+                                                    <div class="event-meta-item">
+                                                        <dt>Lokation:</dt>
+                                                        <dd>@ev.City.PostalCode @ev.City.Name</dd>
+                                                    </div>
+                                                    <div class="event-meta-item">
+                                                        <dt>Deltagere:</dt>
+                                                        <dd>@ev.Attendees.Count tilmeldte</dd>
+                                                    </div>
+                                                </dl>
+
+                                                @if (!string.IsNullOrWhiteSpace(ev.Description))
                                                 {
-                                                    <button class="solid-heart" type="submit"
-                                                            asp-page="/Feed"
-                                                            asp-route-returnUrl="@postReturnUrl"
-                                                            asp-page-handler="Unlike"></button>
+                                                    @if (ev.Description.Length > 250 * 1.1)
+                                                    {
+                                                        string shortenedText = ev.Description.Substring(0, 250);
+                                                        int lastSpace = shortenedText.LastIndexOf(" ");
+                                                        <p class="event-description">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="event-description">@ev.Description</p>
+                                                    }
                                                 }
-                                                else
+
+                                                @if (ev.Images.Count > 0)
                                                 {
-                                                    <button class="outline-heart" type="submit"
-                                                            asp-page="/Feed"
-                                                            asp-route-returnUrl="@postReturnUrl"
-                                                            asp-page-handler="Like"></button>
+                                                    <div class="gallery-container">
+                                                        <div class="event-image-gallery" id="event-image-gallery-@ev.Id">
+                                                            @for (int i = 0; i < ev.Images.Count; i++)
+                                                            {
+                                                                Image image = ev.Images[i];
+                                                                <button type="button"
+                                                                        class="image-card"
+                                                                        data-index="@i"
+                                                                        data-dialog="image-dialog-@ev.Id">
+                                                                    <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" loading="lazy" />
+                                                                </button>
+                                                            }
+                                                        </div>
+
+                                                        <dialog id="image-dialog-@ev.Id" class="lightbox">
+                                                            <div class="modal-content">
+                                                                <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                                                <img class="modal-image" src="" alt="" />
+                                                                <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                                                <p class="image-caption"></p>
+                                                            </div>
+                                                        </dialog>
+                                                    </div>
                                                 }
-                                            </form>
-                                            <p class="post-likes-count">@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
-                                        </div>
-                                        <a class="post-comments"
-                                           asp-page="/Posts/PostDetails"
-                                           asp-route-returnUrl="@postReturnUrl"
-                                           asp-route-postId="@post.Id"
-                                           asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
-                                    </div>
-                                </article>
-                            }
+                                            </div>
+
+                                            <div class="event-footer">
+                                                <a class="event-details-link"
+                                                   asp-page="/Events/EventDetails"
+                                                   asp-route-eventId="@ev.Id">
+                                                    Se mere
+                                                </a>
+                                            </div>
+                                        </article>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="no-posts-text">Ingen kommende oprettede events.</p>
+                        }
+
+                        <div class="profile-events-heading-row">
+                            <h2 class="profile-events-heading" id="events-deltager-i">Events du deltager i</h2>
+                            <span class="profile-events-divider" aria-hidden="true">|</span>
+                            <a href="#events-oprettede" class="profile-events-jump-link">Oprettede events</a>
                         </div>
-                    }
-                    else
-                    {
-                        <p class="no-posts-text">Du har ikke delt noget endnu - opret et opslag så dine venner kan lære dig bedre at kende!</p>
-                    }
+                        @if (profileEvents?.Attending != null && profileEvents.Attending.Count > 0)
+                        {
+                            <ul class="events">
+                                @foreach (var ev in profileEvents.Attending)
+                                {
+                                    <li>
+                                        <article class="event-card" id="event-@ev.Id">
+                                            <div class="event-header">
+                                                <a class="event-creator-link" asp-page="/Account/Profile/Index" asp-route-id="@ev.Creator.Id">
+                                                    <img class="event-creator-avatar"
+                                                         src="@(ev.Creator.ProfileImage != null
+                                                                                    ? $"/images/{ev.Creator.ProfileImage.Id}/{ev.Creator.ProfileImage.FileName}"
+                                                                                    : Url.Content("~/images/default-avatar.jpg"))"
+                                                         alt="@ev.Creator.DisplayName" />
+                                                    <p class="event-creator-name">@ev.Creator.DisplayName</p>
+                                                </a>
 
-                    @if (Model.TotalPages > 1)
-                    {
-                        <nav class="pagination-nav" aria-label="Sideskift">
-                            @if (Model.CurrentPage > 1)
-                            {
-                                <a class="pagination-link"
-                                   asp-page="/Account/Profile/Index"
-                                   asp-route-id="@Model.ProfileUserId"
-                                   asp-route-pageNumber="@(Model.CurrentPage - 1)">
-                                    Forrige
-                                </a>
-                            }
+                                                <div class="event-header-actions">
+                                                    <span class="event-badge @(ev.IsSponsored ? "event-badge--sponsored" : "event-badge--community")">
+                                                        @(ev.IsSponsored ? "Sponsoreret" : "Brugeroprettet")
+                                                    </span>
+                                                </div>
+                                            </div>
 
-                            @for (int i = 1; i <= Model.TotalPages; i++)
-                            {
-                                <a class="pagination-link @(i == Model.CurrentPage ? "is-active" : "")"
-                                   asp-page="/Account/Profile/Index"
-                                   asp-route-id="@Model.ProfileUserId"
-                                   asp-route-pageNumber="@i">
-                                    @i
-                                </a>
-                            }
+                                            <div class="event-body">
+                                                <a class="event-body-link"
+                                                   asp-page="/Events/EventDetails"
+                                                   asp-route-eventId="@ev.Id"
+                                                   aria-label="Se detaljer for @ev.Title"></a>
 
-                            @if (Model.CurrentPage < Model.TotalPages)
-                            {
-                                <a class="pagination-link"
-                                   asp-page="/Account/Profile/Index"
-                                   asp-route-id="@Model.ProfileUserId"
-                                   asp-route-pageNumber="@(Model.CurrentPage + 1)">
-                                    Næste
-                                </a>
-                            }
-                        </nav>
-                    }
-                </section>
+                                                <h3 class="event-title">@ev.Title</h3>
+
+                                                <dl class="event-meta">
+                                                    <div class="event-meta-item">
+                                                        <dt>Tid:</dt>
+                                                        <dd>@ev.StartTime.ToString("d. MMM yyyy, HH:mm", danishCulture) – @ev.EndTime.ToString("HH:mm", danishCulture)</dd>
+                                                    </div>
+                                                    <div class="event-meta-item">
+                                                        <dt>Lokation:</dt>
+                                                        <dd>@ev.City.PostalCode @ev.City.Name</dd>
+                                                    </div>
+                                                    <div class="event-meta-item">
+                                                        <dt>Deltagere:</dt>
+                                                        <dd>@ev.Attendees.Count tilmeldte</dd>
+                                                    </div>
+                                                </dl>
+
+                                                @if (!string.IsNullOrWhiteSpace(ev.Description))
+                                                {
+                                                    @if (ev.Description.Length > 250 * 1.1)
+                                                    {
+                                                        string shortenedText = ev.Description.Substring(0, 250);
+                                                        int lastSpace = shortenedText.LastIndexOf(" ");
+                                                        <p class="event-description">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="event-description">@ev.Description</p>
+                                                    }
+                                                }
+
+                                                @if (ev.Images.Count > 0)
+                                                {
+                                                    <div class="gallery-container">
+                                                        <div class="event-image-gallery" id="event-image-gallery-@ev.Id">
+                                                            @for (int i = 0; i < ev.Images.Count; i++)
+                                                            {
+                                                                Image image = ev.Images[i];
+                                                                <button type="button"
+                                                                        class="image-card"
+                                                                        data-index="@i"
+                                                                        data-dialog="image-dialog-@ev.Id">
+                                                                    <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" loading="lazy" />
+                                                                </button>
+                                                            }
+                                                        </div>
+
+                                                        <dialog id="image-dialog-@ev.Id" class="lightbox">
+                                                            <div class="modal-content">
+                                                                <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                                                <img class="modal-image" src="" alt="" />
+                                                                <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                                                <p class="image-caption"></p>
+                                                            </div>
+                                                        </dialog>
+                                                    </div>
+                                                }
+                                            </div>
+
+                                            <div class="event-footer">
+                                                <a class="event-details-link"
+                                                   asp-page="/Events/EventDetails"
+                                                   asp-route-eventId="@ev.Id">
+                                                    Se mere
+                                                </a>
+                                            </div>
+                                        </article>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="no-posts-text">Ingen kommende events tilmeldt.</p>
+                        }
+                    </section>
+                }
             </div>
         </div>
     </div>
