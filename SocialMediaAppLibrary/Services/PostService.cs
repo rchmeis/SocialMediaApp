@@ -21,6 +21,11 @@ namespace SocialMediaAppLibrary.Services
             _imageService = imageService;
         }
 
+        public async Task<HashSet<int>> GetLikedPostIdsAsync(int userId, List<int> postIds, CancellationToken cancellationToken)
+        {
+            return await _postRepository.GetLikedPostIdsAsync(userId, postIds, cancellationToken);
+        }
+
         /// <summary>
         /// Creates a new post and processes the associated image files, optimizing them and adding them to the post's Images collection.
         /// </summary>

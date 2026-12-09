@@ -9,6 +9,7 @@ namespace SocialMediaAppLibrary.Services.Interfaces
 {
     public interface IPostService
     {
+        public Task<HashSet<int>> GetLikedPostIdsAsync(int userId, List<int> postIds, CancellationToken cancellationToken);
         public Task<Post> CreateAsync(Post entity, List<IFormFile> formFiles, CancellationToken cancellationToken);
         public Task<Post> UpdateAsync(int id, Post entity, CancellationToken cancellationToken);
         public Task<Post> DeleteAsync(int id, CancellationToken cancellationToken);

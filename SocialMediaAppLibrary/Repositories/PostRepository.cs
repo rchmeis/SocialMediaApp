@@ -487,27 +487,6 @@ namespace SocialMediaAppLibrary.Repositories
             }
         }
 
-        public Post Delete(int id)
-        {
-            throw new NotImplementedException();
-        }
-        public List<Post> ReadAll()
-        {
-            throw new NotImplementedException();
-        }
-        public Post? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-        public Post Update(int id, Post entity)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Post Write(Post entity)
-        {
-            throw new NotImplementedException();
-        }
 
         /// <summary>
         /// Retrieves a list of posts for the news feed paginated based on the provided query options.
@@ -1507,5 +1486,46 @@ namespace SocialMediaAppLibrary.Repositories
             // Combine all conditions with AND to form the final WHERE clause
             return string.Join(" AND ", conditions);
         }
+
+        public async Task<HashSet<int>> GetLikedPostIdsAsync(int userId, List<int> postIds, CancellationToken cancellationToken)
+        {
+            var idList = postIds?.Distinct().ToList() ?? [];
+            var likedIds = new HashSet<int>();
+
+            if (idList.Count == 0)
+            {
+                return likedIds;
+            }
+
+            var paramNames = new List<string>(idList.Count);
+            for (var i = 0; i < idList.Count; i++)
+            {
+                paramNames.Add($"@p{i}");
+            }
+
+            string sql = $"""
+                SELECT post_id
+                FROM user_likes_post
+                WHERE user_id = @user_id
+                  AND post_id IN ({string.Join(", ", paramNames)});
+                """;
+
+            await using var connection = await _dbConnect.ConnectAsync(cancellationToken);       
+            await using var cmd = new MySqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("user_id", userId);
+            for (var i = 0; i < idList.Count; i++)
+            {
+                cmd.Parameters.AddWithValue(paramNames[i], idList[i]);
+            }
+
+            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                likedIds.Add(reader.GetInt32(0));
+            }
+
+            return likedIds;
+        }
     }
 }
+
