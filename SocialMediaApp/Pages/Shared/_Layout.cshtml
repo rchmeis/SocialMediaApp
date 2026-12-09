@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SocialMediaApp.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="@ViewData["ModuleCss"]" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <script defer type="module" src="~/js/form-helpers.js"></script>
     <script defer type="module" src="~/js/gallery-carousel.js"></script>
     <script defer type="module" src="~/js/burger-menu.js"></script>
@@ -46,7 +49,7 @@
                     </button>
                 }
 
-                <a class="header-brand" asp-page="@(User.Identity.IsAuthenticated ? "/Feed" : "/Index")">StudentHub</a>
+                <a class="header-brand" asp-page="/Index">StudentHub</a>
                 
                 @if (User.Identity?.IsAuthenticated == true)
                     {
@@ -103,10 +106,10 @@
                         {
                             // 3. WHEN USER IS LOGGED OUT (Show login and signup buttons)
                             <li class="header-auth-action">
-                                <a class="login-button" asp-page="/Account/SignIn">Login</a>
+                                <a class="login-button" asp-page="/Account/SignIn">Log ind</a>
                             </li>
                             <li class="header-auth-action">
-                                <a class="signup-button" asp-page="/Account/Signupflow/step1">Opret Bruger</a>
+                                <a class="signup-button" asp-page="/Account/Signupflow/step1">Opret bruger</a>
                             </li>
                         }
                     </ul>

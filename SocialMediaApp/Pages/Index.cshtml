@@ -3,10 +3,140 @@
 @{
     ViewData["Title"] = "Velkommen til StudentHub!";
     ViewData["ModuleCss"] = Url.Content("~/css/modules/index.css");
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <a asp-page="/Account/SignUpFlow/Step1">Opret bruger</a>
-</div>
+<div class="landing-page">
+    @* Hero Section *@
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="hero-badge">Fællesskab for studerende</span>
+            <h1 class="hero-title">Dit studieliv samlet ét sted</h1>
+            <p class="hero-subtitle">
+                Mød medstuderende fra din uddannelsesinstitution, find sociale events, køb og sælg studiebøger, og opdag relevante studiejobs!
+            </p>
 
+            <div class="hero-actions">
+                @if (isLoggedIn)
+                {
+                <a class="btn-hero-primary" asp-page="/Feed">Gå til dit feed</a>
+                <a class="btn-hero-secondary" asp-page="/Events/Index">Udforsk events</a>
+                }
+                else
+                {
+                <a class="btn-hero-primary" asp-page="/Account/SignupFlow/Step1">Opret bruger</a>
+                <a class="btn-hero-secondary" asp-page="/Account/SignIn">Log ind</a>
+                }
+            </div>
+
+            <p class="hero-note">Kun for verificerede studerende og uddannelsespartnere.</p>
+        </div>
+
+        @* Fake preview card *@
+        <div class="hero-preview">
+            <article class="preview-card">
+                <div class="preview-card-header">
+                    <img class="preview-avatar" src="~/images/default-avatar.jpg" alt="John Doe"></img>
+                    <div class="preview-author-meta">
+                        <span class="preview-author">John Doe</span>
+                        <span class="preview-time">6 timer siden</span>
+                    </div>
+                </div>
+                <p class="preview-title">Nogen der har styr på Git? 👨‍💻</p>
+                <p class="preview-text">
+                    Sidder med min gruppeopgave på 1. semester, og vi er helt lost på Git.
+                    Er der nogen der kan hjælpe os med at forstå, hvordan man laver branches og pull requests pls? 🥺😭
+                </p>
+                <div class="preview-footer">
+                    <span>67 likes</span>
+                    <span>21 kommentarer</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    @* Features Grid *@
+    <section class="features-section">
+        <div class="section-header">
+            <h2 id="features-heading" class="section-title">Alt hvad du har brug for i studietiden</h2>
+            <p class="section-subtitle">Bygget til at gøre hverdagen på studiet nemmere og mere social.</p>
+        </div>
+
+        <div class="features-grid">
+            <article class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3 class="feature-title">Feed & Netværk</h3>
+                <p class="feature-text">
+                    Følg med i opslag fra dit hold, din institution og andre studerende på tværs af fag og uddannelse i danmark. Del spørgsmål, og udvid dit faglige og sociale netværk!
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3 class="feature-title">Events & Offline Meets</h3>
+                <p class="feature-text">
+                    Find fredagsbarer, studiegrupper, underholdning og oplæg - eller opret dit eget event kun for din uddannelsesinstitution!
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3 class="feature-title">Bytte & Salg</h3>
+                <p class="feature-text">
+                    Køb brugte studiebøger billigt eller giv dine gamle bøger og udstyr videre til næste årgang!
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3 class="feature-title">Studiejobs</h3>
+                <p class="feature-text">
+                    Gennemse relevante studiejobs og praktikpladser fra verificerede virksomheder og organisationer, der søger netop din faglighed!
+                </p>
+            </article>
+        </div>
+    </section>
+
+    @* How It Works *@
+    <section class="steps-section">
+        <div class="section-header">
+            <h2 id="steps-heading" class="section-title">Kom i gang på få minutter</h2>
+        </div>
+
+        <ol class="steps-list">
+            <li class="step-item">
+                <span class="step-number">1</span>
+                <div class="step-body">
+                    <h3 class="step-title">Opret med studiemail</h3>
+                    <p class="step-text">Registrer dig med din studiemail, så vi kan matche dig med din uddannelsesinstitution!</p>
+                </div>
+            </li>
+
+            <li class="step-item">
+                <span class="step-number">2</span>
+                <div class="step-body">
+                    <h3 class="step-title">Tilpas din profil</h3>
+                    <p class="step-text">Tilføj en kort bio, vælg dine interesser og upload et profilbillede!</p>
+                </div>
+            </li>
+
+            <li class="step-item">
+                <span class="step-number">3</span>
+                <div class="step-body">
+                    <h3 class="step-title">Deltag i fællesskabet</h3>
+                    <p class="step-text">Udforsk feedet, tilmeld dig events, og skriv direkte med dine medstuderende!</p>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    @* Bottom CTA *@
+    @if (!isLoggedIn)
+    {
+    <section class="cta-banner">
+        <h2 class="cta-title">Klar til at møde dine medstuderende?</h2>
+        <p class="cta-subtitle">Opret en gratis profil på under fem minutter!</p>
+        <a class="btn-hero-primary" asp-page="/Account/SignupFlow/Step1">Kom i gang nu</a>
+    </section>
+    }
+</div>

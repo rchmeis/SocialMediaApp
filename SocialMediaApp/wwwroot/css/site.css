@@ -58,7 +58,7 @@ for details on configuring this project to bundle and minify static web assets. 
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Noto Sans", "Noto Color Emoji", sans-serif;
   line-height: 1.5;
 }
 
