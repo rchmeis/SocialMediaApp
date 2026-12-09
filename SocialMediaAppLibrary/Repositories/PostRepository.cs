@@ -163,7 +163,7 @@ namespace SocialMediaAppLibrary.Repositories
                 (                                                            -- Get the count of comments for the post
                     SELECT COUNT(*)
                     FROM comments c
-                    WHERE c.post_id = p.post_id
+                    WHERE c.post_id = p.post_id AND c.deleted_at IS NULL
                 ) AS comments_count,
 
                 u.user_id,

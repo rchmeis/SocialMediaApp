@@ -34,7 +34,7 @@ namespace SocialMediaApp
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
-                    options.LoginPath = "/Account/SignIn";
+                    options.LoginPath = "/sign-in";
                     options.LogoutPath = "/Account/SignOut";
                     //options.AccessDeniedPath = "/Account/AccessDenied";   //Not necessary because we're doing a redirect with appended query parameter
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
@@ -54,7 +54,7 @@ namespace SocialMediaApp
                     
                     options.Events.OnRedirectToAccessDenied = context =>    //redirects the user and appends a query parameter. The UI  can then display an error message upon redirect without disrupting the user by moving them to an error page.
                     {
-                        context.Response.Redirect("/Account/Profile/Index?accessDenied=true");
+                        context.Response.Redirect("/profile?accessDenied=true");
                         return Task.CompletedTask;
                     };
                 });
