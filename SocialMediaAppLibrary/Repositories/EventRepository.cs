@@ -1229,11 +1229,21 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             return rowsAffected > 0;
         }
 
-
+        /// <summary>
+        /// Retrieves upcoming events created by or attended by the specified profile, capped per group and topped up across both groups up to twice the page size.
+        /// </summary>
+        /// <param name="profileId">The identifier of the user profile whose created and attended upcoming events are retrieved.</param>
+        /// <param name="options">Pagination settings specifying the page number and per-group item cap.</param>
+        /// <param name="cancellationToken">A token to monitor for cancellation requests during asynchronous database operations.</param>
+        /// <returns>
+        /// A <see cref="GenericPaginatedResult{T}"/> containing a single <see cref="ProfileEventsViewModel"/> with populated <see cref="ProfileEventsViewModel.Created"/> and <see cref="ProfileEventsViewModel.Attending"/> lists.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is <see langword="null"/>.</exception>
+        /// <exception cref="Exception">Thrown when loading profile events from the database fails.</exception>
         public async Task<GenericPaginatedResult<ProfileEventsViewModel>> GetProfileEventsAsync(
-    int profileId,
-    PaginationOptions options,
-    CancellationToken cancellationToken)
+                int profileId,
+                PaginationOptions options,
+                CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(options);
 
@@ -1351,10 +1361,10 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             }
 
             var filterClauses = new List<string>
-    {
-        "e.end_time > @now",
-        "e.deleted_at IS NULL"
-    };
+            {
+                "e.end_time > @now",
+                "e.deleted_at IS NULL"
+            };
 
             if (onlyCreated)
             {
@@ -1380,59 +1390,59 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             }
 
             string sql = $"""
-        SELECT
-            -- Event
-            e.event_id,
-            e.title,
-            e.description,
-            e.start_time,
-            e.end_time,
-            e.is_sponsored,
-            e.created_at,
-            e.updated_at,
+                SELECT
+                    -- Event
+                    e.event_id,
+                    e.title,
+                    e.description,
+                    e.start_time,
+                    e.end_time,
+                    e.is_sponsored,
+                    e.created_at,
+                    e.updated_at,
 
-            -- Creator (UserSummary)
-            u.user_id,
-            COALESCE(
-                p.name_of_organization,
-                CONCAT_WS(' ', s.first_name, s.last_name)
-            ) AS creator_display_name,
+                    -- Creator (UserSummary)
+                    u.user_id,
+                    COALESCE(
+                        p.name_of_organization,
+                        CONCAT_WS(' ', s.first_name, s.last_name)
+                    ) AS creator_display_name,
 
-            -- Creator profile image
-            img.image_id,
-            img.file_name,
-            img.alt_text,
-            img.height,
-            img.width,
+                    -- Creator profile image
+                    img.image_id,
+                    img.file_name,
+                    img.alt_text,
+                    img.height,
+                    img.width,
 
-            -- City
-            c.city_id,
-            c.name AS city_name,
-            c.postal_code,
+                    -- City
+                    c.city_id,
+                    c.name AS city_name,
+                    c.postal_code,
 
-            -- Institute
-            i.institute_id,
-            i.name AS institute_name,
-            i.domain_name,
+                    -- Institute
+                    i.institute_id,
+                    i.name AS institute_name,
+                    i.domain_name,
 
-            -- Field of study
-            f.field_of_study_id,
-            f.name AS field_of_study_name
+                    -- Field of study
+                    f.field_of_study_id,
+                    f.name AS field_of_study_name
 
-        FROM events e
-        LEFT JOIN cities c ON e.city_id = c.city_id
-        LEFT JOIN institutes i ON e.institute_id = i.institute_id
-        LEFT JOIN fields_of_study f ON e.field_of_study_id = f.field_of_study_id
-        LEFT JOIN users u ON e.creator_id = u.user_id
-        LEFT JOIN students s ON u.user_id = s.user_id
-        LEFT JOIN partners p ON u.user_id = p.user_id
-        LEFT JOIN images img ON u.image_id = img.image_id
+                FROM events e
+                LEFT JOIN cities c ON e.city_id = c.city_id
+                LEFT JOIN institutes i ON e.institute_id = i.institute_id
+                LEFT JOIN fields_of_study f ON e.field_of_study_id = f.field_of_study_id
+                LEFT JOIN users u ON e.creator_id = u.user_id
+                LEFT JOIN students s ON u.user_id = s.user_id
+                LEFT JOIN partners p ON u.user_id = p.user_id
+                LEFT JOIN images img ON u.image_id = img.image_id
 
-        WHERE {string.Join("\n          AND ", filterClauses)}
+                WHERE {string.Join("\n          AND ", filterClauses)}
 
-        ORDER BY e.start_time ASC, e.event_id ASC
-        LIMIT @limit OFFSET @offset
-        """;
+                ORDER BY e.start_time ASC, e.event_id ASC
+                LIMIT @limit OFFSET @offset
+                """;
 
             var events = new List<Event>();
             var eventsById = new Dictionary<int, Event>();
@@ -1546,26 +1556,26 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
 
             // Load attendees for the fetched events
             string sqlAttendees = $"""
-        SELECT
-            uae.event_id,
-            u.user_id,
-            COALESCE(
-                p.name_of_organization,
-                CONCAT_WS(' ', s.first_name, s.last_name)
-            ) AS display_name,
-            img.image_id,
-            img.file_name,
-            img.alt_text,
-            img.height,
-            img.width
-        FROM user_attends_event uae
-        JOIN users u ON uae.user_id = u.user_id
-        LEFT JOIN partners p ON u.user_id = p.user_id
-        LEFT JOIN students s ON u.user_id = s.user_id
-        LEFT JOIN images img ON u.image_id = img.image_id
-        WHERE uae.event_id IN ({inClause})
-          AND u.deleted_at IS NULL
-        """;
+                    SELECT
+                        uae.event_id,
+                        u.user_id,
+                        COALESCE(
+                            p.name_of_organization,
+                            CONCAT_WS(' ', s.first_name, s.last_name)
+                        ) AS display_name,
+                        img.image_id,
+                        img.file_name,
+                        img.alt_text,
+                        img.height,
+                        img.width
+                    FROM user_attends_event uae
+                    JOIN users u ON uae.user_id = u.user_id
+                    LEFT JOIN partners p ON u.user_id = p.user_id
+                    LEFT JOIN students s ON u.user_id = s.user_id
+                    LEFT JOIN images img ON u.image_id = img.image_id
+                    WHERE uae.event_id IN ({inClause})
+                      AND u.deleted_at IS NULL
+                    """;
 
             await using (var commandAttendees = new MySqlCommand(sqlAttendees, connection))
             {
@@ -1614,18 +1624,18 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
 
             // Load images for the fetched events
             string sqlImages = $"""
-        SELECT
-            ei.event_id,
-            img.image_id,
-            img.file_name,
-            img.alt_text,
-            img.height,
-            img.width
-        FROM event_images ei
-        JOIN images img ON ei.image_id = img.image_id
-        WHERE ei.event_id IN ({inClause})
-        ORDER BY img.image_id
-        """;
+                    SELECT
+                        ei.event_id,
+                        img.image_id,
+                        img.file_name,
+                        img.alt_text,
+                        img.height,
+                        img.width
+                    FROM event_images ei
+                    JOIN images img ON ei.image_id = img.image_id
+                    WHERE ei.event_id IN ({inClause})
+                    ORDER BY img.image_id
+                    """;
 
             await using (var commandImages = new MySqlCommand(sqlImages, connection))
             {
