@@ -75,13 +75,13 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             if (string.IsNullOrEmpty(userAuth.Email))
             {
                 TempData["Error"] = "Start forfra med at oprette din bruger.";
-                return RedirectToPage("Step1");
+                return RedirectToPage("/Account/SignupFlow/Step1");
             }
 
             // Already saved (back button)
             if (userAuth.Id != 0)
             {
-                return RedirectToPage("Step3");
+                return RedirectToPage("/Account/SignupFlow/Step3");
             }
 
             
@@ -91,7 +91,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             if (duplicates.EmailExists || duplicates.UsernameExists)
             {
                 TempData["Error"] = "Brugernavn eller Email allerede taget, prøv igen";
-                return RedirectToPage("Step1");
+                return RedirectToPage("/Account/SignupFlow/Step1");
             }
 
             var verification = HttpContext.Session.GetVerificationCode();
@@ -127,13 +127,13 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             if (string.IsNullOrEmpty(userAuth.Email))
             {
                 TempData["Error"] = "Start forfra med at oprette din bruger.";
-                return RedirectToPage("Step1");
+                return RedirectToPage("/Account/SignupFlow/Step1");
             }
 
             // Already saved (back button / double submit)
             if (userAuth.Id != 0)
             {
-                return RedirectToPage("Step3");
+                return RedirectToPage("/Account/SignupFlow/Step3");
             }
             
             userEmail = MaskEmail(userAuth.Email);
@@ -160,13 +160,13 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             catch (Exception ex) when (ex.InnerException is MySqlException { Number: 1062 })
             {
                 TempData["Error"] = "Brugernavn eller Email allerede taget, prøv igen";
-                return RedirectToPage("Step1");
+                return RedirectToPage("/Account/SignupFlow/Step1");
             }
 
             HttpContext.Session.SetUserAuthentication(userAuth);   // keeps the Id for Step 3
             HttpContext.Session.Remove(SessionKeys.VerificationCode);
 
-            return RedirectToPage("Step3");
+            return RedirectToPage("/Account/SignupFlow/Step3");
         }
 
         /// <summary>
@@ -184,7 +184,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             if (string.IsNullOrEmpty(userAuth.Email))
             {
                 TempData["Error"] = "Start forfra med at oprette din bruger.";
-                return RedirectToPage("Step1");
+                return RedirectToPage("/Account/SignupFlow/Step1");
             }
 
             int wait = _verificationService.GetSecondsUntilResend(userAuth.Email);
@@ -201,7 +201,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             _verificationService.ResetAttempts(userAuth.Email);
             _verificationService.StartResendTimer(userAuth.Email);
 
-            return RedirectToPage("Step2");
+            return RedirectToPage("/Account/SignupFlow/Step2");
         }
 
         /// <summary>

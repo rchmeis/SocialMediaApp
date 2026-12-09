@@ -1,55 +1,50 @@
 ﻿@page "/posts/new"
 @model SocialMediaApp.Pages.Posts.CreatePostModel
 @{
+    ViewData["Title"] = "Opret nyt opslag";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/posts/create-post.css");
+    string safeReturnUrl = (!string.IsNullOrWhiteSpace(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl))
+        ? Model.ReturnUrl
+        : "/feed";
 }
 
-<style>
-    .create-post-form {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
+<section class="create-post-page">
+    <h1>Opret nyt opslag</h1>
 
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
+    <form method="post" class="create-post-form" enctype="multipart/form-data">
+        <div asp-validation-summary="All"></div>
 
-    .post-content {
-        min-height: 6rem;
-        max-height: 10rem;
-        padding: 0.5rem;
-    }
-</style>
-@* ^ Temporary styling so it doesn't look ugly ^ *@
-
-<form method="post" class="create-post-form" enctype="multipart/form-data">
-    <div><span asp-validation-summary="All"></span></div>
-    <div>
         <!-- [ÆNDRING] Bevarer ReturnUrl gennem POST-requestet -->
         <input type="hidden" asp-for="ReturnUrl" />
+
+        <div class="field">
+            <label asp-for="PostTitle">Valgfri titel</label>
+            <input asp-for="PostTitle" type="text" maxlength="63" />
+            <span class="character-counter"></span>
+            <span asp-validation-for="PostTitle"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="PostContent">Indhold</label>
+            <textarea asp-for="PostContent" class="post-content" placeholder="@Model.RandomizedPlaceholder" maxlength="2000" required></textarea>
+            <span class="character-counter"></span>
+            <span asp-validation-for="PostContent"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="PostImages">Vedhæft billeder (maks 4)</label>
+            <input asp-for="PostImages" class="image-files" type="file" accept=".jpg, .jpeg, .png, .webp" multiple />
+            <ul class="image-preview-list"></ul>
+            <span asp-validation-for="PostImages"></span>
+        </div>
+
+        <button type="submit">Del opslag</button>
+    </form>
+
+    <div class="footer-links">
+        <p><a href="@safeReturnUrl">Annuller og gå tilbage</a></p>
     </div>
-    <div class="form-group">
-        <label asp-for="PostTitle">Valgfri titel</label>
-        <input asp-for="PostTitle" type="text" maxlength="63"/>
-        <span class="character-counter"></span>
-        <span asp-validation-for="PostTitle"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="PostContent">Indhold</label>
-        <textarea asp-for="PostContent" class="post-content" placeholder="@Model.RandomizedPlaceholder" maxlength="2000" required></textarea>
-        <span class="character-counter"></span>
-        <span asp-validation-for="PostContent"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="PostImages">Vedhæft billeder (maks 4)</label>
-        <input asp-for="PostImages" class="image-files" type="file" accept=".jpg, .jpeg, .png, .webp" multiple />
-        <ul class="image-preview-list"></ul>
-        <span asp-validation-for="PostImages"></span>
-    </div>
-    <button type="submit">Del opslag</button>
-</form>
+</section>
 
 <template id="image-preview-template">
     <li>

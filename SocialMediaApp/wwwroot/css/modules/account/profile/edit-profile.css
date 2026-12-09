@@ -1,0 +1,211 @@
+.edit-profile-page {
+  max-width: 32rem;
+  margin: 2rem auto;
+  color: var(--color-foreground);
+
+  @media (max-width: 768px) {
+    margin: 1rem auto;
+  }
+}
+
+
+.edit-profile-title {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.edit-profile-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   Read-Only Account Info
+   ========================================================== */
+
+.account-readonly-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.875rem 1rem;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.5rem;
+}
+
+.readonly-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.readonly-label {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.readonly-value {
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-foreground);
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ==========================================================
+   Form Fields
+   ========================================================== */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.form-input,
+.form-textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  font-family: inherit;
+  font-size: 1rem;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  transition: border-color 0.15s;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+}
+
+.form-textarea {
+  min-height: 6.5rem;
+  max-height: 16rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ==========================================================
+   Interests Pill Selector
+   ========================================================== */
+
+.interests-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.interest-option {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  margin-bottom: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.interest-option:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-foreground);
+}
+
+.interest-option:has(.interest-checkbox:checked) {
+  background-color: var(--color-secondary-subtle);
+  border-color: var(--color-secondary-border);
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.interest-option:has(.interest-checkbox:focus-visible) {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.interest-checkbox {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================
+   Submit & Validation
+   ========================================================== */
+
+.btn-submit {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.375rem;
+  background: var(--color-accent);
+  color: var(--color-foreground);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.25rem;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-submit:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-border);
+}
+
+.validation-summary-errors {
+  background: var(--color-danger);
+  color: var(--color-surface);
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.validation-summary-errors ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.field-error,
+.field-validation-error,
+.text-danger {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.footer-links {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  color: var(--color-foreground);
+}
+
+.footer-link-row {
+  margin: 0.375rem 0;
+}
+
+.footer-link {
+  color: var(--color-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}

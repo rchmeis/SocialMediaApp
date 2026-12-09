@@ -1,0 +1,125 @@
+.signup-step {
+  max-width: 32rem;
+  margin: 2rem auto;
+  font-family: sans-serif;
+  padding: 1rem;
+}
+
+.signup-step .step-indicator {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+
+.signup-step h1 {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.signup-step .field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.signup-step label {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.signup-step input[type="text"],
+.signup-step input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]) {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+}
+
+.signup-step input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+}
+
+.signup-step fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem 0;
+}
+
+.signup-step legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.signup-step .radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.signup-step .radio-option:last-of-type {
+  margin-bottom: 0.25rem;
+}
+
+.signup-step .radio-option label {
+  font-weight: 400;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.signup-step button {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--color-secondary);
+  border-radius: 0.375rem;
+  background: var(--color-secondary);
+  color: var(--color-surface);
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 0.25rem;
+}
+
+.signup-step button:hover {
+  background: var(--color-secondary-subtle);
+  color: var(--color-secondary);
+  border-color: var(--color-secondary-border);
+}
+
+.signup-step button.btn-secondary {
+  background: var(--color-surface-subtle);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+  margin-top: 0.5rem;
+}
+
+.signup-step button.btn-secondary:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+}
+
+.signup-step .validation-summary-errors {
+  background: var(--color-danger);
+  color: var(--color-surface);
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.signup-step .validation-summary-errors ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.signup-step .field-error,
+.signup-step .field-validation-error {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}

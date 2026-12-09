@@ -1,0 +1,238 @@
+.thread-page-shell {
+  width: 100%;
+  min-height: 85vh;
+  background-color: #f6f6f4;
+  box-sizing: border-box;
+}
+
+.thread-header-bar {
+  width: 100%;
+  background-color: #56b837;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.thread-header-inner {
+  width: 720px;
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.thread-back-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: #fafaf8;
+  color: #111111;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.thread-back-link:hover {
+  background-color: #ffffff;
+}
+
+.thread-partner-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.thread-header-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #fafaf8;
+  flex-shrink: 0;
+}
+
+.thread-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thread-main {
+  padding: 0 20px 32px 20px;
+  box-sizing: border-box;
+}
+
+.thread-container {
+  width: 720px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 20px 18px 24px 18px;
+  border-left: 1px solid #deded9;
+  border-right: 1px solid #deded9;
+  box-sizing: border-box;
+}
+
+.thread-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.thread-page-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid #deded9;
+  color: #111111;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.thread-page-btn:hover {
+  background-color: #fafaf8;
+}
+
+.thread-page-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: #56b837;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.message-row--incoming {
+  justify-content: flex-start;
+}
+
+.message-row--outgoing {
+  justify-content: flex-end;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #fafaf8;
+  border: 1px solid #deded9;
+  flex-shrink: 0;
+}
+
+.message-bubble {
+  max-width: 72%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.message-bubble--incoming {
+  background-color: #ffffff;
+  border: 1px solid #deded9;
+  color: #111111;
+  border-bottom-left-radius: 4px;
+}
+
+.message-bubble--outgoing {
+  background-color: color-mix(in srgb, var(--color-secondary, #2563eb) 16%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--color-secondary, #2563eb) 35%, #deded9);
+  color: #111111;
+  border-bottom-right-radius: 4px;
+}
+
+.message-content {
+  margin: 0 0 4px 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-meta {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.message-row--outgoing .message-meta {
+  text-align: right;
+}
+
+.thread-empty-text {
+  text-align: center;
+  color: #333333;
+  padding: 28px 16px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.thread-compose-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #deded9;
+}
+
+.thread-compose-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #deded9;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.thread-compose-input:focus {
+  outline: 2px solid #56b837;
+  outline-offset: 1px;
+}
+
+.thread-compose-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #56b837;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.thread-compose-btn:hover {
+  background-color: #469c2b;
+}

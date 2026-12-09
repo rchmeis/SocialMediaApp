@@ -2,94 +2,185 @@
 @model SocialMediaApp.Pages.Events.IndexModel
 @using SocialMediaAppLibrary.Models
 @{
+    ViewData["Title"] = "Events";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/events/index.css");
+    IFormatProvider danishCulture = new System.Globalization.CultureInfo("da-DK");
 }
 
-<div>
-    
+<section class="section">
+    <div class="events-create">
+        <a class="create-event-link" asp-page="/Events/CreateEvent">
+            Opret et nyt event
+        </a>
+    </div>
+
     @if (Model.UpcommingEvents.TotalCount == 0)
     {
-        @if (Model.EventFilter == 1)
-        {
-            <p>Der er ingen kommende events lige nu. Opret det første!</p>
-            <a asp-page="/Events/CreateEvent">Opret event</a>
-        }
-        else
-        {
-            <p>Der er ingen events, der passer til dit filter.</p>
-        }
+        <div class="no-events-found">
+            @if (Model.EventFilter == 1)
+            {
+                <p class="empty-events-message">Der er ingen kommende events lige nu. Opret det første!</p>
+                <a asp-page="/Events/CreateEvent">Opret event</a>
+            }
+            else
+            {
+                <p class="empty-events-message">Der er ingen events, der passer til dit filter.</p>
+                <a asp-page="/Events/Index" asp-route-eventFilter="1">Vis alle events</a>
+            }
+        </div>
     }
     else
     {
-        
-        <a class="dropdown-item" asp-page="/Events/CreateEvent">Opret event</a>
-        
-        @foreach (Event upcommingEvent in @Model.UpcommingEvents.Items)
-        {
-            <div id="event-@upcommingEvent.Id">
-            
-                <!-- Event Image(s) -->
-                <div>
-                    @foreach (Image? image in @upcommingEvent.Images)
-                    {
-                        <img src="/images/@image.Id/@image.FileName"/>
-                    }
-                </div>
-            
-                <div>
-                    <h3>@upcommingEvent.Title</h3>
-                    <p>Tid: @upcommingEvent.StartTime - @upcommingEvent.EndTime</p>
-                    <p>Lokation: @upcommingEvent.City.PostalCode: @upcommingEvent.City.Name</p>
-                    <p>Beskrivelse: @upcommingEvent.Description</p>
-                    <p>Antal tilmedlte: @upcommingEvent.Attendees.Count deltagere</p>
-                    <p>Oprettet af @upcommingEvent.Creator.DisplayName</p>
-                    
-                    @if (!upcommingEvent.IsSponsored)
-                    {
-                        <p>Brugeroprettet event</p> 
-                    }
-                    
-                    
-                    @if (Model.IsAttendingEvent(upcommingEvent.Id))
-                    {
-                        <p>Du er tilmeldt!</p>
-                        <form method="post"
-                              asp-page="/Events/EventDetails"
-                              asp-route-eventId="@upcommingEvent.Id"
-                              asp-page-handler="Unregister"
-                              asp-route-returnUrl="@($"{Url.Page("/Events/Index", new {pagenumber = Model.UpcommingEvents.PageNumber})}#event-{upcommingEvent.Id}")">
-                            <button type="submit">Afmeld</button>
-                        </form>
-                    }
-                    else 
-                    {
-                        <p>Du er ikke tilmeldt!</p>
-                        if (Model.CanRegisterFor(upcommingEvent))
-                        {
-                            <form method="post"
-                                  asp-page="/Events/EventDetails"
-                                  asp-route-eventId="@upcommingEvent.Id"
-                                  asp-page-handler="Register"
-                                  asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber })}#event-{upcommingEvent.Id}")">
-                                <button type="submit">Tilmeld</button>
-                            </form>
-                        }                     
-                    }
-                
-                    <a asp-page="/Events/EventDetails" asp-route-eventId="@upcommingEvent.Id">Se Mere</a>
-                </div>
-            </div>
-        }
-    
-        @if (@Model.UpcommingEvents.PageNumber > 1)
-        {
-            <a asp-page="/Events/Index" asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber - 1)" asp-route-eventFilter="@Model.EventFilter">Gå tilbage</a>
-        }
-    
-        @if (@Model.UpcommingEvents.HasMore)
-        {
-            <a asp-page="/Events/Index" asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber + 1)" asp-route-eventFilter="@Model.EventFilter">Gå til næste side</a>
-        }
-    
-        <p> Page @Model.UpcommingEvents.PageNumber</p>   
+        <ul class="events">
+            @foreach (Event upcommingEvent in @Model.UpcommingEvents.Items)
+            {
+                <li>
+                    <article class="event-card" id="event-@upcommingEvent.Id">
+                        <div class="event-header">
+                            <a class="event-creator-link" asp-page="/Account/Profile/Index" asp-route-id="@upcommingEvent.Creator.Id">
+                                <img
+                                    class="event-creator-avatar"
+                                    src="@(upcommingEvent.Creator.ProfileImage != null
+                                        ? $"/images/{upcommingEvent.Creator.ProfileImage.Id}/{upcommingEvent.Creator.ProfileImage.FileName}"
+                                        : Url.Content("~/images/default-avatar.jpg"))"
+                                    alt="@upcommingEvent.Creator.DisplayName"
+                                />
+                                <p class="event-creator-name">@upcommingEvent.Creator.DisplayName</p>
+                            </a>
+
+                            <span class="event-badge @(upcommingEvent.IsSponsored ? "event-badge--sponsored" : "event-badge--community")">
+                                @(upcommingEvent.IsSponsored ? "Sponsoreret" : "Brugeroprettet")
+                            </span>
+                        </div>
+
+                        <div class="event-body">
+                            <a class="event-body-link" asp-page="/Events/EventDetails" asp-route-eventId="@upcommingEvent.Id" aria-label="Se detaljer for @upcommingEvent.Title"></a>
+
+                            <h3 class="event-title">@upcommingEvent.Title</h3>
+
+                            <dl class="event-meta">
+                                <div class="event-meta-item">
+                                    <dt>Tid:</dt>
+                                    <dd>@upcommingEvent.StartTime.ToString("d. MMM yyyy, HH:mm", danishCulture) – @upcommingEvent.EndTime.ToString("HH:mm", danishCulture)</dd>
+                                </div>
+                                <div class="event-meta-item">
+                                    <dt>Lokation:</dt>
+                                    <dd>@upcommingEvent.City.PostalCode @upcommingEvent.City.Name</dd>
+                                </div>
+                                <div class="event-meta-item">
+                                    <dt>Deltagere:</dt>
+                                    <dd>@upcommingEvent.Attendees.Count tilmeldte</dd>
+                                </div>
+                            </dl>
+
+                            @if (!string.IsNullOrWhiteSpace(upcommingEvent.Description))
+                            {
+                                @if (upcommingEvent.Description.Length > 250 * 1.1)
+                                {
+                                    string shortenedText = upcommingEvent.Description.Substring(0, 250);
+                                    int lastSpace = shortenedText.LastIndexOf(" ");
+                                    <p class="event-description">@(lastSpace > 0 ? shortenedText.Substring(0, lastSpace) : shortenedText)... <span>Læs mere</span></p>
+                                }
+                                else
+                                {
+                                    <p class="event-description">@upcommingEvent.Description</p>
+                                }
+                            }
+
+                            @* Event Image(s) *@
+                            @if (upcommingEvent.Images.Count > 0)
+                            {
+                                <div class="gallery-container">
+                                    <div class="event-image-gallery" id="event-image-gallery-@upcommingEvent.Id">
+                                        @for (int i = 0; i < upcommingEvent.Images.Count; i++)
+                                        {
+                                            Image image = upcommingEvent.Images[i];
+                                            <button
+                                                type="button"
+                                                class="image-card"
+                                                data-index="@i"
+                                                data-dialog="image-dialog-@upcommingEvent.Id">
+                                                <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" loading="lazy" />
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <dialog id="image-dialog-@upcommingEvent.Id" class="lightbox">
+                                        <div class="modal-content">
+                                            <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                            <img class="modal-image" src="" alt="" />
+                                            <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                            <p class="image-caption"></p>
+                                        </div>
+                                    </dialog>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="event-footer">
+                            <div class="event-attendance">
+                                @if (Model.IsAttendingEvent(upcommingEvent.Id))
+                                {
+                                    <span class="attendance-status attendance-status--attending">Du er tilmeldt</span>
+                                    <form method="post"
+                                          asp-page="/Events/EventDetails"
+                                          asp-route-eventId="@upcommingEvent.Id"
+                                          asp-page-handler="Unregister"
+                                          asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber, eventFilter = Model.EventFilter })}#event-{upcommingEvent.Id}")">
+                                        <button type="submit" class="btn-event btn-event--unregister">Afmeld</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="attendance-status">Ikke tilmeldt</span>
+                                    @if (Model.CanRegisterFor(upcommingEvent))
+                                    {
+                                        <form method="post"
+                                              asp-page="/Events/EventDetails"
+                                              asp-route-eventId="@upcommingEvent.Id"
+                                              asp-page-handler="Register"
+                                              asp-route-returnUrl="@($"{Url.Page("/Events/Index", new { pagenumber = Model.UpcommingEvents.PageNumber, eventFilter = Model.EventFilter })}#event-{upcommingEvent.Id}")">
+                                            <button type="submit" class="btn-event btn-event--register">Tilmeld</button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+
+                            <a class="event-details-link" asp-page="/Events/EventDetails" asp-route-eventId="@upcommingEvent.Id">Se mere</a>
+                        </div>
+                    </article>
+                </li>
+            }
+        </ul>
+
+        <nav class="events-pagination" aria-label="Sideinddeling">
+            @if (Model.UpcommingEvents.PageNumber > 1)
+            {
+                <a class="pagination-button"
+                   asp-page="/Events/Index"
+                   asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber - 1)"
+                   asp-route-eventFilter="@Model.EventFilter"
+                   aria-label="Forrige side">&#10094;</a>
+            }
+            else
+            {
+                <span class="pagination-button">&#10094;</span>
+            }
+
+            <span>Side @Model.UpcommingEvents.PageNumber</span>
+
+            @if (Model.UpcommingEvents.HasMore)
+            {
+                <a class="pagination-button"
+                   asp-page="/Events/Index"
+                   asp-route-pageNumber="@(Model.UpcommingEvents.PageNumber + 1)"
+                   asp-route-eventFilter="@Model.EventFilter"
+                   aria-label="Næste side">&#10095;</a>
+            }
+            else
+            {
+                <span class="pagination-button">&#10095;</span>
+            }
+        </nav>
     }
-</div>
+</section>

@@ -1,60 +1,78 @@
-﻿@page
+﻿@page "/profile/edit"
 @model SocialMediaApp.Pages.Account.Profile.EditProfileModel
 @using SocialMediaAppLibrary.Models
 @using SocialMediaAppLibrary.Repositories
 @using System.Security.Claims
 @{
+    ViewData["Title"] = "Rediger Profil";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/account/profile/edit-profile.css");
 }
 
-<div>
-    
-    <a href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Page("/Feed"))">Annuller</a>
-    
-    <form method="post">
+<section class="edit-profile-page">
+    <h1 class="edit-profile-title">Rediger profil</h1>
+
+    <form method="post" class="edit-profile-form">
+        <div asp-validation-summary="All"></div>
 
         <!-- This section can only be seen, not edited! -->
-        <div>
-            <p>Brugernavn:</p>
-            <p>@Model.UserName</p>
+        <dl class="account-readonly-info">
+            <div class="readonly-row">
+                <dt class="readonly-label">Brugernavn</dt>
+                <dd class="readonly-value">@@@Model.UserName</dd>
+            </div>
+            <div class="readonly-row">
+                <dt class="readonly-label">E-Mail</dt>
+                <dd class="readonly-value">@Model.Email</dd>
+            </div>
+            <div class="readonly-row">
+                <dt class="readonly-label">Institut</dt>
+                <dd class="readonly-value">@Model.InstituteName</dd>
+            </div>
+        </dl>
+
+        <div class="form-field">
+            <label asp-for="Input.FirstName" class="form-label">Fornavn</label>
+            <input asp-for="Input.FirstName" type="text" class="form-input" required />
+            <span asp-validation-for="Input.FirstName" class="field-error"></span>
         </div>
 
-        <div>
-            <p>E-Mail:</p>
-            <p>@Model.Email</p>
+        <div class="form-field">
+            <label asp-for="Input.LastName" class="form-label">Efternavn</label>
+            <input asp-for="Input.LastName" type="text" class="form-input" required />
+            <span asp-validation-for="Input.LastName" class="field-error"></span>
         </div>
 
-        <div>
-            <p>Institut:</p>
-            <p>@Model.InstituteName</p>
-        </div>
-        <!-- -->
-
-        <div>
-            <label asp-for="@Model.Input.FirstName">Navn</label>
-            <input asp-for="@Model.Input.FirstName" type="text"/>
+        <div class="form-field">
+            <label asp-for="Input.Bio" class="form-label">Bio</label>
+            <textarea asp-for="Input.Bio" rows="5" class="form-textarea"></textarea>
+            <span asp-validation-for="Input.Bio" class="field-error"></span>
         </div>
 
-        <div>
-            <label asp-for="@Model.Input.LastName">Efternavn</label>
-            <input asp-for="@Model.Input.LastName" type="text"/>
-        </div>
-
-        <div>
-            <label asp-for="@Model.Input.LastName">Bio</label>
-            <textarea asp-for="Input.Bio" rows="5"></textarea>
-        </div>
-
-        <div>
-            @foreach (Interest interest in Model.AllInterests)
-            {
-                <label>
-                    <input type="checkbox" name="SelectedInterestIds" value="@interest.Id" checked="@Model.SelectedInterestIds.Contains(interest.Id)"/>
-                    @interest.Name
+        <div class="form-field">
+            <span class="form-label">Interesser</span>
+            <div class="interests-selector">
+                @foreach (Interest interest in Model.AllInterests)
+                {
+                <label class="interest-option">
+                    <input
+                        type="checkbox"
+                        class="interest-checkbox"
+                        name="SelectedInterestIds"
+                        value="@interest.Id"
+                        checked="@Model.SelectedInterestIds.Contains(interest.Id)"
+                    />
+                    <span>@interest.Name</span>
                 </label>
-            }
+                }
+            </div>
         </div>
-        
-        <button type="submit">Gem</button>
 
+        <button type="submit" class="btn-submit">Gem ændringer</button>
     </form>
-</div>
+
+    <div class="footer-links">
+        <p class="footer-link-row">
+            <a class="footer-link" href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Page("/Account/Profile/Index"))">Annuller</a>
+        </p>
+    </div>
+</section>

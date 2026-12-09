@@ -1,51 +1,96 @@
-﻿@page
+﻿@page "/onboarding/step-3"
 @model SocialMediaApp.Pages.Account.OnboardingFlow.Step3Model
 @using SocialMediaAppLibrary.Models
 @{
+    ViewData["Title"] = "Trin 3";
+    ViewData["ModuleCss"] = Url.Content("~/css/modules/account/onboarding-flow/step3.css");
 }
 
-<div class="container">
-    
-    <h1>Onboarding: Trin 3/3</h1>
-    
-    <!-- Input image here once step 2 is done to see how the image is handled!-->
-    <div class="image">
-        @if (Model.ProfilePicture is not null)
-        {
-            <img src="data:image/webp;base64,@Convert.ToBase64String(Model.ProfilePicture.ImageData)"
-                 alt="@Model.ProfilePicture.AltText" />
-        }
-        else
-        {
-            <img src="~/images/default-avatar.png" alt="Standard profilbillede" />
-        }
-    </div>
-    <!-- ......................... -->
-    
-    <p>Din profil er klar! Udforsk feedet og find nye forbindelser, eller tjek events for at se, om der sker noget sjovt.</p>
-    
-    <button class="button" asp-page="/Feed">Gå til feed</button>
-    <button class="button" asp-page="/Events/Index">Se Events</button>
+<section class="onboarding-complete-card">
+    <div class="profile-banner"></div>
 
-    <div>
-        <h3>Studenter info:</h3>
-        
-        <span>Fornavn: @Model.student.FirstName</span>
-        <span>Efternavn: @Model.student.LastName</span>
-        <span>Brugernavn: @Model.userAuth.Username</span>
-        <span>Institut: @Model.student.FirstName</span>
-        <span>Uddanelse: @Model.student.FirstName</span>
-        <span>Bio: @Model.student.Bio</span>
+    <div class="profile-content">
+        <div class="avatar-overlap-wrap">
+            @if (Model.ProfilePicture is not null)
+            {
+                <img class="avatar-round"
+                     src="data:image/webp;base64,@Convert.ToBase64String(Model.ProfilePicture.ImageData)"
+                     alt="@(string.IsNullOrWhiteSpace(Model.ProfilePicture.AltText) ? "Profilbillede" : Model.ProfilePicture.AltText)" />
+            }
+            else
+            {
+                <img class="avatar-round"
+                     src="~/images/default-avatar.jpg"
+                     alt="Standard profilbillede" />
+            }
+        </div>
 
-        <span>Interesser:</span>
-        @foreach (String interest in @Model.student.Interests)
-        {
-            <span>@interest</span>
-        }
-        
-        <button class="button" asp-page="/Account/Profile/EditProfile">Rediger profil</button>
+        <div class="header-copy">
+            <p class="step-indicator">Trin 3 af 3</p>
+            <h1 class="step-title">Din profil er klar!</h1>
+            <p class="subtitle">
+                Udforsk feedet og find nye forbindelser, eller tjek events for at se, om der sker noget sjovt.
+            </p>
+        </div>
+
+        <div class="primary-actions">
+            <a class="btn-primary" asp-page="/Feed">Gå til feed</a>
+            <a class="btn-secondary" asp-page="/Events/Index">Se events</a>
+        </div>
+
+        <hr class="section-divider" />
+
+        <div class="summary-section">
+            <div class="summary-header">
+                <h2 class="summary-title">Studenterinfo</h2>
+                <a class="edit-profile-link" asp-page="/Account/Profile/EditProfile">Rediger profil</a>
+            </div>
+
+            <dl class="summary-list">
+                <div class="summary-row">
+                    <dt class="summary-label">Fornavn</dt>
+                    <dd class="summary-value">@Model.student.FirstName</dd>
+                </div>
+                <div class="summary-row">
+                    <dt class="summary-label">Efternavn</dt>
+                    <dd class="summary-value">@Model.student.LastName</dd>
+                </div>
+                <div class="summary-row">
+                    <dt class="summary-label">Brugernavn</dt>
+                    <dd class="summary-value">@@@Model.userAuth.Username</dd>
+                </div>
+                <div class="summary-row">
+                    <dt class="summary-label">Institut</dt>
+                    <dd class="summary-value">@Model.student.FirstName</dd>
+                </div>
+                <div class="summary-row">
+                    <dt class="summary-label">Uddannelse</dt>
+                    <dd class="summary-value">@Model.student.FirstName</dd>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.student.Bio))
+                {
+                    <div class="summary-row summary-row--stacked">
+                        <dt class="summary-label">Bio</dt>
+                        <dd class="summary-value summary-bio">@Model.student.Bio</dd>
+                    </div>
+                }
+            </dl>
+
+            @if (Model.student.Interests != null && Model.student.Interests.Any())
+            {
+                <div class="summary-interests">
+                    <span class="summary-label">Interesser</span>
+                    <div class="interest-tags">
+                        @foreach (string interest in Model.student.Interests)
+                        {
+                            <span class="interest-tag">@interest</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
     </div>
-</div>
+</section>
 <!--A preview of the profile is shown-->
 <!--WELCOME MESSAGE SHOWN: (TEXT SHOWN DEPENDS ON PARTNER/STUDENT) Your profile setup is complete! Explore the feed for new connections or check out the events to see if there is something fun to do!-->
 <!--here the user can edit their profile or press any tab to explore-->
