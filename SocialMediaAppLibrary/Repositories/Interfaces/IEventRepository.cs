@@ -25,5 +25,6 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
         /// <returns><see langword="true"/> if at least one row was deleted; otherwise <see langword="false"/>.</returns>
         public Task<bool> Unregister(int eventId, int userId, CancellationToken cancellationToken);
         public Task<GenericPaginatedResult<Event>> ReadAllUpcomingEventsAsync(PaginationOptions paginationOptions, bool? isSponsored, CancellationToken cancellationToken);
+        public Task<GenericPaginatedResult<ProfileEventsViewModel>> GetProfileEventsAsync(int profileId, PaginationOptions options, CancellationToken cancellationToken);
     }
 }

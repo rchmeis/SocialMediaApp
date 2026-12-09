@@ -8,6 +8,7 @@ namespace SocialMediaAppLibrary.Services.Interfaces
 {
     public interface IEventService : ICrud<Event, int>
     {
+        public Task<GenericPaginatedResult<ProfileEventsViewModel>>GetProfileEventsAsync(int profileId, PaginationOptions options, CancellationToken cancellationToken);
         /// <summary>
         /// Registers a user for an event by inserting a row into <c>user_attends_event</c>.
         /// </summary>

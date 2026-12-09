@@ -91,5 +91,10 @@ namespace SocialMediaAppLibrary.Services
         {
             return _eventRepository.Unregister(eventId, userId, cancellationToken);
         }
+
+        public Task<GenericPaginatedResult<ProfileEventsViewModel>> GetProfileEventsAsync(int profileId, PaginationOptions options, CancellationToken cancellationToken)
+        {
+            return _eventRepository.GetProfileEventsAsync(profileId, options, cancellationToken);
+        }
     }
 }

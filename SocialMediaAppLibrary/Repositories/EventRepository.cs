@@ -1228,5 +1228,441 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
             int rowsAffected = await command.ExecuteNonQueryAsync(cancellationToken);
             return rowsAffected > 0;
         }
+
+
+        public async Task<GenericPaginatedResult<ProfileEventsViewModel>> GetProfileEventsAsync(
+    int profileId,
+    PaginationOptions options,
+    CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+
+            int pageNumber = Math.Max(1, options.PageNumber);
+            int perGroupCap = Math.Max(1, options.PageSize);
+            int maxTotal = perGroupCap * 2;
+
+            try
+            {
+                await using MySqlConnection connection = await _dbConnect.ConnectAsync(cancellationToken);
+                DateTime now = DateTime.Now;
+
+                // 1. Fetch up to `perGroupCap` (e.g., 5) upcoming events created by profileId
+                List<Event> created = await FetchEventsAsync(
+                    connection: connection,
+                    profileId: profileId,
+                    now: now,
+                    onlyCreated: true,
+                    excludeIds: [],
+                    limit: perGroupCap,
+                    offset: (pageNumber - 1) * perGroupCap,
+                    cancellationToken: cancellationToken);
+
+                var seenIds = created.Select(e => e.Id).ToHashSet();
+
+                // 2. Fetch up to `perGroupCap` (e.g., 5) upcoming events attended by profileId
+                List<Event> attended = await FetchEventsAsync(
+                    connection: connection,
+                    profileId: profileId,
+                    now: now,
+                    onlyCreated: false,
+                    excludeIds: seenIds,
+                    limit: perGroupCap,
+                    offset: (pageNumber - 1) * perGroupCap,
+                    cancellationToken: cancellationToken);
+
+                foreach (Event ev in attended)
+                {
+                    seenIds.Add(ev.Id);
+                }
+
+                // 3. If total < maxTotal (e.g., < 10), top up from whichever side has more upcoming events
+                int remainingSlots = maxTotal - (created.Count + attended.Count);
+
+                if (remainingSlots > 0 && created.Count < perGroupCap)
+                {
+                    List<Event> extraAttended = await FetchEventsAsync(
+                        connection: connection,
+                        profileId: profileId,
+                        now: now,
+                        onlyCreated: false,
+                        excludeIds: seenIds,
+                        limit: remainingSlots,
+                        offset: 0,
+                        cancellationToken: cancellationToken);
+
+                    attended.AddRange(extraAttended);
+                    foreach (Event ev in extraAttended)
+                    {
+                        seenIds.Add(ev.Id);
+                    }
+                }
+
+                remainingSlots = maxTotal - (created.Count + attended.Count);
+
+                if (remainingSlots > 0 && attended.Count < perGroupCap)
+                {
+                    List<Event> extraCreated = await FetchEventsAsync(
+                        connection: connection,
+                        profileId: profileId,
+                        now: now,
+                        onlyCreated: true,
+                        excludeIds: seenIds,
+                        limit: remainingSlots,
+                        offset: 0,
+                        cancellationToken: cancellationToken);
+
+                    created.AddRange(extraCreated);
+                }
+
+                var viewModel = new ProfileEventsViewModel
+                {
+                    Created = created,
+                    Attending = attended
+                };
+
+                return new GenericPaginatedResult<ProfileEventsViewModel>
+                {
+                    Items = [viewModel],
+                    TotalCount = created.Count + attended.Count,
+                    HasMore = false,
+                    PageNumber = pageNumber,
+                    PageSize = perGroupCap
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Couldn't load profile events", ex);
+            }
+        }
+
+        private async Task<List<Event>> FetchEventsAsync(
+            MySqlConnection connection,
+            int profileId,
+            DateTime now,
+            bool onlyCreated,
+            HashSet<int> excludeIds,
+            int limit,
+            int offset,
+            CancellationToken cancellationToken)
+        {
+            if (limit <= 0)
+            {
+                return [];
+            }
+
+            var filterClauses = new List<string>
+    {
+        "e.end_time > @now",
+        "e.deleted_at IS NULL"
+    };
+
+            if (onlyCreated)
+            {
+                filterClauses.Add("e.creator_id = @profileId");
+            }
+            else
+            {
+                filterClauses.Add("EXISTS (SELECT 1 FROM user_attends_event uae_filter WHERE uae_filter.event_id = e.event_id AND uae_filter.user_id = @profileId)");
+                filterClauses.Add("e.creator_id <> @profileId");
+            }
+
+            var excludeParamNames = new List<string>(excludeIds.Count);
+            int idx = 0;
+            foreach (int id in excludeIds)
+            {
+                string paramName = $"@ex{idx++}";
+                excludeParamNames.Add(paramName);
+            }
+
+            if (excludeParamNames.Count > 0)
+            {
+                filterClauses.Add($"e.event_id NOT IN ({string.Join(", ", excludeParamNames)})");
+            }
+
+            string sql = $"""
+        SELECT
+            -- Event
+            e.event_id,
+            e.title,
+            e.description,
+            e.start_time,
+            e.end_time,
+            e.is_sponsored,
+            e.created_at,
+            e.updated_at,
+
+            -- Creator (UserSummary)
+            u.user_id,
+            COALESCE(
+                p.name_of_organization,
+                CONCAT_WS(' ', s.first_name, s.last_name)
+            ) AS creator_display_name,
+
+            -- Creator profile image
+            img.image_id,
+            img.file_name,
+            img.alt_text,
+            img.height,
+            img.width,
+
+            -- City
+            c.city_id,
+            c.name AS city_name,
+            c.postal_code,
+
+            -- Institute
+            i.institute_id,
+            i.name AS institute_name,
+            i.domain_name,
+
+            -- Field of study
+            f.field_of_study_id,
+            f.name AS field_of_study_name
+
+        FROM events e
+        LEFT JOIN cities c ON e.city_id = c.city_id
+        LEFT JOIN institutes i ON e.institute_id = i.institute_id
+        LEFT JOIN fields_of_study f ON e.field_of_study_id = f.field_of_study_id
+        LEFT JOIN users u ON e.creator_id = u.user_id
+        LEFT JOIN students s ON u.user_id = s.user_id
+        LEFT JOIN partners p ON u.user_id = p.user_id
+        LEFT JOIN images img ON u.image_id = img.image_id
+
+        WHERE {string.Join("\n          AND ", filterClauses)}
+
+        ORDER BY e.start_time ASC, e.event_id ASC
+        LIMIT @limit OFFSET @offset
+        """;
+
+            var events = new List<Event>();
+            var eventsById = new Dictionary<int, Event>();
+
+            await using (var command = new MySqlCommand(sql, connection))
+            {
+                command.Parameters.AddWithValue("@now", now);
+                command.Parameters.AddWithValue("@profileId", profileId);
+                command.Parameters.AddWithValue("@limit", limit);
+                command.Parameters.AddWithValue("@offset", offset);
+
+                int pIdx = 0;
+                foreach (int id in excludeIds)
+                {
+                    command.Parameters.AddWithValue(excludeParamNames[pIdx++], id);
+                }
+
+                await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+                int ordEventId = reader.GetOrdinal("event_id");
+                int ordTitle = reader.GetOrdinal("title");
+                int ordDescription = reader.GetOrdinal("description");
+                int ordStartTime = reader.GetOrdinal("start_time");
+                int ordEndTime = reader.GetOrdinal("end_time");
+                int ordIsSponsored = reader.GetOrdinal("is_sponsored");
+                int ordCreatedAt = reader.GetOrdinal("created_at");
+                int ordUpdatedAt = reader.GetOrdinal("updated_at");
+
+                int ordUserId = reader.GetOrdinal("user_id");
+                int ordCreatorDisplayName = reader.GetOrdinal("creator_display_name");
+                int ordImageId = reader.GetOrdinal("image_id");
+                int ordFileName = reader.GetOrdinal("file_name");
+                int ordAltText = reader.GetOrdinal("alt_text");
+                int ordHeight = reader.GetOrdinal("height");
+                int ordWidth = reader.GetOrdinal("width");
+
+                int ordCityId = reader.GetOrdinal("city_id");
+                int ordCityName = reader.GetOrdinal("city_name");
+                int ordPostalCode = reader.GetOrdinal("postal_code");
+
+                int ordInstituteId = reader.GetOrdinal("institute_id");
+                int ordInstituteName = reader.GetOrdinal("institute_name");
+                int ordDomainName = reader.GetOrdinal("domain_name");
+
+                int ordFieldOfStudyId = reader.GetOrdinal("field_of_study_id");
+                int ordFieldOfStudyName = reader.GetOrdinal("field_of_study_name");
+
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    var ev = new Event
+                    {
+                        Id = reader.GetInt32(ordEventId),
+                        Title = reader.GetString(ordTitle),
+                        Description = reader.GetString(ordDescription),
+                        StartTime = reader.GetDateTime(ordStartTime),
+                        EndTime = reader.GetDateTime(ordEndTime),
+                        IsSponsored = reader.GetBoolean(ordIsSponsored),
+                        CreatedAt = reader.GetDateTime(ordCreatedAt),
+                        UpdatedAt = reader.IsDBNull(ordUpdatedAt) ? null : reader.GetDateTime(ordUpdatedAt),
+                        City = new City
+                        {
+                            Id = reader.GetInt32(ordCityId),
+                            Name = reader.GetString(ordCityName),
+                            PostalCode = reader.GetString(ordPostalCode)
+                        },
+                        Institute = reader.IsDBNull(ordInstituteId)
+                            ? null
+                            : new Institute
+                            {
+                                Id = reader.GetInt32(ordInstituteId),
+                                Name = reader.GetString(ordInstituteName),
+                                DomainName = reader.GetString(ordDomainName)
+                            },
+                        FieldOfStudy = reader.IsDBNull(ordFieldOfStudyId)
+                            ? null
+                            : reader.GetString(ordFieldOfStudyName),
+                        Creator = new UserSummary
+                        {
+                            Id = reader.GetInt32(ordUserId),
+                            DisplayName = reader.GetString(ordCreatorDisplayName),
+                            ProfileImage = reader.IsDBNull(ordImageId)
+                                ? null
+                                : new Image
+                                {
+                                    Id = reader.GetInt32(ordImageId),
+                                    FileName = reader.GetString(ordFileName),
+                                    AltText = reader.IsDBNull(ordAltText) ? string.Empty : reader.GetString(ordAltText),
+                                    Height = reader.GetInt32(ordHeight),
+                                    Width = reader.GetInt32(ordWidth)
+                                }
+                        }
+                    };
+
+                    events.Add(ev);
+                    eventsById[ev.Id] = ev;
+                }
+            }
+
+            if (eventsById.Count == 0)
+            {
+                return events;
+            }
+
+            var eventIds = eventsById.Keys.ToList();
+            var eventParamNames = new List<string>(eventIds.Count);
+            for (int i = 0; i < eventIds.Count; i++)
+            {
+                eventParamNames.Add($"@eid{i}");
+            }
+            string inClause = string.Join(", ", eventParamNames);
+
+            // Load attendees for the fetched events
+            string sqlAttendees = $"""
+        SELECT
+            uae.event_id,
+            u.user_id,
+            COALESCE(
+                p.name_of_organization,
+                CONCAT_WS(' ', s.first_name, s.last_name)
+            ) AS display_name,
+            img.image_id,
+            img.file_name,
+            img.alt_text,
+            img.height,
+            img.width
+        FROM user_attends_event uae
+        JOIN users u ON uae.user_id = u.user_id
+        LEFT JOIN partners p ON u.user_id = p.user_id
+        LEFT JOIN students s ON u.user_id = s.user_id
+        LEFT JOIN images img ON u.image_id = img.image_id
+        WHERE uae.event_id IN ({inClause})
+          AND u.deleted_at IS NULL
+        """;
+
+            await using (var commandAttendees = new MySqlCommand(sqlAttendees, connection))
+            {
+                for (int i = 0; i < eventIds.Count; i++)
+                {
+                    commandAttendees.Parameters.AddWithValue(eventParamNames[i], eventIds[i]);
+                }
+
+                await using DbDataReader readerAttendees = await commandAttendees.ExecuteReaderAsync(cancellationToken);
+                int ordAttEventId = readerAttendees.GetOrdinal("event_id");
+                int ordAttUserId = readerAttendees.GetOrdinal("user_id");
+                int ordAttDisplayName = readerAttendees.GetOrdinal("display_name");
+                int ordAttImgId = readerAttendees.GetOrdinal("image_id");
+                int ordAttFileName = readerAttendees.GetOrdinal("file_name");
+                int ordAttAltText = readerAttendees.GetOrdinal("alt_text");
+                int ordAttHeight = readerAttendees.GetOrdinal("height");
+                int ordAttWidth = readerAttendees.GetOrdinal("width");
+
+                while (await readerAttendees.ReadAsync(cancellationToken))
+                {
+                    int eventId = readerAttendees.GetInt32(ordAttEventId);
+                    if (!eventsById.TryGetValue(eventId, out Event? matchingEvent))
+                    {
+                        continue;
+                    }
+
+                    var attendee = new UserSummary
+                    {
+                        Id = readerAttendees.GetInt32(ordAttUserId),
+                        DisplayName = readerAttendees.GetString(ordAttDisplayName),
+                        ProfileImage = readerAttendees.IsDBNull(ordAttImgId)
+                            ? null
+                            : new Image
+                            {
+                                Id = readerAttendees.GetInt32(ordAttImgId),
+                                FileName = readerAttendees.GetString(ordAttFileName),
+                                AltText = readerAttendees.IsDBNull(ordAttAltText) ? string.Empty : readerAttendees.GetString(ordAttAltText),
+                                Height = readerAttendees.GetInt32(ordAttHeight),
+                                Width = readerAttendees.GetInt32(ordAttWidth)
+                            }
+                    };
+
+                    matchingEvent.Attendees[attendee.Id] = attendee;
+                }
+            }
+
+            // Load images for the fetched events
+            string sqlImages = $"""
+        SELECT
+            ei.event_id,
+            img.image_id,
+            img.file_name,
+            img.alt_text,
+            img.height,
+            img.width
+        FROM event_images ei
+        JOIN images img ON ei.image_id = img.image_id
+        WHERE ei.event_id IN ({inClause})
+        ORDER BY img.image_id
+        """;
+
+            await using (var commandImages = new MySqlCommand(sqlImages, connection))
+            {
+                for (int i = 0; i < eventIds.Count; i++)
+                {
+                    commandImages.Parameters.AddWithValue(eventParamNames[i], eventIds[i]);
+                }
+
+                await using DbDataReader readerImages = await commandImages.ExecuteReaderAsync(cancellationToken);
+                int ordImgEventId = readerImages.GetOrdinal("event_id");
+                int ordImgId = readerImages.GetOrdinal("image_id");
+                int ordImgFileName = readerImages.GetOrdinal("file_name");
+                int ordImgAltText = readerImages.GetOrdinal("alt_text");
+                int ordImgHeight = readerImages.GetOrdinal("height");
+                int ordImgWidth = readerImages.GetOrdinal("width");
+
+                while (await readerImages.ReadAsync(cancellationToken))
+                {
+                    int eventId = readerImages.GetInt32(ordImgEventId);
+                    if (!eventsById.TryGetValue(eventId, out Event? matchingEvent))
+                    {
+                        continue;
+                    }
+
+                    matchingEvent.Images.Add(new Image
+                    {
+                        Id = readerImages.GetInt32(ordImgId),
+                        FileName = readerImages.GetString(ordImgFileName),
+                        AltText = readerImages.IsDBNull(ordImgAltText) ? string.Empty : readerImages.GetString(ordImgAltText),
+                        Height = readerImages.GetInt32(ordImgHeight),
+                        Width = readerImages.GetInt32(ordImgWidth)
+                    });
+                }
+            }
+
+            return events;
+        }
     }
+    
 }
