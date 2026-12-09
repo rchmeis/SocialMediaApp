@@ -102,9 +102,11 @@
                         else
                         {
                             // 3. WHEN USER IS LOGGED OUT (Show login and signup buttons)
-                            <li class="header-auth-actions">
-                                <a class="btn btn-primary btn-sm" asp-page="/Account/SignIn">Login</a>
-                                <a class="btn btn-secondary btn-sm" asp-page="/Account/Signupflow/step1">Opret Bruger</a>
+                            <li class="header-auth-action">
+                                <a class="login-button" asp-page="/Account/SignIn">Login</a>
+                            </li>
+                            <li class="header-auth-action">
+                                <a class="signup-button" asp-page="/Account/Signupflow/step1">Opret Bruger</a>
                             </li>
                         }
                     </ul>
