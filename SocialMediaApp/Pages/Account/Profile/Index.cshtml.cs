@@ -25,6 +25,7 @@ public class IndexModel : PageModel
     private readonly ILogger<IndexModel> _logger;
     private readonly IUserService _userService;
     private readonly ILikeService _likeService;
+    private readonly IEventService _eventService;
 
     /// <summary>
     /// Number of posts displayed per page on the profile feed.
@@ -43,14 +44,22 @@ public class IndexModel : PageModel
     /// <param name="postService">Service used to retrieve paginated posts for the user.</param>
     /// <param name="logger">Logger used to record warnings and errors during page execution.</param>
     /// <param name="userservice">Service used to retrieve follow counts and manage follow relationships.</param>
-    public IndexModel(IStudentService studentService, IPostService postService, ILogger<IndexModel> logger, IUserService userservice, ILikeService likeService)
+    /// <param name="likeService">Service used to retrieve and manage like relationships.</param>
+    /// <param name="eventService">Service used to retrieve and manage events.</param>
+    public IndexModel(IStudentService studentService, IPostService postService, ILogger<IndexModel> logger, IUserService userservice, ILikeService likeService, IEventService eventService)
     {
         _studentService = studentService;
         _postService = postService;
         _logger = logger;
         _userService = userservice;
         _likeService = likeService;
+        _eventService = eventService;
     }
+    [BindProperty(SupportsGet = true)]
+    public string View { get; set; } = "posts";
+
+    public bool ShowEvents => string.Equals(View, "events", StringComparison.OrdinalIgnoreCase);
+
 
     /// <summary>
     /// Gets or sets a value indicating whether the viewed profile belongs to the currently signed-in user.
@@ -71,6 +80,8 @@ public class IndexModel : PageModel
     /// Gets or sets the full paginated result container returned by the post service.
     /// </summary>
     public GenericPaginatedResult<Post> Posts { get; set; } = new GenericPaginatedResult<Post>();
+
+    public GenericPaginatedResult<ProfileEventsViewModel> Events { get; set; } = new GenericPaginatedResult<ProfileEventsViewModel>();
 
     /// <summary>
     /// Gets or sets the student profile of the currently viewed user.
@@ -119,16 +130,14 @@ public class IndexModel : PageModel
     /// </returns>
     public async Task<IActionResult> OnGetAsync(int?id, int pageNumber = 1, CancellationToken cancellationToken = default)
     {
-        PlaceholderText = GenerateRandomPlaceholder();
         CurrentPage = pageNumber < 1 ? 1 : pageNumber;
 
         try
         {
-            
             int loggedInUserId = User.GetUserId();
             int targetUserId = id ?? loggedInUserId;
 
-            IsOwnProfile = targetUserId == loggedInUserId;           
+            IsOwnProfile = targetUserId == loggedInUserId;
             ProfileUserId = targetUserId;
 
             CurrentStudent = await _studentService.ReadByIdAsync(targetUserId, cancellationToken);
@@ -137,7 +146,7 @@ public class IndexModel : PageModel
                 if (IsOwnProfile)
                 {
                     TempData["Error"] = "Hov - der er opstået en fejl. Der er ikke tilknyttet en profil til din bruger";
-                    return RedirectToPage("/Account/SignIn");
+                    return RedirectToPage("/Account/SignupFlow/Step3");
                 }
                 TempData["Error"] = "Profilen blev ikke fundet.";
                 return RedirectToPage("/Feed");
@@ -147,24 +156,9 @@ public class IndexModel : PageModel
                 SaveRecentlyViewedProfile(loggedInUserId, targetUserId);
                 IsFollowing = await _userService.IsFollowingAsync(loggedInUserId, targetUserId, cancellationToken);
             }
-           
+
             Following = await _userService.GetFollowingCountAsync(targetUserId, cancellationToken);
             Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
-
-            await LoadUserPostsAsync(CurrentStudent.Id, CurrentPage, cancellationToken);
-            //throw new InvalidOperationException("Fejl til testning");
-
-            // To determine which posts are liked by the user, we need to check each post in the current page and assign the liked post IDs to the LikedPostIds HashSet
-            foreach (Post post in Posts.Items)
-            {
-                bool isLiked = await _likeService.IsLikedAsync(new PostLike(loggedInUserId, post.Id), cancellationToken);
-
-                if (isLiked)
-                {
-                    LikedPostIds.Add(post.Id);
-                }
-            }
-            return Page();
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -180,20 +174,55 @@ public class IndexModel : PageModel
 
             return RedirectToPage("/Account/SignIn");
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex,
-                "An error occurred while loading the profile page for user {TargetUserId} and page {PageNumber}.",
-                ProfileUserId, CurrentPage);
 
-            //System.IO.File.AppendAllText(
-            //    @"C:\temp\app-log.txt",
-            //    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [ERROR] {ex}{Environment.NewLine}");
+
+        if (ShowEvents)
+        {
+            try
+            {
+                await LoadEventsAsync(ProfileUserId, CurrentPage, cancellationToken);
+                return Page();
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load events for user {UserId}", ProfileUserId);
+                TempData["Error"] = "Der opstod en fejl under indlæsning af events. Prøv igen senere.";
+                return RedirectToPage("/Account/Profile/Index");
+            }
+        }
+        else
+        {
             PlaceholderText = GenerateRandomPlaceholder();
 
-            TempData["Error"]="Der skete en fejl under hentning af siden. Kontakt systemadministrator, hvis problemet fortsætter.";
-            return Page();
+            try
+            {
+                await LoadUserPostsAsync(CurrentStudent.Id, CurrentPage, cancellationToken);
+                //throw new InvalidOperationException("Fejl til testning");
+
+
+                List<int> postIds = Posts.Items.Select(p => p.Id).ToList();
+                LikedPostIds = await _postService.GetLikedPostIdsAsync(
+                            User.GetUserId(),
+                            postIds,
+                            cancellationToken);
+
+                return Page();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "An error occurred while loading the profile page for user {TargetUserId} and page {PageNumber}.",
+                    ProfileUserId, CurrentPage);
+
+                //System.IO.File.AppendAllText(
+                //    @"C:\temp\app-log.txt",
+                //    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [ERROR] {ex}{Environment.NewLine}");
+                PlaceholderText = GenerateRandomPlaceholder();
+
+                TempData["Error"] = "Der skete en fejl under hentning af siden. Kontakt systemadministrator, hvis problemet fortsætter.";
+                return Page();
+            }
         }
     }
 
@@ -324,6 +353,18 @@ public class IndexModel : PageModel
             }
             return RedirectToPage(new { pageNumber = safePageNumber });
         }
+    }
+
+    private async Task LoadEventsAsync(int studentId, int pageNumber, CancellationToken cancellationToken)
+    {
+        PaginationOptions options = new PaginationOptions
+        {
+            PageNumber = pageNumber,
+            PageSize = _pageSize
+        };
+
+        Events= await _eventService.GetProfileEventsAsync(studentId, options, cancellationToken);
+        TotalPages = Math.Max(1, (int)Math.Ceiling((double)Events.TotalCount / _pageSize));
     }
 
     /// <summary>
