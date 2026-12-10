@@ -523,6 +523,21 @@ body {
   flex-direction: column;
   padding: 1rem 0.75rem;
   background-color: var(--color-foreground);
+
+  /* Scrollbar styling */
+  &, & * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) var(--color-foreground);
+  }
+  
+  &::-webkit-scrollbar, & *::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-thumb, & *::-webkit-scrollbar-thumb {
+    background: var(--color-accent);
+    border-radius: 8px;
+  }
 }
 
 .sidebar-nav {
@@ -710,7 +725,6 @@ body {
 @scope (.feed-filter-menu) {
   :scope {
     margin: 0.375rem 0 0.5rem 0.75rem;
-    padding-left: 0.75rem;
   }
 
   :scope>summary {
