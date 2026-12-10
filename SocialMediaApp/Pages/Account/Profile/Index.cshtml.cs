@@ -55,9 +55,18 @@ public class IndexModel : PageModel
         _likeService = likeService;
         _eventService = eventService;
     }
+
+    /// <summary>
+    /// Gets or sets the active view mode for the page, bound from the query string.
+    /// Defaults to <c>"posts"</c>.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string View { get; set; } = "posts";
 
+    /// <summary>
+    /// Gets a value indicating whether the events view should be displayed
+    /// based on the current <see cref="View"/> value.
+    /// </summary>
     public bool ShowEvents => string.Equals(View, "events", StringComparison.OrdinalIgnoreCase);
 
 
