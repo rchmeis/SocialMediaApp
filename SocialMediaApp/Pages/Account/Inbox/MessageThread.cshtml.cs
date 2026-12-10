@@ -1,4 +1,4 @@
-using Google.Protobuf;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SocialMediaApp.Security;
@@ -21,7 +21,7 @@ namespace SocialMediaApp.Pages.Account.Inbox
         /// Initializes a new instance of the <see cref="MessageThreadModel"/> class.
         /// </summary>
         /// <param name="messageService">Service used to query and send private messages.</param>
-        /// /// <param name="logger">Logger used to record warnings and errors.</param>
+        /// <param name="logger">Logger used to record warnings and errors.</param>
         public MessageThreadModel(IMessageService messageService, ILogger<PrivateMessage> logger)
         {
             _messageService = messageService;
@@ -31,7 +31,7 @@ namespace SocialMediaApp.Pages.Account.Inbox
         /// <summary>
         /// Gets or sets the ID of the authenticated user.
         /// </summary>
-        public int LoggedInUserId { get; set; }
+        public int LoggedInId { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the conversation partner.
@@ -71,6 +71,7 @@ namespace SocialMediaApp.Pages.Account.Inbox
         [BindProperty(SupportsGet = true)]
         public int TargetId { get; set; }
 
+
         /// <summary>
         /// Handles <c>GET</c> requests to load a paginated page of messages with <see cref="TargetId"/>.
         /// </summary>
@@ -88,10 +89,10 @@ namespace SocialMediaApp.Pages.Account.Inbox
             int validPageNumber = PageNumber < 1 ? 1 : PageNumber;
             try
             {
-                LoggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInId = User.GetUserId();
 
                 Results = await _messageService.GetListByIdAsync(
-                    LoggedInUserId, TargetId, 
+                    LoggedInId, TargetId, 
                     new PaginationOptions { PageNumber = validPageNumber, PageSize = _pagesize }, 
                     cancellationToken);
 
@@ -119,7 +120,7 @@ namespace SocialMediaApp.Pages.Account.Inbox
 
                 //logic to mark messages "read". 
                 List<int> unreadMessageIds = Results.Items
-                    .Where(i => i.ReceiverId == LoggedInUserId && i.ReadAt == null)
+                    .Where(i => i.ReceiverId == LoggedInId && i.ReadAt == null)
                     .Select(i => i.MessageId)
                     .Distinct()
                     .ToList(); 
@@ -173,9 +174,31 @@ namespace SocialMediaApp.Pages.Account.Inbox
 
             try
             {
-                int loggedInId = ClaimsPrincipalExtensions.GetUserId(User);
+                LoggedInId = User.GetUserId();               
 
-                bool sent = await _messageService.SendMessageAsync(loggedInId, TargetId, NewMessageContent.Trim(), cancellationToken);
+                if (TargetId == LoggedInId)
+                {
+                    TempData["Error"] = "Du kan ikke sende en besked til dig selv";
+                    return RedirectToPage("/Account/Inbox/Index");
+                }
+
+                Results = await _messageService.GetListByIdAsync(
+                    LoggedInId, TargetId,
+                    new PaginationOptions { PageNumber = validPageNumber, PageSize = _pagesize },
+                    cancellationToken);
+
+                 bool isOtherUserDeleted = Results.Items.Any(i =>
+                        (i.ReceiverId != LoggedInId && i.IsReceiverDeleted) ||
+                        (i.SenderId != LoggedInId && i.IsSenderDeleted));
+
+                if (isOtherUserDeleted)
+                {
+                    TempData["Error"] = "Brugeren er slettet og kan derfor ikke modtage beskeder";
+                    return RedirectToPage("/Account/Inbox/MessageThread");
+                }
+                
+
+                bool sent = await _messageService.SendMessageAsync(LoggedInId, TargetId, NewMessageContent.Trim(), cancellationToken);
                 if (!sent)
                 {
                     TempData["Error"] = "Der opstod en fejl ved afsendelse af beskeden. Prøv igen og kontakt en systemadmin hvis problemet fortsætter";
