@@ -196,7 +196,14 @@ namespace SocialMediaApp.Pages.Account.Inbox
                     TempData["Error"] = "Brugeren er slettet og kan derfor ikke modtage beskeder";
                     return RedirectToPage("/Account/Inbox/MessageThread");
                 }
-                
+
+                //check if the user has sent less messages than 10 in a minute
+                if (!await _messageService.CanSendMessageAsync(LoggedInId))
+                {
+                    TempData["Error"] = "Du sender beskeder for hurtigt. Vent lidt.";
+                    return RedirectToPage(new { targetId = TargetId, pageNumber = validPageNumber });
+                }
+
 
                 bool sent = await _messageService.SendMessageAsync(LoggedInId, TargetId, NewMessageContent.Trim(), cancellationToken);
                 if (!sent)
