@@ -97,6 +97,7 @@
                                         </a>
                                         <a asp-page="/Account/Profile/EditProfile" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Rediger profil</a>
                                         <form method="post" asp-page="/Account/SignOut">
+                                            @Html.AntiForgeryToken()
                                             <button type="submit">Log ud</button>
                                         </form>
                                     </div>
