@@ -28,14 +28,24 @@ namespace SocialMediaAppLibrary.Services.Interfaces
         public Task<GenericPaginatedResult<MessageThreadViewModel>> GetListByIdAsync(int loggedInId, int targetId, PaginationOptions options, CancellationToken cancellationToken);
 
         /// <summary>
-        /// Sends a new private message from the logged-in user to a target user.
+        /// Checks whether the specified user is currently allowed to send a message based on cached rate-limit state.
         /// </summary>
-        /// <param name="targetId">The unique identifier of the receiving user.</param>
-        /// <param name="loggedInId">The unique identifier of the sending user.</param>
-        /// <param name="content">The text content of the message to send.</param>
-        /// <param name="cancellation">A token to monitor for cancellation of the asynchronous operation.</param>
+        /// <param name="userId">The unique identifier of the user attempting to send a message.</param>
         /// <returns>
-        /// <see langword="true"/> if the message was created and persisted successfully; otherwise, <see langword="false"/>.
+        /// <see langword="true"/> if the user is not locked out and is below <see cref="MaxMessagesPerMinute"/>;
+        /// otherwise <see langword="false"/>.
+        /// </returns>
+        public Task<bool> CanSendMessageAsync(int userId);
+
+        /// <summary>
+        /// Persists a private message and updates the sender's cached message rate-limit state when saved.
+        /// </summary>
+        /// <param name="loggedInId">The unique identifier of the authenticated sender.</param>
+        /// <param name="targetId">The unique identifier of the intended message recipient.</param>
+        /// <param name="content">The text body of the message to send.</param>
+        /// <param name="cancellationToken">A token used to cancel the asynchronous persistence operation.</param>
+        /// <returns>
+        /// <see langword="true"/> if the message was persisted by the repository; otherwise <see langword="false"/>.
         /// </returns>
         public Task<bool> SendMessageAsync(int targetId, int loggedInId, string content, CancellationToken cancellation);
 
