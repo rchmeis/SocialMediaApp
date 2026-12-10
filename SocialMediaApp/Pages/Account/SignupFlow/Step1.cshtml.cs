@@ -88,6 +88,9 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             [DataType(DataType.Password)]
             [Compare(nameof(Password), ErrorMessage = "Adgangskode og gentag adgangskode er ikke ens.")]
             public string RepeatPassword { get; set; } = string.Empty;
+
+            [Range(typeof(bool), "true", "true", ErrorMessage = "Du skal acceptere vilkår og privatlivspolitik for at fortsætte.")]
+            public bool AcceptTerms { get; set; }
         }
 
         /// <summary>
@@ -212,6 +215,8 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
             userAuth.PasswordHashed = _userAuthenticationService.HashPassword(userAuth, Input.Password);
 
             HttpContext.Session.SetUserAuthentication(userAuth);
+
+            TempData["success"] = "Indtast verificeringskode og bekræft for at oprette din bruger - forlad ikke siden!";
 
             return RedirectToPage("/Account/SignupFlow/Step2");
         }

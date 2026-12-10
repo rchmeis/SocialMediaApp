@@ -12,6 +12,7 @@
     <h1 class="step-title">Opret bruger</h1>
 
     <form method="post" class="signup-form">
+        @Html.AntiForgeryToken()
         <div asp-validation-summary="ModelOnly"></div>
 
         <div class="field">
@@ -38,6 +39,14 @@
             <input asp-for="Input.RepeatPassword" class="form-input" />
             <span asp-validation-for="Input.RepeatPassword" class="field-error"></span>
         </div>
+        <div class="field field-checkbox">
+            <label asp-for="Input.AcceptTerms" class="checkbox-label">
+                <input asp-for="Input.AcceptTerms" type="checkbox" required />
+                Jeg accepterer <a href="/privacy" target="_blank">vilkår</a> og <a href="/privacy" target="_blank">privatlivspolitik</a>
+            </label>
+            <span asp-validation-for="Input.AcceptTerms" class="field-error"></span>
+        </div>
+
 
         <button type="submit" class="btn-primary">Fortsæt</button>
     </form>
