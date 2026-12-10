@@ -123,19 +123,19 @@
                       asp-page="/Account/Profile/Index"
                       asp-route-id="@Model.ProfileUserId"
                       class="profile-tab-toggle"
-                      aria-label="Skift mellem mine opslag og mine events">
+                      aria-label="Skift mellem opslag og events">
                     <div class="profile-tab-track">
                         <button type="submit"
                                 name="View"
                                 value="posts"
                                 class="profile-tab-btn @(!Model.ShowEvents ? "is-active" : "")">
-                            Mine opslag
+                            Opslag
                         </button>
                         <button type="submit"
                                 name="View"
                                 value="events"
                                 class="profile-tab-btn @(Model.ShowEvents ? "is-active" : "")">
-                            Mine events
+                            Events
                         </button>
                     </div>
                 </form>
@@ -157,7 +157,7 @@
                         </section>
                     }
 
-                    <section class="user-posts-section" aria-label="Mine opslag">
+                    <section class="user-posts-section" aria-label="opslag">
                         @if (Model.Posts.Items != null && Model.Posts.Items.Any())
                         {
                             <div class="user-posts-list">
@@ -384,7 +384,7 @@
                         view = "events"
                     }) ?? "/Account/Profile/Index";
 
-                    <section class="user-events-section" aria-label="Mine events">
+                    <section class="user-events-section" aria-label="events">
                        <div class="profile-events-heading-row">
                             <h2 class="profile-events-heading" id="events-oprettede">Oprettede events</h2>
                             <span class="profile-events-divider" aria-hidden="true">|</span>
