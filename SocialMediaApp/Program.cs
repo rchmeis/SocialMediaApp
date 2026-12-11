@@ -36,14 +36,14 @@ namespace SocialMediaApp
                 {
                     options.LoginPath = "/sign-in";
                     options.LogoutPath = "/Account/SignOut";
-                    //options.AccessDeniedPath = "/Account/AccessDenied";   //Not necessary because we're doing a redirect with appended query parameter
+                    //options.AccessDeniedPath = "/Account/AccessDenied";                     //Not necessary because we're doing a redirect with appended query parameter
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);
                     options.SlidingExpiration = true;
 
-                    options.Cookie.HttpOnly = true;                         // Mitigate XSS attacks (JS cants read or write to the cookie)
-                    options.Cookie.SameSite = SameSiteMode.Lax;             // protects against CSRF attacks (cookie is only sent for same-site requests)
-                    options.Cookie.IsEssential = true;                       // required for GDPR. Marks the cookie as strictly necessary
-                    // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;  //Cookie is only sent over encrypted HTTPS connections.
+                    options.Cookie.HttpOnly = true;                                           // Mitigate XSS attacks (JS cants read or write to the cookie)
+                    options.Cookie.SameSite = SameSiteMode.Lax;                               // protects against CSRF attacks (cookie is only sent for same-site requests)
+                    options.Cookie.IsEssential = true;                                        // required for GDPR. Marks the cookie as strictly necessary
+                    // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;                 //Cookie is only sent over encrypted HTTPS connections.
 
                     // Delete 3 lines of code below once in production.
                     // This code ensures that we can test cookies in HTTP while in development
