@@ -15,7 +15,7 @@ namespace SocialMediaApp.Pages.Account
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             HttpContext.Session.Clear();
 
-            return RedirectToPage("/Account/SignIn");
+            return RedirectToPage("/Index");
         }
     }
 }
