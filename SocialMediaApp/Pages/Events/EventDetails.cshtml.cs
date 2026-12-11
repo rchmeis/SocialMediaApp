@@ -80,7 +80,7 @@ namespace SocialMediaApp.Pages.Events
         {
             get
             {
-                if (IsAttending || !User.IsInRole("student") || LoggedInStudent == null)
+                if (IsAttending || !User.IsInRole(Role.Student.ToString()) || LoggedInStudent == null)
                     return false;
 
                 // If the event specifies an Institute, the student's Institute must match
@@ -112,7 +112,7 @@ namespace SocialMediaApp.Pages.Events
             {
                 LoggedInUserId = User.GetUserId();
 
-                if (User.IsInRole("student"))
+                if (User.IsInRole(Role.Student.ToString()))
                 {
                     Student? loggedInStudent = await _studentService.ReadByIdAsync(LoggedInUserId, cancellationToken);
 

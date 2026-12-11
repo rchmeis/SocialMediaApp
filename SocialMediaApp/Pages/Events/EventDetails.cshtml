@@ -1,4 +1,5 @@
 ﻿@page "/event/{eventId:int}"
+@using Org.BouncyCastle.Crypto.Engines
 @model SocialMediaApp.Pages.Events.EventDetailsModel
 @{
     ViewData["Title"] = Model.EventDetails.Title;
@@ -243,6 +244,22 @@
                                 </div>
                             </div>
                         </div>
+                    }
+                    
+                    @if (!Model.IsEventEnded && !Model.IsCreator)
+                    {
+                        if (Model.IsAttending)
+                        {
+                            <form method="post" asp-page-handler="Unregister" asp-route-eventId="@Model.EventDetails.Id">
+                                <button type="submit" class="follow-btn--follow">Afmeld</button>
+                            </form>
+                        }
+                        else if (Model.CanRegister)
+                        {
+                            <form method="post" asp-page-handler="Register" asp-route-eventId="@Model.EventDetails.Id">
+                                <button type="submit" class="follow-btn--follow">Tilmeld</button>
+                            </form>
+                        }
                     }
                 </div>
 
