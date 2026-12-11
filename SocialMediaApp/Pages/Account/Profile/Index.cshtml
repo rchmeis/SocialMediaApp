@@ -48,7 +48,7 @@
                                 @if (Model.IsOwnProfile)
                                 {
                                     <a asp-page="/Account/Profile/EditProfile"
-                                       asp-route-returnUrl="/Account/Profile/Index"
+                                       asp-route-returnUrl="@Url.Page("/Account/Profile/Index")"
                                        class="profile-edit-btn">
                                         Rediger profil
                                     </a>
