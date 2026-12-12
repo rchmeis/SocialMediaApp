@@ -78,7 +78,7 @@ namespace SocialMediaApp.Pages
         {
             try
             {
-                int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                int loggedInUserId = User.GetUserId();
                 string cookieName = $"recent_profiles_{loggedInUserId}";
                 List<int> recentIds = ReadRecentProfileIds(cookieName);
 
@@ -111,7 +111,7 @@ namespace SocialMediaApp.Pages
         {
             try
             {
-                int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                int loggedInUserId = User.GetUserId();
 
                 string cookieName = $"recent_profiles_{loggedInUserId}";
                 Response.Cookies.Delete(cookieName);
