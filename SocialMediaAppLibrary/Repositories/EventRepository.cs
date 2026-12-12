@@ -413,6 +413,7 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
         /// <param name="id">The ID of the event to update.</param>
         /// <param name="entity">The updated event data.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
         /// <exception cref="Exception">Thrown when the event or its images could not be updated.</exception>
         /// <exception cref="InvalidOperationException">Thrown when attempting to update an event that has already concluded.</exception>
         /// <exception cref="KeyNotFoundException">Thrown when the event with the specified ID is not found.</exception>

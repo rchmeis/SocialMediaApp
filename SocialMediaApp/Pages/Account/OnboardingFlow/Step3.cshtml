@@ -14,7 +14,7 @@
             @if (Model.ProfilePicture is not null)
             {
                 <img class="avatar-round"
-                     src="data:image/webp;base64,@Convert.ToBase64String(Model.ProfilePicture.ImageData)"
+                     src="/images/@Model.ProfilePicture.Id/@Model.ProfilePicture.FileName"
                      alt="@(string.IsNullOrWhiteSpace(Model.ProfilePicture.AltText) ? "Profilbillede" : Model.ProfilePicture.AltText)" />
             }
             else

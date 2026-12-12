@@ -32,7 +32,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             userAuth = HttpContext.Session.GetUserAuthentication();
             
             // Step 2 attaches the saved image to the student before storing it in session
-            if (student?.Image?.ImageData is { Length: > 0 })
+            if (student?.Image is { Id: > 0 } && !string.IsNullOrWhiteSpace(student.Image.FileName))
             {
                 ProfilePicture = student.Image;
             }
