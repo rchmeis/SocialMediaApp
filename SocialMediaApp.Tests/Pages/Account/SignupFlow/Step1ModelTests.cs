@@ -1,13 +1,15 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Logging.Abstractions;
 using SocialMediaApp.Pages.Account.SignupFlow;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Security;
 using SocialMediaAppLibrary.Services.Interfaces;
+using System.Diagnostics.CodeAnalysis;
 using Xunit;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace SocialMediaApp.Tests.Pages.Account.SignupFlow;
 
@@ -20,6 +22,7 @@ public class Step1ModelTests
         var session = new InMemoryTestSession();
         var httpContext = new DefaultHttpContext { Session = session };
         var pageContext = new PageContext { HttpContext = httpContext };
+        var tempData = new TempDataDictionary(httpContext, new NoOpTempDataProvider());
 
         var authService = new FakeUserAuthenticationService
         {
@@ -32,18 +35,22 @@ public class Step1ModelTests
             Domains = ["via.dk", "au.dk", "ku.dk"]
         };
 
+
+
         var pageModel = new Step1Model(
             authService,
             institutionService,
             NullLogger<Step1Model>.Instance)
         {
             PageContext = pageContext,
+            TempData = tempData,
             Input = new Step1Model.InputModel
             {
                 Email = "  Student01@VIA.DK  ",
                 Username = "student01",
                 Password = "Student_1234",
-                RepeatPassword = "Student_1234"
+                RepeatPassword = "Student_1234",
+                AcceptTerms = true
             }
         };
 
@@ -62,6 +69,11 @@ public class Step1ModelTests
         Assert.Equal("hashed_Student_1234", storedUser.PasswordHashed);
         Assert.Equal(Role.Student, storedUser.Role);
         Assert.False(storedUser.IsVerified);
+    }
+    private sealed class NoOpTempDataProvider : ITempDataProvider
+    {
+        public IDictionary<string, object?> LoadTempData(HttpContext context) => new Dictionary<string, object?>();
+        public void SaveTempData(HttpContext context, IDictionary<string, object?> values) { }
     }
 
     private sealed class FakeUserAuthenticationService : IUserAuthenticationService
@@ -310,7 +322,7 @@ public class Step1ModelTests
         var session = new InMemoryTestSession();
         var httpContext = new DefaultHttpContext { Session = session };
         var pageContext = new PageContext { HttpContext = httpContext };
-
+        
         var authService = new FakeUserAuthenticationService
         {
             DuplicateCheckResult = new DuplicateAccountCheck(false, false),
