@@ -44,7 +44,7 @@ namespace SocialMediaApp.ViewComponents
             int loggedInUserId;
             try
             {
-                loggedInUserId = ClaimsPrincipalExtensions.GetUserId(HttpContext.User);
+                loggedInUserId = HttpContext.User.GetUserId();
             }
             catch (UnauthorizedAccessException)
             {
