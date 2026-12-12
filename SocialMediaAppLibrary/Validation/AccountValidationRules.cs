@@ -24,12 +24,12 @@ namespace SocialMediaAppLibrary.Validation
         /// <summary>
         /// The regular expression pattern defining valid usernames (3–20 letters, digits, dots, or underscores).
         /// </summary>
-        public const string UsernamePattern = @"^[a-zA-Z0-9._]{3,20}$";
+        public const string UsernamePattern = "^[a-zA-Z0-9._]{3,20}$";
         /// <summary>
         /// The localized error message shown when a username fails validation.
         /// </summary>
         public const string UsernameErrorMessage =
-            "Brugernavnet skal være 3–20 tegn og må kun indeholde bogstaver, tal, punktum og understreg.";
+            "Brugernavnet skal være 3–20 tegn og må kun indeholde bogstaver (a-z), tal, punktum og understreg.";
 
 
         /// <summary>

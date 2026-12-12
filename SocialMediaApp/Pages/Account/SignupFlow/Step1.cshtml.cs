@@ -137,7 +137,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 return Page();
             }
 
-            // Fetch the allowed institution domains from the database on POST
+            
             List<string> allowedDomains = new List<string>();
             try
             {
@@ -151,8 +151,12 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                     "Kunne ikke bekræfte din studiemail lige nu. Prøv igen eller kontakt systemadministratoren.");
                 return Page();
             }
-            
-            if (!AccountValidationRules.HasAllowedStudentDomain(Input.Email, allowedDomains))
+
+            // Normalize inputs before saving/passing along
+            string normalizedEmail = Input.Email.Trim().ToLowerInvariant();
+            string normalizedUsername = Input.Username.Trim();
+
+            if (!AccountValidationRules.HasAllowedStudentDomain(normalizedEmail, allowedDomains))
             {
                 ModelState.AddModelError(
                     $"{nameof(Input)}.{nameof(Input.Email)}",
@@ -160,10 +164,6 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 return Page();
             }
 
-         
-            // Normalize inputs before saving/passing along
-            string normalizedEmail = Input.Email.Trim().ToLowerInvariant();
-            string normalizedUsername = Input.Username.Trim();
 
             DuplicateAccountCheck duplicates;
             try
@@ -212,9 +212,37 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 Role = Role.Student,
                 IsVerified = false
             };
-            userAuth.PasswordHashed = _userAuthenticationService.HashPassword(userAuth, Input.Password);
+            try
+            {
+                userAuth.PasswordHashed = _userAuthenticationService.HashPassword(userAuth, Input.Password);
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to hash password for email {Email} during Step 1 registration.",
+                    normalizedEmail);
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Der opstod en fejl under klargøring af din adgangskode. Prøv igen.");
+                return Page();
+            }
 
-            HttpContext.Session.SetUserAuthentication(userAuth);
+            try
+            {
+                HttpContext.Session.SetUserAuthentication(userAuth);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to store pending UserAuthentication in session for email {Email} during Step 1.",
+                    normalizedEmail);
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Kunne ikke gemme dine tilmeldingsoplysninger midlertidigt. Prøv igen.");
+                return Page();
+            }
 
             TempData["success"] = "Indtast verificeringskode og bekræft for at oprette din bruger - forlad ikke siden!";
 

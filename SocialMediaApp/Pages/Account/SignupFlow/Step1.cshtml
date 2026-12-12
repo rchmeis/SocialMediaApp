@@ -31,6 +31,7 @@
         <div class="field">
             <label asp-for="Input.Password" class="form-label">Vælg en adgangskode</label>
             <input asp-for="Input.Password" class="form-input" />
+            <small class="hint">Mindst 8 tegn og skal indeholde mindst ét stort bogstav, ét lille bogstav og ét tal.</small>
             <span asp-validation-for="Input.Password" class="field-error"></span>
         </div>
 
