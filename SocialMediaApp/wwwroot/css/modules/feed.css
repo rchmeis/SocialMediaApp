@@ -58,23 +58,21 @@
 }
 
 .create-post-link {
-  background-color: white;
+  background-color: var(--color-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  border: 1px solid White;
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-weight: 600;
-  color: var(--color-foreground);
+  color: var(--color-background);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
   transition: background-color 0.15s, transform 0.1s;
 
   &:hover {
-    /*background-color: var(--color-accent-hover);*/
-    border: 1px solid Black;
+    background-color: var(--color-secondary-hover);
   }
 }
 

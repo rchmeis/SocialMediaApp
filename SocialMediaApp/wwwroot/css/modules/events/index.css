@@ -29,13 +29,13 @@
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-weight: 600;
-  color: White;
+  color: var(--color-background);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
   transition: background-color 0.15s;
 
   &:hover {
-    border: 2px solid var(--color-foreground);
+    background-color: var(--color-secondary-hover);
   }
 }
 

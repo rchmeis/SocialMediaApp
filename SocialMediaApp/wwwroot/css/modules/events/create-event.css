@@ -95,10 +95,10 @@
   .btn-submit {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid var(--color-accent);
+    border: 1px solid var(--color-secondary);
     border-radius: 0.375rem;
-    background: var(--color-accent);
-    color: var(--color-foreground);
+    background: var(--color-secondary);
+    color: var(--color-background);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
@@ -106,8 +106,8 @@
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 
     &:hover {
-      background: var(--color-accent-hover);
-      border-color: var(--color-accent-border);
+      background: var(--color-secondary-hover);
+      border-color: var(--color-secondary-border);
     }
   }
 
