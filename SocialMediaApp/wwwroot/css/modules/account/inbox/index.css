@@ -6,10 +6,11 @@
 }
 
 .inbox-header-bar {
-  width: 100%;
-  background-color: #56b837;
-  padding: 16px 20px;
-  box-sizing: border-box;
+    width: 100%;
+    /* background-color: #56b837;*/
+    background: linear-gradient( 90deg, color-mix(in srgb, var(--color-secondary) 75%, currentcolor) 0%, currentcolor 75%, currentcolor 100% );
+    padding: 16px 20px;
+    box-sizing: border-box;
 }
 
 .inbox-header-inner {
@@ -81,8 +82,8 @@
 }
 
 .conversation-row:hover {
-  background-color: #fafaf8;
-  border-color: #56b837;
+/*  background-color: #fafaf8;*/
+  border-color: var(--color-secondary);
 }
 
 .conversation-row--unread {
