@@ -44,7 +44,7 @@ namespace SocialMediaApp.Pages.Account
         /// <summary>
         /// Gets or sets an optional local URL to redirect to after a successful sign-in.
         /// </summary>
-        [BindProperty(SupportsGet = true)]// Modtag returnUrl som en parameter fra URL'en via [BindProperty(SupportsGet = true)]
+        [BindProperty(SupportsGet = true)]
         public string? ReturnUrl { get; set; }
 
         /// <summary>

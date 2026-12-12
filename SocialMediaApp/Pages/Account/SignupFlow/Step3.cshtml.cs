@@ -302,7 +302,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 sessionStudent.Course = null;
                 HttpContext.Session.SetStudent(sessionStudent);
             }
-            ModelState.Clear(); //
+            ModelState.Clear(); 
 
             await TryLoadInstitutesByDomainAsync(domainName, cancellationToken);
             return Page();
