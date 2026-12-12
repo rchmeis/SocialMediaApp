@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging.Abstractions;
 using MySql.Data.MySqlClient;
 using ServiceStack;
+using SocialMediaApp.Security;
 using SocialMediaAppLibrary.Models;
 using SocialMediaAppLibrary.Services.Interfaces;
 using SocialMediaAppLibrary.Validation;
@@ -207,12 +208,7 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                     return Page();
                 }
 
-                string? nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!int.TryParse(nameIdentifierValue, out int userAuthId))
-                {
-                    throw new InvalidOperationException(
-                    $"Missing or invalid NameIdentifier claim ('{nameIdentifierValue ?? "<null>"}').");
-                }
+                int userAuthId = User.GetUserId();             
 
                 existingStudent.Course = course;
                 existingStudent.IsOnboarded = false;
@@ -223,6 +219,20 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 HttpContext.Session.SetStudent(existingStudent);
                 await UpdateClaimsAsync(existingStudent);
                 return RedirectToPage("/Account/OnboardingFlow/Step1");
+            }
+            catch(UnauthorizedAccessException ex)
+            {
+                var nameIdentifierValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to extract valid {ClaimType} from current user. Raw value: {ClaimValue}",
+                    ClaimTypes.NameIdentifier,
+                    nameIdentifierValue ?? "<null>");
+
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                TempData["Error"] = "Hov - der er opstået en fejl i dit brugerlogin. Log ind igen og kontakt systemadministrator hvis problemet vedbliver.";
+
+                return RedirectToPage("/Account/SignIn");
             }
             catch (Exception ex)
             {
