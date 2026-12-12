@@ -14,9 +14,9 @@
 }
 
 .profile-banner {
-  height: 6rem;
-  background-color: var(--color-accent);
-  border-bottom: 1px solid var(--color-accent-border);
+    height: 6rem;
+    background-color: var(--color-secondary);
+    border-bottom: 1px solid var(--color-secondary);
 }
 
 .profile-content {

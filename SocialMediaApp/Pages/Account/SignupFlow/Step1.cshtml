@@ -1,14 +1,13 @@
 ﻿@page "/sign-up/step-1"
 @model SocialMediaApp.Pages.Account.SignupFlow.Step1Model
 @{
-    ViewData["Title"] = "Opret bruger – Trin 1 af 3";
+    ViewData["Title"] = "Opret bruger";
     ViewData["ModuleCss"] = Url.Content("~/css/modules/account/signup-flow/step1.css");
 }
 
 <!-- Step 1: student inputs email, password -->
 <!-- the authentication object is created and saved in the session -->
 <section class="signup-step">
-    <p class="step-indicator">Trin 1 af 3</p>
     <h1 class="step-title">Opret bruger</h1>
 
     <form method="post" class="signup-form">

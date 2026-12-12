@@ -1,7 +1,7 @@
 ﻿@page "/sign-up/step-3"
 @model SocialMediaApp.Pages.Account.SignupFlow.Step3Model
 @{
-    ViewData["Title"] = "Opret bruger – Trin 3 af 3";
+    ViewData["Title"] = "Opret bruger";
     ViewData["ModuleCss"] = Url.Content("~/css/modules/account/signup-flow/step3.css");
     bool isSelectingCourse = Model.Courses is { Count: > 0 };
 }
