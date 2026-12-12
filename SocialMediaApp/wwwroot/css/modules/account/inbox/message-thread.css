@@ -6,10 +6,10 @@
 }
 
 .thread-header-bar {
-  width: 100%;
-  background-color: #56b837;
-  padding: 16px 20px;
-  box-sizing: border-box;
+    width: 100%;
+    background: linear-gradient( 90deg, color-mix(in srgb, var(--color-secondary) 75%, var(--color-foreground)) 0%, var(--color-foreground) 75%, var(--color-foreground) 100% );
+    padding: 16px 20px;
+    box-sizing: border-box;
 }
 
 .thread-header-inner {
@@ -224,7 +224,7 @@
   padding: 10px 20px;
   border-radius: 999px;
   border: none;
-  background-color: #56b837;
+  background-color: var(--color-secondary);
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;

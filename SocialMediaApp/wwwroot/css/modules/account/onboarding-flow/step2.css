@@ -15,8 +15,8 @@
 
 .profile-banner {
     height: 6rem;
-    background-color: var(--color-secondary);
-    border-bottom: 1px solid var(--color-secondary);
+    background: linear-gradient( 90deg, color-mix(in srgb, var(--color-secondary) 75%, var(--color-foreground)) 0%, var(--color-foreground) 75%, var(--color-foreground) 100% );
+    /*border-bottom: 1px solid var(--color-secondary);*/
 }
 
 .profile-content {

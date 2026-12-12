@@ -44,7 +44,7 @@
 
 .profile-cover {
     height: 7rem;
-    background: linear-gradient( 90deg, color-mix(in srgb, var(--color-secondary) 75%, currentcolor) 0%, currentcolor 75%, currentcolor 100% );
+    background: linear-gradient( 90deg, color-mix(in srgb, var(--color-secondary) 75%, var(--color-foreground)) 0%, var(--color-foreground) 75%, var(--color-foreground) 100% );
     /*  border-bottom: 1px solid var(--color-secondary);*/
 
     @media (max-width: 768px) {
