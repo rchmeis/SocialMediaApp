@@ -20,22 +20,22 @@
 }
 
 .create-event-link {
-  background-color: var(--color-accent);
+  background-color: var(--color-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  border: 1px solid var(--color-accent-border);
+  border: 1px solid var(--color-secondary);
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-weight: 600;
-  color: var(--color-foreground);
+  color: White;
   text-decoration: none;
   box-shadow: var(--shadow-sm);
   transition: background-color 0.15s;
 
   &:hover {
-    background-color: var(--color-accent-hover);
+    border: 2px solid var(--color-foreground);
   }
 }
 
