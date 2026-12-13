@@ -102,7 +102,15 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             if (User.FindFirstValue("IsOnboarded") == "true")
                 return RedirectToPage("/Feed");
 
-            Student = await ResolveCurrentStudentAsync(cancellationToken);
+            try
+            {
+                Student = await ResolveCurrentStudentAsync(cancellationToken);
+            }
+            catch (Exception)
+            {
+                Student = null;
+            }
+            
             if (Student is null)
             {
                 TempData["Error"] = "Kunne ikke fortsætte med onboarding, prøv igen";
@@ -112,7 +120,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             if (Student.IsOnboarded)
                 return RedirectToPage("/Feed");
 
-            LoadInterests(cancellationToken);  
+            await LoadInterests(cancellationToken);  
             
             if (!ModelState.IsValid)
             {

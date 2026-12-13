@@ -37,7 +37,9 @@ public class LikeService : ILikeService
         bool isLiked = await _likeRepository.IsLikedAsync(key, cancellationToken);
         if (isLiked)
         {
-            throw new InvalidOperationException("User has already liked this post.");
+            // Changed to return, since InvalidOperationException can cause a crash if user double clicks
+            // throw new InvalidOperationException("User has already liked this post.");
+            return; 
         }
 
         await _likeRepository.LikeAsync(key, cancellationToken);
@@ -55,7 +57,9 @@ public class LikeService : ILikeService
         bool isLiked = await _likeRepository.IsLikedAsync(key, cancellationToken);
         if (!isLiked)
         {
-            throw new InvalidOperationException("User has not liked this post.");
+            // Changed to return, since InvalidOperationException can cause a crash if user double clicks
+            // throw new InvalidOperationException("User has not liked this post.");
+            return;
         }
 
         await _likeRepository.UnlikeAsync(key, cancellationToken);

@@ -96,7 +96,9 @@ namespace SocialMediaApp.Pages.Account
         {
             if (!ModelState.IsValid) return Page();
 
-            LoginCheckResult result = await _userAuthenticationService.AuthenticateAsync(Input.EmailOrUsername, Input.Password, cancellationToken);
+            try
+            { 
+                LoginCheckResult result = await _userAuthenticationService.AuthenticateAsync(Input.EmailOrUsername, Input.Password, cancellationToken);
             
             if (!result.Succeeded || result.UserAuthentication is null)
             {
@@ -105,6 +107,7 @@ namespace SocialMediaApp.Pages.Account
             }
 
             UserSummary userSummary = await _userService.GetSummaryByUserAuthIdAsync(result.UserAuthentication.Id, cancellationToken);
+            
             if (userSummary is null)
             {
                 
@@ -145,8 +148,13 @@ namespace SocialMediaApp.Pages.Account
             return RedirectToPage("/Account/OnboardingFlow/Step1");
 
             if (result.UserAuthentication.Role is Role.Student) return RedirectToPage("/Feed");
-            return RedirectToPage("/Account/Profile/Index");            
-
+            return RedirectToPage("/Account/Profile/Index");      
+            }
+            catch (Exception)                                          
+            {                                                          
+                ModelState.AddModelError(string.Empty, "Login er ikke muligt lige nu, prøv igen.");   // NEW
+                return Page();                                         
+            }    
         }
 
         /// <summary>

@@ -266,7 +266,16 @@ namespace SocialMediaApp.Pages.Events
         {
             LoggedInUserId = User.GetUserId();
 
-            Event? eventToDelete = await _eventService.ReadByIdAsync(eventId, cancellationToken);
+            Event? eventToDelete;                                     
+            try                                                        
+            {                                                          
+                eventToDelete = await _eventService.ReadByIdAsync(eventId, cancellationToken);  
+            }                                                          
+            catch (Exception)                                          
+            {                                                          
+                TempData["Error"] = "Noget gik galt, prøv igen.";      
+                return RedirectToPage("/Events/EventDetails", new { eventId });   
+            }  
 
             if (eventToDelete == null)
             {

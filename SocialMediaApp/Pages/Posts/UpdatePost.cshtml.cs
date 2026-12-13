@@ -158,7 +158,6 @@ namespace SocialMediaApp.Pages.Posts
         public async Task<IActionResult> OnPostDeleteAsync(int postId, int imageId, CancellationToken cancellationToken)
         {
             _logger.LogInformation("Deleting image {ImageId} from post {PostId}", imageId, postId);
-
             
             IActionResult? result = await LoadPostAsync(postId, cancellationToken);
             if (result is not null)
@@ -171,7 +170,15 @@ namespace SocialMediaApp.Pages.Posts
                 return BadRequest();
             }
 
-            await _imageService.DeleteAsync(imageId, cancellationToken);
+            try
+            {
+                await _imageService.DeleteAsync(imageId, cancellationToken);
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "Kunne ikke slette billedet, prøv igen.";
+            }
+            
             return RedirectToPage(new { postId, returnUrl = ReturnUrl });
         }
         

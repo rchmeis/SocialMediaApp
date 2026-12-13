@@ -162,6 +162,11 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 TempData["Error"] = "Brugernavn eller Email allerede taget, prøv igen";
                 return RedirectToPage("/Account/SignupFlow/Step1");
             }
+            catch (Exception)                                              
+            {                                                              
+                TempData["Error"] = "Noget gik galt, prøv igen.";          
+                return Page();                                             
+            }   
 
             HttpContext.Session.SetUserAuthentication(userAuth);   // keeps the Id for Step 3
             HttpContext.Session.Remove(SessionKeys.VerificationCode);

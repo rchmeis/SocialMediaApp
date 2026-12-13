@@ -78,7 +78,6 @@ namespace SocialMediaApp
                 options.Conventions.AllowAnonymousToPage("/Account/SignupFlow/Step1");
                 options.Conventions.AllowAnonymousToPage("/Account/SignupFlow/Step2");
                 options.Conventions.AllowAnonymousToPage("/privacy");
-                options.Conventions.AllowAnonymousToPage("/ImageUploadTest"); //! Temporary page for testing image upload functionality. Remove this line when the page is no longer needed.
                 //We will add policies directly to the relevant razor pages using eg: [Authorize(Policy = "PartnerPolicy")]
 
             });

@@ -148,7 +148,14 @@ namespace SocialMediaApp.Pages.Posts
                 PostId = postId 
             };
 
-            await _likeService.LikeAsync(key, cancellationToken);
+            try                                                        
+            {                                                          
+                await _likeService.LikeAsync(key, cancellationToken);
+            }                                                          
+            catch (Exception)                                          
+            {                                                          
+                TempData["Error"] = "Noget gik galt, prøv igen.";      
+            }                 
 
             return RedirectToPage(new { postId, returnUrl = ReturnUrl });
         }
@@ -184,6 +191,15 @@ namespace SocialMediaApp.Pages.Posts
 
         public async Task<IActionResult> OnPostAddCommentAsync(int postId, CancellationToken cancellationToken)
         {
+            // if user tries to send empty comment with only spaces, it gets catched here
+            string commentsUrl = $"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments";
+
+            if (string.IsNullOrWhiteSpace(Comment?.Content))           
+            {                                                          
+                TempData["Error"] = "Kommentaren må ikke være tom.";   
+                return Redirect(commentsUrl);                          
+            }  
+            
             Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
 
             if (post == null)
@@ -201,7 +217,14 @@ namespace SocialMediaApp.Pages.Posts
                 Content = Comment.Content
             };
 
-            await _commentService.CreateAsync(Comment, cancellationToken);
+            try
+            {
+                await _commentService.CreateAsync(Comment, cancellationToken);
+            }
+            catch (Exception)                                          
+            {                                                          
+                TempData["Error"] = "Kunne ikke gemme kommentaren, prøv igen.";   
+            }   
 
             return Redirect($"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments");
         }
@@ -263,8 +286,20 @@ namespace SocialMediaApp.Pages.Posts
         {
             LoggedInUserId = User.GetUserId();
             
-            Comment? comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);
-            Post? post = await _postService.ReadByIdAsync(postId, cancellationToken);
+            string commentsUrl = $"{Url.Page("/Posts/PostDetails", new { postId, returnUrl = ReturnUrl })}#comments";   
+
+            Comment? comment;                                          
+            Post? post;                                                
+            try                                                        
+            {                                                          
+                comment = await _commentService.ReadByIdAsync(commentId, cancellationToken);   
+                post = await _postService.ReadByIdAsync(postId, cancellationToken);            
+            }                                                          
+            catch (Exception)                                          
+            {                                                          
+                TempData["Error"] = "Noget gik galt, prøv igen.";     
+                return Redirect(commentsUrl);                          
+            }    
 
             if (comment == null || post == null || comment.Post.Id != postId)
             {

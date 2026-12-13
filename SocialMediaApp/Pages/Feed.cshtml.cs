@@ -153,7 +153,7 @@ namespace SocialMediaApp.Pages
             {
                 await _likeService.LikeAsync(key, cancellationToken);
             }
-            catch(InvalidOperationException ex)
+            catch(Exception)
             {
                 TempData["Error"] = "Hov - du har allerede liket dette opslag. Prøv at opfriske siden";
             }
@@ -178,7 +178,14 @@ namespace SocialMediaApp.Pages
 
             PostLike key = new PostLike(userId, postId);
 
-            await _likeService.UnlikeAsync(key, cancellationToken);
+            try                                                            
+            {                                                              
+                await _likeService.UnlikeAsync(key, cancellationToken);
+            }                                                              
+            catch (Exception)                                              
+            {                                                              
+                TempData["Error"] = "Noget gik galt, prøv igen.";          
+            }        
 
             if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
             {
