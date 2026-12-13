@@ -36,7 +36,7 @@ namespace SocialMediaApp.ViewComponents
 
             try
             {
-                int loggedInUserId=ClaimsPrincipalExtensions.GetUserId(HttpContext.User);
+                int loggedInUserId = HttpContext.User.GetUserId();
                 int totalCount = await _messageService.GetUnreadCountAsync(loggedInUserId, cancellationToken);
                 return View(Math.Max(0, totalCount));
             }
