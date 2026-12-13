@@ -1,6 +1,7 @@
 ﻿@page "/feed/{tab?}"
 @using SocialMediaAppLibrary.Models
 @using System.Security.Claims
+@using SocialMediaApp.Security;
 @model SocialMediaApp.Pages.FeedModel
 
 @{
@@ -51,109 +52,159 @@
     <ul class="posts">
         @foreach (Post post in Model.Posts.Items)
         {
-        <li>
-            <article class="post" id="post-@post.Id">
-                <a class="post-header" asp-page="/Account/Profile/Index" asp-route-id="@post.Author.Id">
-                    @* Tilføjet: link til forfatterens profil med route-id *@
-                    <img
-                        class="post-author-profile-picture"
-                        src="@(post.Author.ProfileImage != null
-                            ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
-                            : Url.Content("~/images/default-avatar.jpg"))"
-                        alt="@post.Author.DisplayName"
-                    />
-                    <p class="post-author-name">@post.Author.DisplayName</p>
+                <li>
+                    <article class="post" id="post-@post.Id">
+                        <div class="post-header">
+                            <a class="post-author-link" asp-page="/Account/Profile/Index" asp-route-id="@post.Author.Id">
+                                <img class="post-author-profile-picture"
+                                     src="@(post.Author.ProfileImage != null
+                                                                     ? $"/images/{post.Author.ProfileImage.Id}/{post.Author.ProfileImage.FileName}"
+                                                                     : Url.Content("~/images/default-avatar.jpg"))"
+                                     alt="@post.Author.DisplayName" />
+                                <p class="post-author-name">@post.Author.DisplayName</p>
 
-                    <div class="post-time">
-                        <time
-                            datetime="@post.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
-                            title="@post.CreatedAt.ToString("d. MMMM yyyy, HH:mm", danishCulture)"
-                        >
-                            @post.TimeAgo()
-                        </time>
-                        @if (post.UpdatedAt.HasValue)
-                        {
-                        <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="post-edited">
-                            (redigeret)
-                        </span>
-                        }
-                    </div>
-                    @* Tilføjet: lukker forfatter-linket *@
-                </a> 
-            
-                <div class="post-body">
-                    <a class="post-body-link" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id"></a>
-                    @if (post.Title != null)
-                    {
-                    <p class="post-title">@post.Title</p>
-                    }
+                                <div class="post-time">
+                                    <time datetime="@post.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
+                                          title="@post.CreatedAt.ToString("d. MMMM yyyy, HH:mm", danishCulture)">
+                                        @post.TimeAgo()
+                                    </time>
+                                    @if (post.UpdatedAt.HasValue)
+                                    {
+                                        <span title="Redigeret: @(post.UpdatedAt.Value.ToString("d. MMMM yyyy, HH:mm", danishCulture))" class="post-edited">
+                                            (redigeret)
+                                        </span>
+                                    }
+                                </div>
+                            </a>
 
-                    @if (post.Content.Length > 300 * 1.1) // 10% tolerance for truncation to avoid truncating the content if it's just slightly over 300 characters
-                    {
-                    string shortenedText = post.Content.Substring(0, 300); // Shorten the text to 300 characters
-                    int lastSpace = shortenedText.LastIndexOf(" "); // Find the last space to avoid cutting off in the middle of a word
-
-                    <p class="post-content">@(shortenedText.Substring(0, lastSpace))... <span>Læs mere</span></p>
-                    }
-                    else
-                    {
-                    <p class="post-content">@post.Content</p>
-                    }
-                    @if (post.Images.Count > 0)
-                    {
-                    <div class="gallery-container">
-                        <div class="post-image-gallery" id="post-image-gallery-@post.Id">
-                            @for (int i = 0; i < post.Images.Count; i++)
+                            @* ======================THREE DOT MENU edit delete============================================== *@
+                            @if (post.Author.Id == User.GetUserId())
                             {
+                                <details class="post-menu">
+                                    <summary class="post-menu-trigger" aria-label="Flere valgmuligheder for opslag">&#8943;</summary>
+                                    <div class="post-menu-dropdown">
+                                        <a class="post-menu-item"
+                                           asp-page="/Posts/UpdatePost"
+                                           asp-route-postId="@post.Id"
+                                           asp-route-returnUrl="@Url.Page("/Feed", new { tab = Model.CurrentTab })">
+                                            Rediger
+                                        </a>
 
-                            Image image = post.Images[i];
+                                        <div class="delete-confirm-wrapper">
+                                            <input type="checkbox"
+                                                   id="confirm-delete-@post.Id"
+                                                   class="delete-confirm-toggle"
+                                                   aria-hidden="true" />
 
-                            <button
-                                type="button"
-                                class="image-card"
-                                data-index="@i"
-                                data-dialog="image-dialog-@post.Id">
+                                            <label for="confirm-delete-@post.Id"
+                                                   class="post-menu-item post-menu-item--danger">
+                                                Slet
+                                            </label>
 
-                                <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" loading="lazy" />
-                            </button>
+                                            <div class="delete-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title-@post.Id">
+                                                <div class="delete-modal-box">
+                                                    <h3 id="delete-title-@post.Id" class="delete-modal-title">Slet opslag?</h3>
+                                                    <p class="delete-modal-text">
+                                                        Er du sikker på, at du vil slette dette opslag? Handlingen kan ikke fortrydes.
+                                                    </p>
+
+                                                    <div class="delete-modal-actions">
+                                                        <label for="confirm-delete-@post.Id" class="delete-btn delete-btn--cancel">
+                                                            Annuller
+                                                        </label>
+
+                                                        <form method="post"
+                                                              asp-page-handler="DeletePost"
+                                                              asp-route-postId="@post.Id"
+                                                              asp-route-pageNumber="@Model.PageNumber"
+                                                              asp-route-returnUrl="@Url.Page("/Feed", new { tab = Model.CurrentTab })"
+                                                              class="delete-confirm-form">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="delete-btn delete-btn--confirm">
+                                                                Bekræft
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </details>
                             }
                         </div>
 
-                        <dialog id="image-dialog-@post.Id" class="lightbox">
-                            <div class="modal-content">
-                                <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
-                                <img class="modal-image" src="" alt="" />
-                                <button type="button" class="modal-nav next modal-next">&#10095;</button>
-                                <p class="image-caption"></p>
-                            </div>
-                        </dialog>
-                    </div>
-                    }
-                </div> 
+                        @* ==================THREE DOT MENU END =============================================== *@
 
-
-                @* TODO: Add functionality for liking and commenting on posts *@
-                <div class="post-footer">
-                    <div class="post-likes">
-                        <form method="post" class="post-likes-actions">
-                            <input type="hidden" name="postId" value="@post.Id" />
-                            <input type="hidden" name="tab" value="@Model.CurrentTab" />
-                            <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
-                            @if (Model.LikedPostIds.Contains(post.Id))
+                        <div class="post-body">
+                            <a class="post-body-link" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id"></a>
+                            @if (post.Title != null)
                             {
-                            <button class="solid-heart" type="submit" asp-page-handler="Unlike"></button>
+                                <p class="post-title">@post.Title</p>
+                            }
+
+                            @if (post.Content.Length > 300 * 1.1)
+                            {
+                                string shortenedText = post.Content.Substring(0, 300);
+                                int lastSpace = shortenedText.LastIndexOf(" ");
+
+                                <p class="post-content">@(shortenedText.Substring(0, lastSpace))... <span>Læs mere</span></p>
                             }
                             else
                             {
-                            <button class="outline-heart" type="submit" asp-page-handler="Like"></button>
+                                <p class="post-content">@post.Content</p>
                             }
-                        </form>
-                        <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
-                    </div>
-                    <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
-                </div>
-            </article>
-        </li>
+
+                            @if (post.Images.Count > 0)
+                            {
+                                <div class="gallery-container">
+                                    <div class="post-image-gallery" id="post-image-gallery-@post.Id">
+                                        @for (int i = 0; i < post.Images.Count; i++)
+                                        {
+                                            Image image = post.Images[i];
+
+                                            <button type="button"
+                                                    class="image-card"
+                                                    data-index="@i"
+                                                    data-dialog="image-dialog-@post.Id">
+
+                                                <img src="/images/@image.Id/@image.FileName" alt="@image.AltText" loading="lazy" />
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <dialog id="image-dialog-@post.Id" class="lightbox">
+                                        <div class="modal-content">
+                                            <button type="button" class="modal-nav prev modal-prev">&#10094;</button>
+                                            <img class="modal-image" src="" alt="" />
+                                            <button type="button" class="modal-nav next modal-next">&#10095;</button>
+                                            <p class="image-caption"></p>
+                                        </div>
+                                    </dialog>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="post-footer">
+                            <div class="post-likes">
+                                <form method="post" class="post-likes-actions">
+                                    <input type="hidden" name="postId" value="@post.Id" />
+                                    <input type="hidden" name="tab" value="@Model.CurrentTab" />
+                                    <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                                    @if (Model.LikedPostIds.Contains(post.Id))
+                                    {
+                                        <button class="solid-heart" type="submit" asp-page-handler="Unlike"></button>
+                                    }
+                                    else
+                                    {
+                                        <button class="outline-heart" type="submit" asp-page-handler="Like"></button>
+                                    }
+                                </form>
+                                <p>@post.LikesCount like@(post.LikesCount != 1 ? "s" : "")</p>
+                            </div>
+                            <a class="post-comments" asp-page="/Posts/PostDetails" asp-route-postId="@post.Id" asp-fragment="comments">@post.CommentsCount kommentar@(post.CommentsCount != 1 ? "er" : "")</a>
+                        </div>
+                    </article>
+                </li>
         }
     </ul>
 
