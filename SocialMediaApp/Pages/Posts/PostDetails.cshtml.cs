@@ -184,7 +184,15 @@ namespace SocialMediaApp.Pages.Posts
                 PostId = postId
             };
 
-            await _likeService.UnlikeAsync(key, cancellationToken);
+            try
+            {
+                await _likeService.UnlikeAsync(key, cancellationToken);
+
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "Noget gik galt, prøv igen.";
+            }
 
             return RedirectToPage(new { postId, returnUrl = ReturnUrl });
         }
