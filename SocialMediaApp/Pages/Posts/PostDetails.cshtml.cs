@@ -187,7 +187,6 @@ namespace SocialMediaApp.Pages.Posts
             try
             {
                 await _likeService.UnlikeAsync(key, cancellationToken);
-
             }
             catch (Exception)
             {
