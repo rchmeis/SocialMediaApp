@@ -66,7 +66,7 @@ namespace SocialMediaApp.Pages.Account.Inbox
         {
             try
             {
-                int loggedInUserId = ClaimsPrincipalExtensions.GetUserId(User);
+                int loggedInUserId = User.GetUserId();
                 LoggedInUser = await _userService.GetSummaryByIdAsync(loggedInUserId, cancellationToken);
 
                 int validPageNumber = PageNumber < 1 ? 1 : PageNumber;
