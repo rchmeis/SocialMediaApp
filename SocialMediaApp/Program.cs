@@ -69,11 +69,11 @@ namespace SocialMediaApp
 
             builder.Services.AddRazorPages(options =>
             {                
-                options.Conventions.AuthorizeFolder("/");                  //everything requires login
-                options.Conventions.AuthorizeFolder("/Account/OnboardingFlow", "StudentPolicy"); // Only logged in students can access
+                options.Conventions.AuthorizeFolder("/");                                           //Everything requires login
+                options.Conventions.AuthorizeFolder("/Account/OnboardingFlow", "StudentPolicy");    //Currently: only logged in students can access
 
 
-                options.Conventions.AllowAnonymousToPage("/Index");        //except for..
+                options.Conventions.AllowAnonymousToPage("/Index");                                 //except for..
                 options.Conventions.AllowAnonymousToPage("/Account/SignIn");
                 options.Conventions.AllowAnonymousToPage("/Account/SignupFlow/Step1");
                 options.Conventions.AllowAnonymousToPage("/Account/SignupFlow/Step2");

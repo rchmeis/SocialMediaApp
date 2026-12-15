@@ -55,8 +55,13 @@ namespace SocialMediaAppLibrary.Services
             return await _postRepository.WriteAsync(post, cancellationToken);
         }
 
-      
 
+        /// <summary>
+        /// Soft-deletes a post by setting its <c>deleted_at</c> timestamp and returns the updated post with author details.
+        /// </summary>
+        /// <param name="id">The identifier of the post to soft-delete.</param>
+        /// <param name="cancellationToken">Token used to cancel the asynchronous operation if the request aborts.</param>
+        /// <returns>The updated <see cref="Post"/> record with a populated <see cref="UserSummary"/> author, or <c>null</c> if no active post with the specified ID exists.</returns>
         public async Task<Post> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             return await _postRepository.DeleteAsync(id, cancellationToken);
