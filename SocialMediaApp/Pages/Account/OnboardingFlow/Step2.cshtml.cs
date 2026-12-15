@@ -175,7 +175,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
                 Student.IsOnboarded = previousOnboardedState;
                 ModelState.AddModelError(
                     string.Empty,
-                    "Kunne ikke opdatere din profil - prøv igen eller kontakt systemadministratoren.");
+                    "Vi kunne ikke gemme dit billede. Prøv igen eller kontakt systemadministratoren.");
                 PreviewImage = sessionImage;
                 return Page();
             }

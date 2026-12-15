@@ -1,8 +1,88 @@
 ﻿@page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privatlivspolitik";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="privacy-page-shell">
+    <div class="privacy-container">
+        <header class="privacy-header">
+            <p class="privacy-eyebrow">Juridisk information &bull; StudentHub</p>
+            <h1 class="privacy-title">Privatlivspolitik</h1>
+            <p class="privacy-subtitle">
+                Sidst opdateret: 2026 &bull; MVP-version (Studieprojekt)
+            </p>
+        </header>
+
+        <div class="privacy-card privacy-card--highlight" role="note">
+            <h2 class="privacy-section-title">Kort fortalt</h2>
+            <p class="privacy-text">
+                StudentHub er et lukket og studiemail-verificeret fællesskab for studerende. Vi behandler dine personoplysninger efter principperne om <em>privacy by design</em>, sælger aldrig dine data til tredjeparter og bruger udelukkende nødvendige cookies til login, session og senest besøgte profiler.
+            </p>
+        </div>
+
+        <section class="privacy-card">
+            <h2 class="privacy-section-title">1. Dataansvarlig</h2>
+            <p class="privacy-text">
+                StudentHub er en digital studieplatform udviklet til at understøtte sociale og faglige fællesskaber på videregående uddannelser. Vi er dataansvarlige for behandling af de personoplysninger, du afgiver ved oprettelse og brug af din konto.
+            </p>
+        </section>
+
+        <section class="privacy-card">
+            <h2 class="privacy-section-title">2. Hvilke oplysninger indsamler vi – og hvorfor?</h2>
+            <p class="privacy-text">
+                Vi indsamler kun de oplysninger, der er nødvendige for at drive platformen sikkert og relevant:
+            </p>
+            <ul class="privacy-list">
+                <li>
+                    <strong>Konto- og studieverificering:</strong> Din studiemail, dit brugernavn og en hashet adgangskode. Studiemailen bruges til at verificere tilknytning til en godkendt uddannelsesinstitution og vises ikke offentligt på din profil.
+                </li>
+                <li>
+                    <strong>Profiloplysninger:</strong> Fornavn, efternavn, institut og uddannelse samt valgfri bio, interesser og profilbillede (eller initialer), så andre studerende kan se, hvem du er, og få vist relevant indhold.
+                </li>
+                <li>
+                    <strong>Brugergenereret indhold:</strong> Opslag, billeder, kommentarer, likes, events og event-tilmeldinger, som du opretter eller interagerer med.
+                </li>
+                <li>
+                    <strong>Privatbeskeder:</strong> Beskeder, du sender og modtager i indbakken, så samtaler kan vises for deltagerne.
+                </li>
+                <li>
+                    <strong>Sikkerheds- og logindata:</strong> Midlertidig registrering af mislykkede loginforsøg i hukommelsen for at beskytte din konto mod brute-force-angreb.
+                </li>
+            </ul>
+        </section>
+
+        <section class="privacy-card">
+            <h2 class="privacy-section-title">3. Cookies og lokal lagring</h2>
+            <p class="privacy-text">
+                StudentHub anvender udelukkende funktionelt nødvendige cookies til drift og sikkerhed – ingen reklame- eller tredjeparts-trackingcookies:
+            </p>
+            <ul class="privacy-list">
+                <li>
+                    <strong>Autentificeringscookie:</strong> Holder dig logget ind (i 7 dage som standard eller 14 dage ved <em>Husk mig</em>).
+                </li>
+                <li>
+                    <strong>Sessionscookie:</strong> Bruges under flertrinsflows som oprettelse og onboarding og udløber efter 30 minutters inaktivitet.
+                </li>
+                <li>
+                    <strong>Senest besøgte profiler:</strong> Gemmer midlertidigt ID på op til 5 senest besøgte profiler for hurtig navigation.
+                </li>
+            </ul>
+        </section>
+
+        <section class="privacy-card">
+            <h2 class="privacy-section-title">4. Sikkerhed, opbevaring og sletning</h2>
+            <p class="privacy-text">
+                Adgangskoder hashes sikkert og lagres aldrig i klartekst, databasekald udføres med parametre, og billeder optimeres samt vises kun for indloggede brugere. Når indhold eller en konto slettes, skjules det straks for andre brugere (<em>soft delete</em>), og personoplysninger håndteres i overensstemmelse med GDPR.
+            </p>
+        </section>
+
+        <section class="privacy-card">
+            <h2 class="privacy-section-title">5. Dine rettigheder og kontakt</h2>
+            <p class="privacy-text">
+                Du har efter GDPR ret til indsigt, berigtigelse, sletning samt begrænsning eller indsigelse mod behandling af dine personoplysninger. Du kan opdatere mange af dine oplysninger direkte under <em>Rediger profil</em> eller kontakte os på <a href="mailto:privacy@studenthub.dk">privacy@studenthub.dk</a>.
+            </p>
+        </section>
+    </div>
+</div>
+

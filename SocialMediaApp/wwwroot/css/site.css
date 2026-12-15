@@ -130,3 +130,105 @@ a {
   line-height: 1.25rem;
   cursor: pointer;
 }
+
+/* ==========================================================
+   Privacy Page
+   ========================================================== */
+.privacy-page-shell {
+    width: 100%;
+    padding: 2rem 1rem 3rem;
+    background-color: var(--color-background);
+}
+
+.privacy-container {
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.privacy-header {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.privacy-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-secondary);
+}
+
+.privacy-title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--color-foreground);
+    line-height: 1.2;
+}
+
+.privacy-subtitle {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+}
+
+.privacy-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.privacy-card--highlight {
+    background-color: var(--color-secondary-subtle);
+    border-color: var(--color-tertiary);
+}
+
+.privacy-section-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+}
+
+.privacy-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-foreground);
+}
+
+.privacy-list {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-foreground);
+}
+
+@media (max-width: 768px) {
+    .privacy-page-shell {
+        padding: 1.25rem 0.75rem 2rem;
+    }
+
+    .privacy-header,
+    .privacy-card {
+        padding: 1rem 1.125rem;
+    }
+
+    .privacy-title {
+        font-size: 1.45rem;
+    }
+}
