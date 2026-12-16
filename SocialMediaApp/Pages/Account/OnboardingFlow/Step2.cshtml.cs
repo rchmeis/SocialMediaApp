@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SocialMediaApp.Security;
@@ -202,14 +204,14 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             {
                 if (!string.IsNullOrEmpty(Student.Bio) || Student.Interests.Count > 0)
                 {
-                    Student? updatedStudent = await _studentService.UpdateAsync(ClaimsPrincipalExtensions.GetUserId(User), Student, cancellationToken);
+                    Student? updatedStudent = await _studentService.UpdateAsync(User.GetUserId(), Student, cancellationToken);
                     if (updatedStudent is not null)
                     {
                         Student = updatedStudent;
                     }
 
                     HttpContext.Session.SetStudent(Student);
-                }              
+                }
 
                 HttpContext.Session.Remove(SessionKeys.ImageSessionKey);
                 return RedirectToPage("/Account/OnboardingFlow/Step3");
@@ -228,7 +230,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
                     PreviewImage = ResolvePreviewImage(Student);
                 }
                 return Page();
-            }                
+            }
         }
 
         /// <summary>
@@ -317,7 +319,7 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
                         student.Id);
                     return false;
                 }
-
+                await RefreshUserClaimsAsync(updatedStudent);
                 HttpContext.Session.SetStudent(updatedStudent);
                 return true;
             }
@@ -340,5 +342,22 @@ namespace SocialMediaApp.Pages.Account.OnboardingFlow
             image is not null &&
             image.ImageData is { Length: > 0 } &&
             image.FileSize > 0;
+
+
+        private async Task RefreshUserClaimsAsync(Student student)
+        {
+            List<Claim> claims = User.Claims
+                .Where(c => c.Type is not ("IsOnboarded" or "ImageId" or "ImageFileName"))
+                .ToList();
+
+            claims.Add(new Claim("IsOnboarded", student.IsOnboarded ? "true" : "false"));
+            claims.Add(new Claim("ImageId", student.Image?.Id.ToString() ?? string.Empty));
+            claims.Add(new Claim("ImageFileName", student.Image?.FileName ?? string.Empty));
+
+            ClaimsIdentity identity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            ClaimsPrincipal principal = new(identity);
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+        }
     }
 }
