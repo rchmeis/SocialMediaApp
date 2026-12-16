@@ -164,8 +164,8 @@
 }
 
 .btn-submit:hover {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-border);
+  background: var(--color-secondary-hover);
+  border-color: var(--color-secondary-border);
 }
 
 .validation-summary-errors {
