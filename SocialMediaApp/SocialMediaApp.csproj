@@ -18,4 +18,8 @@
     <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../.env" Link=".env" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

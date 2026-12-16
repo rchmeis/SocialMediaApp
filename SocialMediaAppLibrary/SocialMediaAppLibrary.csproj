@@ -17,4 +17,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../.env" Link=".env" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
