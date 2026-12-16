@@ -24,9 +24,10 @@ namespace SocialMediaApp
                 options.Cookie.Name = ".StudentHub.Session";                // session name
                 options.IdleTimeout = TimeSpan.FromMinutes(30);             // session idle time before deleting
                 options.Cookie.HttpOnly = true;                             // cookie can't be read by JavaScript
-                options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-                    ? CookieSecurePolicy.SameAsRequest
-                    : CookieSecurePolicy.Always;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                //options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                //    ? CookieSecurePolicy.SameAsRequest
+                //    : CookieSecurePolicy.Always;
                 options.Cookie.IsEssential = true;                          // required for GDPR. Marks the cookie as strictly necessary
             });
 
