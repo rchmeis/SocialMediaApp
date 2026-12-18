@@ -81,7 +81,7 @@ namespace SocialMediaApp.Pages.Events
         /// </returns>
         public bool CanRegisterFor(Event eventItem)
         {
-            if (eventItem is null || !User.IsInRole("student") || LoggedInStudent is null)
+            if (eventItem is null || !User.IsInRole((Role.Student.ToString())) || LoggedInStudent is null)
                 return false;
 
             if (IsAttendingEvent(eventItem.Id))
