@@ -121,7 +121,7 @@
                             <div class="event-attendance">
                                 @if (Model.IsAttendingEvent(upcommingEvent.Id))
                                 {
-                                    <span class="attendance-status attendance-status--attending">Du er tilmeldt</span>
+                                 @*    <span class="attendance-status attendance-status--attending">Du er tilmeldt</span> *@
                                     <form method="post"
                                           asp-page="/Events/EventDetails"
                                           asp-route-eventId="@upcommingEvent.Id"
@@ -132,7 +132,7 @@
                                 }
                                 else
                                 {
-                                    <span class="attendance-status">Ikke tilmeldt</span>
+                                    @* <span class="attendance-status">Ikke tilmeldt</span> *@
                                     @if (Model.CanRegisterFor(upcommingEvent))
                                     {
                                         <form method="post"

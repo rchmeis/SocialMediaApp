@@ -144,7 +144,7 @@ namespace SocialMediaApp.Pages.Events
                 CurrentUserId = User.GetUserId();
 
                 // Load the currently logged-in student if any, so we can check their institute and field of study.
-                if (User.IsInRole("student"))
+                if (User.IsInRole(Role.Student.ToString()))
                 {
                     Student student = await _studentService.ReadByIdAsync(CurrentUserId, cancellationToken);
                     if (student is null)
@@ -159,6 +159,14 @@ namespace SocialMediaApp.Pages.Events
                 PaginationOptions paginationOptions = new PaginationOptions(pageNumber, pageSize);
 
                 UpcommingEvents = await _eventService.ReadAllUpcomingEventsAsync(paginationOptions, isSponsored, cancellationToken);
+                
+                if (LoggedInStudent is not null && UpcommingEvents.Items is not null)
+                {
+                    AttendedEventIds = UpcommingEvents.Items
+                        .Where(e => e.Attendees is not null && e.Attendees.ContainsKey(LoggedInStudent.Id))
+                        .Select(e => e.Id)
+                        .ToHashSet();
+                }
                 return Page();
             }
             catch(UnauthorizedAccessException ex)
