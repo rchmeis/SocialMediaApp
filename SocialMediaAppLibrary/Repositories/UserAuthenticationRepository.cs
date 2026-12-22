@@ -168,14 +168,14 @@ namespace SocialMediaAppLibrary.Repositories
             try
             {
                 const string sql =  """
-                                    INSERT INTO user_authentications (user_authentication_id, username, email, password_hash, is_verified, role, created_at, deleted_at) 
-                                    VALUES (@user_authentication_id, @username, @email, @password_hash, @is_verified, @role, @created_at, @deleted_at)
+                                    INSERT INTO user_authentications (username, email, password_hash, is_verified, role, created_at, deleted_at) 
+                                    VALUES (@username, @email, @password_hash, @is_verified, @role, @created_at, @deleted_at)
                                     """;
 
                 await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
 
                 await using MySqlCommand cmd = new MySqlCommand(sql, connection);
-                cmd.Parameters.AddWithValue("@user_authentication_id", entity.Id);
+                //cmd.Parameters.AddWithValue("@user_authentication_id", entity.Id);
                 cmd.Parameters.AddWithValue("@username", entity.Username);
                 cmd.Parameters.AddWithValue("@email", entity.Email);
                 cmd.Parameters.AddWithValue("@password_hash", entity.PasswordHashed);
@@ -185,6 +185,12 @@ namespace SocialMediaAppLibrary.Repositories
                 cmd.Parameters.AddWithValue("@deleted_at", (object?)entity.DeletedAt ?? DBNull.Value);
 
                 await cmd.ExecuteNonQueryAsync(cancellationToken);
+
+                //Added below so the returned entity contains the auto-incremented id.
+                if (cmd.LastInsertedId > 0)
+                {
+                    entity.Id = Convert.ToInt32(cmd.LastInsertedId);
+                }
             }
             catch (Exception ex)
             {
