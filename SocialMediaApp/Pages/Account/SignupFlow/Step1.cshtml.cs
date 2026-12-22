@@ -15,22 +15,22 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
     public class Step1Model : PageModel
     {
         private readonly IUserAuthenticationService _userAuthenticationService;
-        private readonly IInstitutionService _institutionService;
         private readonly ILogger<Step1Model> _logger;
+        private readonly IStudentDomainVerificationService _studentVerificationService;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Step1Model"/> class.
         /// </summary>
         /// <param name="userAuthenticationService">Service used for duplicate checks and password hashing.</param>
-        /// <param name="institutionService">Service used to retrieve allowed Student email domains.</param>
         /// <param name="logger">Logger used to record diagnostic and error messages during registration.</param>
+        /// <param name="studentDomainVerificationService">Service used to verify whether the student's email belongs to an allowed institution domain.</param>
         public Step1Model(IUserAuthenticationService userAuthenticationService, 
-            IInstitutionService institutionService,
-            ILogger<Step1Model> logger)
+            ILogger<Step1Model> logger, 
+            IStudentDomainVerificationService studentDomainVerificationService)
         {
             _userAuthenticationService = userAuthenticationService;
-            _institutionService = institutionService;
             _logger = logger;
+            _studentVerificationService = studentDomainVerificationService;
         }
 
         /// <summary>
@@ -137,33 +137,19 @@ namespace SocialMediaApp.Pages.Account.SignupFlow
                 return Page();
             }
 
-            
-            List<string> allowedDomains = new List<string>();
-            try
-            {
-                allowedDomains = await _institutionService.ReadAllDomainsAsync(cancellationToken);
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError(ex, "Failed to load allowed Student domains during Step 1 registration.");
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Kunne ikke bekræfte din studiemail lige nu. Prøv igen eller kontakt systemadministratoren.");
-                return Page();
-            }
+            StudentDomainVerificationResult verification = await _studentVerificationService.VerifyStudentDomainAsync(Input.Email, cancellationToken);
 
-            // Normalize inputs before saving/passing along
-            string normalizedEmail = Input.Email.Trim().ToLowerInvariant();
+            if (!verification.IsSuccess)
+            {
+                string targetField = verification.IsTechnicalError
+                    ? string.Empty
+                    : $"{nameof(Input)}.{nameof(Input.Email)}";
+
+                ModelState.AddModelError(targetField, verification.ErrorMessage ?? "Bekræftelse fejlede.");
+                return Page();
+            }           
+            string normalizedEmail = verification.NormalizedEmail ?? Input.Email.Trim().ToLowerInvariant();
             string normalizedUsername = Input.Username.Trim();
-
-            if (!AccountValidationRules.HasAllowedStudentDomain(normalizedEmail, allowedDomains))
-            {
-                ModelState.AddModelError(
-                    $"{nameof(Input)}.{nameof(Input.Email)}",
-                    AccountValidationRules.StudentEmailDomainErrorMessage);
-                return Page();
-            }
-
 
             DuplicateAccountCheck duplicates;
             try

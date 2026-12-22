@@ -119,7 +119,8 @@ namespace SocialMediaApp
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
             builder.Services.AddScoped<ICityService, CityService>();
             builder.Services.AddScoped<ICityRepository, CityRepository>();
-            
+            builder.Services.AddScoped<IStudentDomainVerificationService, WhitelistStudentVerificationService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
