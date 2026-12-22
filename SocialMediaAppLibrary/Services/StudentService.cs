@@ -43,32 +43,5 @@ namespace SocialMediaAppLibrary.Services
             return await _studentRepository.WriteAsync(entity, cancellationToken);
         }
 
-
-
-
-        //SLET NEDENSTÅENDE NÅR ALLE REPOS ER SKIFTET TIL TASK
-        public Student Delete(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Student Write(Student entity)
-        {
-            throw new NotImplementedException();
-        }
-        public Student Update(int id, Student entity)
-        {
-            throw new NotImplementedException();
-        }
-        public Student? ReadById(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public List<Student> ReadAll()
-        {
-            throw new NotImplementedException();        }
-
-    
     }
 }
