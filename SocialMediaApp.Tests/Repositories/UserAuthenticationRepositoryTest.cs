@@ -48,6 +48,7 @@ namespace SocialMediaApp.Tests.Repositories
                 Assert.NotNull(saved);
                 Assert.Equal(email, saved.Email);
                 Assert.Equal(username, saved.Username);
+                Assert.True(saved.Id > 0);
                 Assert.True(await AuthAccountExistsAsync(dbConnect, email));
             }
             finally
