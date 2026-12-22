@@ -1,4 +1,5 @@
-﻿using SocialMediaAppLibrary.Validation;
+﻿using MySqlConnector.Logging;
+using SocialMediaAppLibrary.Validation;
 using Xunit;
 
 namespace SocialMediaApp.Tests.Validation;
@@ -68,6 +69,9 @@ public class AccountValidationRulesTests
         Assert.Equal(expected, actual);
     }
 
+    //verifying a guard clause.
+    //defensive check: if the caller passes no list at all (e.g., a failed query/config load returns null),
+    //does HasAllowedStudentDomain safely return false instead of throwing a NullReferenceException?
     [Fact]
     public void HasAllowedStudentDomain_NullAllowedDomains_ReturnsFalse()
     {
