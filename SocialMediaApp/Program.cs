@@ -87,6 +87,12 @@ namespace SocialMediaApp
             });
 
             builder.Services.AddMemoryCache();
+            //builder.Services.AddHttpClient<ExternalWhitelistStudentVerificationService>(client =>
+            //{
+            //    client.Timeout = TimeSpan.FromSeconds(10);
+            //});
+            //builder.Services.AddScoped<IStudentDomainVerificationService>(sp =>
+            //                sp.GetRequiredService<ExternalWhitelistStudentVerificationService>());
             builder.Services.AddScoped<IDbConnect, DbConnect>();
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<IStudentRepository, StudentRepository>();
