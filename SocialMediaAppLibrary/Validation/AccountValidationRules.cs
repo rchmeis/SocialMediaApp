@@ -170,5 +170,50 @@ namespace SocialMediaAppLibrary.Validation
                         string.Equals(domain, allowed, StringComparison.OrdinalIgnoreCase) || //checks for an exact match
                         domain.EndsWith($".{allowed}", StringComparison.OrdinalIgnoreCase));  //Checks if the user's domain is a subdomain of that institution
         }
+
+        /// <summary>
+        /// Checks whether an email address belongs to—or is a subdomain of—any allowed institution domain
+        /// using fast <see cref="HashSet{T}"/> lookups.
+        /// </summary>
+        /// <param name="email">The email address to inspect.</param>
+        /// <param name="allowedDomains">
+        /// A normalized set of approved institution domains (e.g., <c>"via.dk"</c>),
+        /// ideally created with <see cref="StringComparer.OrdinalIgnoreCase"/>.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> if <paramref name="email"/> matches an entry in <paramref name="allowedDomains"/>
+        /// directly or via a parent domain; otherwise, <see langword="false"/>.
+        /// </returns>
+        public static bool HasAllowedStudentDomainExternal(string? email, HashSet<string>? allowedDomains)
+        {
+            if (string.IsNullOrWhiteSpace(email) || allowedDomains is null || allowedDomains.Count == 0)
+                return false;
+
+            string trimmedEmail = email.Trim();
+            int atIndex = trimmedEmail.LastIndexOf('@');
+            if (atIndex < 0 || atIndex == trimmedEmail.Length - 1)
+                return false;
+
+            string domain = trimmedEmail[(atIndex + 1)..].Trim().TrimEnd('.').ToLowerInvariant();
+            if (domain.Length == 0)
+                return false;
+
+            // 1. Exact match in O(1)
+            if (allowedDomains.Contains(domain))
+                return true;
+
+            // 2. Check parent domains (e.g., "student.ku.dk" -> "ku.dk"), still O(1) per check
+            string current = domain;
+            while (current.Contains('.'))
+            {
+                int firstDot = current.IndexOf('.');
+                current = current[(firstDot + 1)..];
+
+                if (allowedDomains.Contains(current))
+                    return true;
+            }
+
+            return false;
+        }
     }
 }
