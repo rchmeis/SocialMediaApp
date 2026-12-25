@@ -108,10 +108,10 @@ namespace SocialMediaApp.Pages
             switch (currentTab)
             {
                 case FeedTab.Recommended:
-                    Posts = await _postService.GetRecommendedFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, FilterOptions, cancellationToken);
+                    Posts = await _postService.GetRecommendedFeedAsync(User.GetUserId(), paginationOptions, FilterOptions, cancellationToken);
                     break;
                 case FeedTab.Following:
-                    Posts = await _postService.GetFollowingFeedAsync(ClaimsPrincipalExtensions.GetUserId(User), paginationOptions, FilterOptions, cancellationToken);
+                    Posts = await _postService.GetFollowingFeedAsync(User.GetUserId(), paginationOptions, FilterOptions, cancellationToken);
                     break;
                 case FeedTab.Newest:
                     Posts = await _postService.GetNewestFeedAsync(paginationOptions, FilterOptions, cancellationToken);
@@ -120,7 +120,7 @@ namespace SocialMediaApp.Pages
                     return RedirectToPage("/Feed", new { tab = FeedTab.Recommended.ToString().ToLower(), page = 1 });
             }
 
-            int userId = ClaimsPrincipalExtensions.GetUserId(User);
+            int userId = User.GetUserId();
 
             // To determine which posts are liked by the user, we need to check each post in the current page and assign the liked post IDs to the LikedPostIds HashSet
             foreach (Post post in Posts.Items)
@@ -145,7 +145,7 @@ namespace SocialMediaApp.Pages
                 return NotFound();
             }
 
-            int userId = ClaimsPrincipalExtensions.GetUserId(User);
+            int userId = User.GetUserId();
 
             PostLike key = new PostLike(userId, postId);
 
@@ -174,7 +174,7 @@ namespace SocialMediaApp.Pages
                 return NotFound();
             }
 
-            int userId = ClaimsPrincipalExtensions.GetUserId(User);
+            int userId = User.GetUserId();
 
             PostLike key = new PostLike(userId, postId);
 
