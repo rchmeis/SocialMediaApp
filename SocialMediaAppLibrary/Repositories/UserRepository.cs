@@ -28,6 +28,45 @@ namespace SocialMediaAppLibrary.Repositories
         }
 
         /// <summary>
+        /// Asynchronously retrieves the number of followers and the number of accounts
+        /// that the specified user is following.
+        /// </summary>
+        /// <param name="userId">The unique identifier of the user.</param>
+        /// <param name="cancellationToken">A token to cancel the asynchronous database operation.</param>
+        /// <returns>
+        /// A <see cref="FollowersFollowingDTO"/> containing the user's follower and following counts.
+        /// Returns <c>(0, 0)</c> if no matching row is returned by the query.
+        /// </returns>
+        public async Task<FollowersFollowingDTO> GetFollowersFollowingCountAsync(int userId, CancellationToken cancellationToken)
+        {
+            const string sql = """
+                SELECT
+                    COALESCE(SUM(CASE WHEN to_user_id = @user_id THEN 1 ELSE 0 END), 0)   AS followers_count,
+                    COALESCE(SUM(CASE WHEN from_user_id = @user_id THEN 1 ELSE 0 END), 0) AS following_count
+                FROM user_follows_user
+                WHERE to_user_id = @user_id OR from_user_id = @user_id;
+                """;
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
+            await using MySqlCommand command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@user_id", userId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                return new FollowersFollowingDTO(0,0);
+            }
+
+            int followersOrdinal = reader.GetOrdinal("followers_count");
+            int followingOrdinal = reader.GetOrdinal("following_count");
+
+            int followersCount = reader.IsDBNull(followersOrdinal) ? 0 : Convert.ToInt32(reader.GetValue(followersOrdinal));
+            int followingCount = reader.IsDBNull(followingOrdinal) ? 0 : Convert.ToInt32(reader.GetValue(followingOrdinal));
+
+            return new FollowersFollowingDTO(followersCount, followingCount);
+
+        }
+
+        /// <summary>
         /// Retrieves the total number of users following the specified user.
         /// </summary>
         /// <param name="userId">The unique identifier of the user being followed.</param>
@@ -40,12 +79,12 @@ namespace SocialMediaAppLibrary.Repositories
                     FROM user_follows_user
                     WHERE to_user_id = @user_id;";
 
-            await using MySqlConnection connection = _db.Connect();
+            await using MySqlConnection connection = await _db.ConnectAsync(cancellationToken);
 
             await using var command = new MySqlCommand(sql, connection);
             command.Parameters.AddWithValue("@user_id", userId);
 
-            object? result = await command.ExecuteScalarAsync();
+            object? result = await command.ExecuteScalarAsync(cancellationToken);
             return result is null or DBNull ? 0 : Convert.ToInt32(result);
         }
 

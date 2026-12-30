@@ -25,6 +25,11 @@ namespace SocialMediaAppLibrary.Services
             _userRepository = userRepository;
         }
 
+        /// <inheritdoc />
+        public Task<FollowersFollowingDTO> GetFollowersFollowingCountAsync(int userId, CancellationToken cancellationToken)
+        {
+            return _userRepository.GetFollowersFollowingCountAsync(userId, cancellationToken);
+        }
 
         /// <inheritdoc />
         public Task<bool> FollowAsync(int loggedInUserId, int targetUserId, CancellationToken cancellationToken)
@@ -85,5 +90,6 @@ namespace SocialMediaAppLibrary.Services
         {
             return _userRepository.GetSummaryByIdAsync(id, cancellationToken);
         }
+
     }
 }

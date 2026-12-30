@@ -27,6 +27,17 @@ namespace SocialMediaAppLibrary.Repositories.Interfaces
         /// /// <summary>
         Task<int> GetFollowersCountAsync(int userId, CancellationToken cancellationToken);
 
+        /// <summary>
+        /// Asynchronously retrieves the number of followers and the number of accounts
+        /// that the specified user is following.
+        /// </summary>
+        /// <param name="userId">The unique identifier of the user.</param>
+        /// <param name="cancellationToken">A token to cancel the asynchronous database operation.</param>
+        /// <returns>
+        /// A <see cref="FollowersFollowingDTO"/> containing the user's follower and following counts.
+        /// Returns <c>(0, 0)</c> if no matching row is returned by the query.
+        /// </returns>
+        public Task<FollowersFollowingDTO> GetFollowersFollowingCountAsync(int userId, CancellationToken cancellation);
       
         /// Retrieves the total number of users that the specified user is following.
         /// </summary>

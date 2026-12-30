@@ -166,8 +166,11 @@ public class IndexModel : PageModel
                 IsFollowing = await _userService.IsFollowingAsync(loggedInUserId, targetUserId, cancellationToken);
             }
 
-            Following = await _userService.GetFollowingCountAsync(targetUserId, cancellationToken);
-            Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
+            var followingFollowers = await _userService.GetFollowersFollowingCountAsync(targetUserId, cancellationToken);
+            Followers = followingFollowers.FollowersCount;
+            Following = followingFollowers.FollowingCount;
+            //Following = await _userService.GetFollowingCountAsync(targetUserId, cancellationToken);
+            //Followers = await _userService.GetFollowersCountAsync(targetUserId, cancellationToken);
         }
         catch (UnauthorizedAccessException ex)
         {
